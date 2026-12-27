@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Cooker</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg"><meta name="theme-color" content="#000000">
 <style>
 *{box-sizing:border-box;min-width:0}:root{color-scheme:dark}body{margin:0;background:#000;color:#e6edf3;font:17px/1.5 Roboto,system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:20px 16px 48px}h1{font-size:32px;line-height:1.1;margin:8px 0}h2{font-size:20px;margin:22px 0 4px}[hidden]{display:none!important}
@@ -11,7 +12,7 @@ label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px so
 <section id="list" hidden><h1>Ma liste de courses</h1><p id="for"></p><div id="items"></div><p id="also"></p></section>
 <h1>Cooker</h1><p>26 recettes riches en protéines pour multicuiseur et air fryer. Ouvre cette page dans Chrome, sur le même Wi-Fi que la Nest Hub.</p>
 <button id="cast" class="go">Envoyer sur la Nest Hub</button><p id="msg" role="status"></p>
-<a class="b" href="hub.html?v=2">Ouvrir sur ce téléphone</a><button id="copy">Copier l’adresse à afficher</button>
+<a class="b" href="hub.html?v=3">Ouvrir sur ce téléphone</a><a class="b" href="accueil/">Accueil Nest : Cooker et Suivi de vie ensemble</a><button id="copy">Copier l’adresse à afficher</button>
 <label id="fl"><input type="checkbox" id="force"><span>Ancien mode d’affichage, seulement si l’écran reste vide (les boutons n’y marchent pas)</span></label>
 </main><script src="recipes.js?v=2"></script><script>
 {
@@ -32,7 +33,7 @@ if (L && typeof L.l === 'string') {
   $('list').hidden = !names.length;
 }
 addEventListener('hashchange', () => location.reload());
-const url = new URL('hub.html?v=2', location.href.split('#')[0]).href;
+const url = new URL('hub.html?v=3', location.href.split('#')[0]).href;
 $('copy').onclick = () => navigator.clipboard.writeText(url).then(() => say('Adresse copiée.'), () => say('Copie refusée par le navigateur.'));
 /* DashCast : récepteur Cast public, comme pour Suivi de vie. */
 const APP = '84912283', NS = 'urn:x-cast:com.madmod.dashcast'; let ready = false;

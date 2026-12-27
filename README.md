@@ -94,3 +94,6 @@ Copie des données lue dans le paquet Python pyfooda 0.6.0, issue d'USDA FoodDat
 
 ## Limites
 Les recettes n'ont pas été testées en cuisine : temps et textures à ajuster, surtout pour l'air fryer dont le modèle n'est pas connu.
+
+## Accueil Nest
+`accueil/` : un écran avec l'heure et deux boutons, Cooker et Suivi de vie (dépôt coach-cuisine). `accueil/index.html` s'ouvre sur le téléphone et l'envoie sur la Nest Hub. Les deux apps restent ouvertes dans des cadres : les minuteurs continuent, et une sonnerie ramène Cooker au premier plan.

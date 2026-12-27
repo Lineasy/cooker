@@ -24,7 +24,7 @@ h1{font-size:26px;font-weight:500;margin:0;line-height:1.1}h2{font-size:20px;fon
 .home{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:178px minmax(0,1fr);gap:26px}
 .cats{display:flex;flex-direction:column}.cats button{border:0;border-top:1px solid #1e2126;border-radius:0;flex:1;max-height:66px;padding:0;text-align:left;display:flex;align-items:center;gap:12px;font-size:20px;color:var(--soft);background:none}
 .cats i{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);flex:none}.cats .cur{color:#fff}.cats .cur i{background:var(--c)}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-content:start}
+.cards{display:grid;grid-auto-rows:max-content;grid-template-columns:1fr 1fr;gap:0 26px;align-content:start}
 .card{border:0;border-top:1px solid #1e2126;border-radius:0;padding:12px 0;display:flex;gap:16px;align-items:center;text-align:left;min-height:104px}
 .card b{display:block;font-weight:500;font-size:19px;line-height:1.18;margin-bottom:4px}.card small{font-size:15px;color:var(--soft);display:block}.card .dial b{font:200 25px/1 var(--mono);margin:0;letter-spacing:-1px}.card .dial span{font-size:13px;margin-top:1px}
 .card>span{flex:1}.card .ck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--cy);display:flex;align-items:center;justify-content:center}.card .y{background:var(--cy)}.card .y:after{content:"";width:14px;height:7px;border:solid #000;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-2px)}
@@ -55,6 +55,7 @@ h1{font-size:26px;font-weight:500;margin:0;line-height:1.1}h2{font-size:20px;fon
 footer{min-height:24px;flex:none;padding:0 24px;font-size:13px;color:#8b96a3;display:flex;justify-content:space-between;gap:12px}
 #ring{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#00252b;padding:24px;gap:18px;z-index:3}#ring.open{display:flex}#ring p{font-size:40px;line-height:1.15;margin:0;max-width:800px}#ring button{font-size:24px;min-height:76px;padding:0 50px;background:#000}
 touch-controls{display:none!important;pointer-events:none!important}
+@media(max-width:1000px){.bar button,.bar a.b{padding:6px 11px;font-size:16px}}
 @media(max-width:760px){
 html,body{height:auto}body{min-height:100vh}#app{padding:14px 16px 90px}.scr{overflow:visible}.bar{flex-wrap:wrap}.bar h1{flex-basis:100%}.bar button,.bar a.b{flex:1 1 auto;font-size:16px;padding:6px 10px}
 .home,.rec,.two,.qrv,.shop{display:block}.side{margin:20px 0}.pick{flex-wrap:wrap}.pick span{flex-basis:100%}.pick b{flex:1}.cook{display:flex;flex-direction:column;align-items:stretch;gap:20px}.cards{grid-template-columns:1fr}
@@ -115,7 +116,7 @@ let v = { t: 'home', cat: 'tout', f: {} }, home = v;
 function vHome() {
   const f = v.f, L = REC.filter(r => (v.cat === 'tout' || r.c === v.cat) && (!f.m && !f.a || devs(r).some(d => f[d])) && (!f.q || total(r) <= 30 && !r.r) && (!f.fav || S.fav.includes(r.id)));
   const n = Object.keys(S.cart).length;
-  return `<div class="bar"><h1>${v.sel ? 'Coche tes recettes' : 'Cooker'}</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${v.sel ? btn('go:courses', 'Liste et QR code' + (n ? ' ' + n : ''), n ? 'on' : 'go') + btn('unpick', 'Fermer') : btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go') + btn('go:guide', 'Guide')}${v.sel || hub || demo ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
+  return `<div class="bar"><h1>${v.sel ? 'Coche tes recettes' : 'Cooker'}</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${v.sel ? btn('go:courses', 'Liste et QR code' + (n ? ' ' + n : ''), n ? 'on' : 'go') + btn('unpick', 'Fermer') : btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go') + btn('go:guide', 'Guide')}${v.sel || hub || demo || self !== top ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
 <div class="home"><div class="cats">${[['tout', 'Tout']].concat(CATS).map(([c, l]) => `<button data-do="cat:${c}" class="${v.cat === c ? 'cur' : ''}" aria-pressed="${v.cat === c}" style="--c:${COL[c] || '#e6edf3'}"><i></i>${l}</button>`).join('')}</div>
 <div class="cards scr" id="list">${L.map(r => { const m = total(r); return `<button class="card" ${v.sel ? `data-do="pk:${r.id}" role="checkbox" aria-checked="${!!S.cart[r.id]}"` : `data-do="open:${r.id}"`}>${dial(82, Math.min(60, m), COL[r.c], m < 60 ? m : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), m < 60 ? 'min' : '')}<span><b>${r.t}</b><small>${fr(nut(r).p)} g de protéines</small><small>${devs(r).map(d => DEV[d]).join(' + ') || 'Sans cuisson'}</small></span>${v.sel ? `<i class="ck ${S.cart[r.id] ? 'y' : ''}"></i>` : ''}</button>`; }).join('') || `<p class="soft">${f.fav && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Aucune recette avec ces filtres. Enlève un filtre ou choisis Tout.'}</p>`}</div></div>`;
 }
@@ -207,7 +208,7 @@ function showRing() {
   const t = alarm[0]; if (!t) return hush();
   const e = by[t.id].e[t.n], nx = t.n < by[t.id].e.length - 1;
   put('ring', `<p>C’est l’heure : ${by[t.id].t}</p><span class="soft" style="font-size:22px">${e.d ? DEV[e.d] + ', ' + e.s : 'Étape ' + (t.n + 1) + ' terminée'}</span>${btn('ok', nx ? 'Étape suivante' : 'OK', 'go')}`);
-  if (!$('ring').classList.contains('open')) { $('ring').classList.add('open'); beep(); let i = 0; beepT = setInterval(() => ++i < 40 ? beep() : clearInterval(beepT), 1500); }
+  if (!$('ring').classList.contains('open')) { $('ring').classList.add('open'); if (self !== top) parent.postMessage({ cooker: 'ring' }, location.origin); beep(); let i = 0; beepT = setInterval(() => ++i < 40 ? beep() : clearInterval(beepT), 1500); }
 }
 function beat() {
   const end = S.tm.filter(t => !(t.left > 0) && t.end <= Date.now());
@@ -254,10 +255,10 @@ document.addEventListener('click', e => {
   keepOn(v.t === 'cook'); save(); draw();
 });
 let lost = '', castState = '';
-const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v2, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
+const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v3, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
 addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
 /* Nest Hub : même méthode que Suivi de vie (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
-if (!demo && hub) {
+if (!demo && hub && self === top) {
   castState = 'cast en attente';
   const clear = () => { document.querySelectorAll('touch-controls').forEach(e => e.remove()); document.querySelectorAll('body > div:not([id])').forEach(e => { if (e.innerHTML.includes('--cast-controls')) e.remove(); }); };
   new MutationObserver(clear).observe(document.documentElement, { childList: true, subtree: true });

@@ -26,7 +26,7 @@ touch-controls{display:none!important;pointer-events:none!important}
 {
 /* Les deux apps vivent dans des cadres de la même adresse : elles gardent leur mémoire habituelle et restent ouvertes
    quand on change d'écran, donc un minuteur de Nest Cooker continue pendant Nest Pulse. */
-const $ = id => document.getElementById(id), APPS = { cooker: ['../hub.html?v=5', 'Nest Cooker'], suivi: ['../../nest-pulse/hub.html?v=12', 'Nest Pulse'] }, F = {};
+const $ = id => document.getElementById(id), APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], suivi: ['../../nest-pulse/hub.html?v=12', 'Nest Pulse'] }, F = {};
 let cur = '', castState = '';
 /* Tant que le dépôt n'est pas renommé, Nest Pulse répond à son ancienne adresse. */
 const old = APPS.suivi[0].replace('nest-pulse', 'coach-cuisine'), place = fetch(APPS.suivi[0], { method: 'HEAD' }).then(r => { if (!r.ok) APPS.suivi[0] = old; }).catch(() => {});

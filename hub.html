@@ -27,6 +27,9 @@ h1{font-size:26px;font-weight:500;margin:0;line-height:1.1}h2{font-size:20px;fon
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-content:start}
 .card{border:0;border-top:1px solid #1e2126;border-radius:0;padding:12px 0;display:flex;gap:16px;align-items:center;text-align:left;min-height:104px}
 .card b{display:block;font-weight:500;font-size:19px;line-height:1.18;margin-bottom:4px}.card small{font-size:15px;color:var(--soft);display:block}.card .dial b{font:200 25px/1 var(--mono);margin:0;letter-spacing:-1px}.card .dial span{font-size:13px;margin-top:1px}
+.card>span{flex:1}.card .ck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--cy);display:flex;align-items:center;justify-content:center}.card .y{background:var(--cy)}.card .y:after{content:"";width:14px;height:7px;border:solid #000;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-2px)}
+.shop{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);gap:34px}.side{text-align:center;font-size:17px}.side .qr{width:100%;height:auto;margin-bottom:10px}
+.pick{display:flex;align-items:center;gap:8px;border-top:1px solid #1e2126;padding:6px 0;line-height:1.15}.pick span{flex:1}.pick button{width:50px;padding:0;font-size:22px}.pick .rm{width:auto;padding:0 12px;font-size:15px}.pick b{min-width:28px;text-align:center;font-size:20px}
 /* Fiche */
 .rec{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:36px}
 .top{display:flex;gap:20px;align-items:center;margin-bottom:12px}.top .dial b{font-size:46px}
@@ -54,7 +57,7 @@ footer{min-height:24px;flex:none;padding:0 24px;font-size:13px;color:#8b96a3;dis
 touch-controls{display:none!important;pointer-events:none!important}
 @media(max-width:760px){
 html,body{height:auto}body{min-height:100vh}#app{padding:14px 16px 90px}.scr{overflow:visible}.bar{flex-wrap:wrap}.bar h1{flex-basis:100%}.bar button,.bar a.b{flex:1 1 auto;font-size:16px;padding:6px 10px}
-.home,.rec,.two,.qrv{display:block}.cook{display:flex;flex-direction:column;align-items:stretch;gap:20px}.cards{grid-template-columns:1fr}
+.home,.rec,.two,.qrv,.shop{display:block}.side{margin:20px 0}.pick{flex-wrap:wrap}.pick span{flex-basis:100%}.pick b{flex:1}.cook{display:flex;flex-direction:column;align-items:stretch;gap:20px}.cards{grid-template-columns:1fr}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-bottom:12px}.cats button{min-height:46px;font-size:18px}
 .colr{margin-top:20px}.act{flex-wrap:wrap}.say{font-size:24px}.qr{width:100%;height:auto;margin-top:14px}
 .act.nav{position:sticky;bottom:52px;background:#000;padding:10px 0}
@@ -112,9 +115,9 @@ let v = { t: 'home', cat: 'tout', f: {} }, home = v;
 function vHome() {
   const f = v.f, L = REC.filter(r => (v.cat === 'tout' || r.c === v.cat) && (!f.m && !f.a || devs(r).some(d => f[d])) && (!f.q || total(r) <= 30 && !r.r) && (!f.fav || S.fav.includes(r.id)));
   const n = Object.keys(S.cart).length;
-  return `<div class="bar"><h1>Cooker</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go')}${btn('go:guide', 'Guide')}${hub || demo ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
+  return `<div class="bar"><h1>${v.sel ? 'Coche tes recettes' : 'Cooker'}</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${v.sel ? btn('go:courses', 'Liste et QR code' + (n ? ' ' + n : ''), n ? 'on' : 'go') + btn('unpick', 'Fermer') : btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go') + btn('go:guide', 'Guide')}${v.sel || hub || demo ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
 <div class="home"><div class="cats">${[['tout', 'Tout']].concat(CATS).map(([c, l]) => `<button data-do="cat:${c}" class="${v.cat === c ? 'cur' : ''}" aria-pressed="${v.cat === c}" style="--c:${COL[c] || '#e6edf3'}"><i></i>${l}</button>`).join('')}</div>
-<div class="cards scr" id="list">${L.map(r => { const m = total(r); return `<button class="card" data-do="open:${r.id}">${dial(82, Math.min(60, m), COL[r.c], m < 60 ? m : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), m < 60 ? 'min' : '')}<span><b>${r.t}</b><small>${fr(nut(r).p)} g de protéines</small><small>${devs(r).map(d => DEV[d]).join(' + ') || 'Sans cuisson'}</small></span></button>`; }).join('') || `<p class="soft">${f.fav && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Aucune recette avec ces filtres. Enlève un filtre ou choisis Tout.'}</p>`}</div></div>`;
+<div class="cards scr" id="list">${L.map(r => { const m = total(r); return `<button class="card" ${v.sel ? `data-do="pk:${r.id}" role="checkbox" aria-checked="${!!S.cart[r.id]}"` : `data-do="open:${r.id}"`}>${dial(82, Math.min(60, m), COL[r.c], m < 60 ? m : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), m < 60 ? 'min' : '')}<span><b>${r.t}</b><small>${fr(nut(r).p)} g de protéines</small><small>${devs(r).map(d => DEV[d]).join(' + ') || 'Sans cuisson'}</small></span>${v.sel ? `<i class="ck ${S.cart[r.id] ? 'y' : ''}"></i>` : ''}</button>`; }).join('') || `<p class="soft">${f.fav && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Aucune recette avec ces filtres. Enlève un filtre ou choisis Tout.'}</p>`}</div></div>`;
 }
 function vRec() {
   const r = by[v.id], n = nut(r), p = por(r), mi = Object.keys(REF).map(k => [k, n[k] / REF[k][1] * 100]).filter(x => x[1] >= 15).sort((a, b) => b[1] - a[1]).slice(0, 6), fav = S.fav.includes(r.id), inC = S.cart[r.id];
@@ -138,18 +141,22 @@ function vCook() {
 }
 function vCart() {
   const ids = Object.keys(S.cart), B = basket();
-  return `<div class="bar"><h1>Courses</h1>${ids.length ? btn('go:list', 'Envoyer au téléphone', 'go') + btn('empty', v.sure ? 'Toucher encore pour vider' : 'Vider') : ''}${btn('back', 'Retour')}</div>
-${ids.length ? `<div class="chips">${ids.map(i => btn('open:' + i, `${by[i].t}, ${S.cart[i]} p.`)).join('')}</div><div class="two scr" id="cl">${Object.keys(B).map(s => `<div class="sec"><h2>${s}</h2>${B[s].map(([k, n, q]) => `<button class="chk ${S.tick[k] ? 'd' : ''}" role="checkbox" aria-checked="${!!S.tick[k]}" data-do="tick:${k}"><i></i><span>${n}</span><em>${q}</em></button>`).join('')}</div>`).join('')}</div>` : '<p>Ta liste est vide. Ouvre une recette et touche « Ajouter aux courses » : les quantités s’additionnent toutes seules.</p>'}`;
+  if (!ids.length) return `<div class="bar"><h1>Courses</h1>${btn('pick', 'Choisir mes recettes', 'go')}${btn('back', 'Retour')}</div><p>Coche plusieurs recettes : les quantités s’additionnent et le QR code apparaît ici.</p>`;
+  return `<div class="bar"><h1>Courses</h1>${btn('pick', 'Choisir mes recettes', 'go')}${hub ? '' : btn('copy', v.ok || 'Copier la liste')}${btn('empty', v.sure ? 'Toucher encore pour vider' : 'Vider')}${btn('back', 'Retour')}</div>
+<div class="shop"><div class="scr" id="cl"><div class="sec"><h2>${ids.length} recette${ids.length > 1 ? 's' : ''}</h2>${ids.map(i => `<div class="pick"><span>${by[i].t}</span>${btn('cp:' + i + ':-1', '−', '', 'aria-label="Une portion de moins"')}<b class="num">${S.cart[i]}</b>${btn('cp:' + i + ':1', '+', '', 'aria-label="Une portion de plus"')}${btn('cx:' + i, 'Retirer', 'rm')}</div>`).join('')}</div><p class="soft">Coche ce que tu as déjà à la maison.</p>${Object.keys(B).map(s => `<div class="sec"><h2>${s}</h2>${B[s].map(([k, n, q]) => `<button class="chk ${S.tick[k] ? 'd' : ''}" role="checkbox" aria-checked="${!!S.tick[k]}" data-do="tick:${k}"><i></i><span>${n}</span><em>${q}</em></button>`).join('')}</div>`).join('')}<p class="soft">Vérifie aussi : ${[...new Set(ids.flatMap(i => by[i].x))].join(' ; ')}</p></div>
+<div class="side">${svg(listUrl())}<p>Scanne pour avoir la liste sur ton téléphone.</p>${btn('go:list', 'Agrandir le code')}</div></div>`;
 }
-const svg = text => {
+const qrs = {}, svg = text => qrs[text] || (qrs[text] = mkQr(text));
+const mkQr = text => {
   if (!window.qrcode) return '<p class="soft">QR code indisponible.</p>';
   qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; const c = qrcode(0, 'L'); c.addData(text, 'Byte'); c.make();
   const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) { let w = 1; while (x + w < n && c.isDark(y, x + w)) w++; d += `M${x + 4} ${y + 4}h${w}v1h-${w}z`; x += w; }
   return `<svg class="qr" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}h-${n + 8}z"/><path fill="#000" d="${d}"/></svg>`;
 };
-const listText = () => { const B = basket(); return Object.keys(B).map(s => s.toUpperCase() + '\n' + B[s].filter(x => !S.tick[x[0]]).map(x => '- ' + x[1] + ' : ' + x[2]).join('\n')).join('\n'); };
+const listText = () => { const B = basket(); return Object.keys(B).map(s => s.toUpperCase() + '\n' + B[s].filter(x => !S.tick[x[0]]).map(x => '- ' + x[1] + ' : ' + x[2]).join('\n')).filter(s => s.includes('\n- ')).join('\n') + '\nVérifie aussi : ' + [...new Set(Object.keys(S.cart).flatMap(i => by[i].x))].join(' ; '); };
+const listUrl = () => demo ? listText() : new URL('./', location.href).href.split(/[?#]/)[0] + '#l=' + Object.keys(S.cart).map(i => i + '.' + S.cart[i]).join('_') + '~' + Object.keys(S.tick).join('.');
 function vList() {
-  const u = demo ? listText() : new URL('./', location.href).href + '#l=' + Object.keys(S.cart).map(i => i + '.' + S.cart[i]).join('_');
+  const u = listUrl();
   return `<div class="bar"><h1>Ma liste sur le téléphone</h1>${hub ? '' : btn('copy', v.ok || 'Copier la liste', 'go')}${btn('back', 'Retour')}</div><div class="qrv"><div><p>Scanne ce code avec l’appareil photo du téléphone.</p><p class="soft">${demo ? 'La liste s’affiche en texte.' : 'La liste s’ouvre avec des cases à cocher au magasin.'}</p></div>${svg(u)}</div>`;
 }
 function vVideo() {
@@ -218,6 +225,11 @@ document.addEventListener('click', e => {
   if (f === 'cat') { v.cat = x; v.y = 0; }
   else if (f === 'f') { v.f[x] = !v.f[x]; if (x === 'm' && v.f.m) v.f.a = false; if (x === 'a' && v.f.a) v.f.m = false; const l = $('list'); if (l) l.scrollTop = 0; }
   else if (f === 'open') open({ t: 'rec', id: x });
+  else if (act === 'pick' || (act === 'go:courses' && v === home && !v.sel && !Object.keys(S.cart).length)) { v = home; v.sel = true; v.y = 0; where = ''; }
+  else if (act === 'unpick') v.sel = false;
+  else if (f === 'pk') { if (S.cart[x]) delete S.cart[x]; else S.cart[x] = por(by[x]); if (!Object.keys(S.cart).length) S.tick = {}; }
+  else if (f === 'cp') { const n = Math.min(12, Math.max(1, S.cart[x] + +act.split(':')[2])); S.cart[x] = S.por[x] = n; }
+  else if (f === 'cx') { delete S.cart[x]; if (!Object.keys(S.cart).length) S.tick = {}; }
   else if (f === 'go') open({ t: x, id: v.id });
   else if (act === 'back') { v = v.back || home; if (v.t !== 'home') v.y = 0; where = ''; }
   else if (act === 'fav') S.fav = S.fav.includes(v.id) ? S.fav.filter(i => i !== v.id) : S.fav.concat(v.id);
@@ -225,7 +237,7 @@ document.addEventListener('click', e => {
   else if (act === 'cart') { if (S.cart[v.id]) delete S.cart[v.id]; else S.cart[v.id] = por(r); if (!Object.keys(S.cart).length) S.tick = {}; }
   else if (act === 'cook') { sound(); open({ t: 'cook', id: v.id, n: 0 }); }
   else if (f === 'step') v.n = Math.min(r.e.length - 1, Math.max(0, v.n + +x));
-  else if (act === 'end') { v = home; where = ''; }
+  else if (act === 'end') { v = home; v.sel = false; where = ''; }
   else if (f === 'jump') { const [i, n] = x.split('.'); if (v.t === 'cook') Object.assign(v, { id: i, n: +n }); else open({ t: 'cook', id: i, n: +n }); }
   else if (f === 'tm') {
     sound(); const t = tmr(v.id, v.n), s = r.e[v.n].m * 60;
@@ -242,7 +254,7 @@ document.addEventListener('click', e => {
   keepOn(v.t === 'cook'); save(); draw();
 });
 let lost = '', castState = '';
-const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v1, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
+const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v2, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
 addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
 /* Nest Hub : même méthode que Suivi de vie (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
 if (!demo && hub) {

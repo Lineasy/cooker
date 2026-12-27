@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>Cooker</title>
-<meta name="claude:search" content="Cooker, application de recettes riches en protéines pour multicuiseur et air fryer, pensée pour un écran de cuisine tactile. On choisit une catégorie, on ajuste les portions, on suit les étapes avec minuteurs et on prépare sa liste de courses. Fond noir, néon et cadran gradué façon chronomètre. Livre de recettes, meal prep, mode cuisine pas à pas.">
+<title>Nest Cooker</title>
+<meta name="claude:search" content="Nest Cooker, application de recettes riches en protéines pour multicuiseur et air fryer, pensée pour un écran de cuisine tactile. On choisit une catégorie, on ajuste les portions, on suit les étapes avec minuteurs et on prépare sa liste de courses. Fond noir, néon et cadran gradué façon chronomètre. Livre de recettes, meal prep, mode cuisine pas à pas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@200;400&display=swap">
 <style>
@@ -118,7 +118,7 @@ let v = { t: 'home', cat: 'tout', f: {} }, home = v;
 function vHome() {
   const f = v.f, L = REC.filter(r => (v.cat === 'tout' || r.c === v.cat) && (!f.m && !f.a || devs(r).some(d => f[d])) && (!f.q || total(r) <= 30 && !r.r) && (!f.fav || S.fav.includes(r.id)));
   const n = Object.keys(S.cart).length;
-  return `<div class="bar"><h1>${v.sel ? 'Coche tes recettes' : 'Cooker'}</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${v.sel ? btn('go:courses', 'Liste et QR code' + (n ? ' ' + n : ''), n ? 'on' : 'go') + btn('unpick', 'Fermer') : btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go') + btn('go:guide', 'Guide')}${v.sel || hub || demo || self !== top ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
+  return `<div class="bar"><h1>${v.sel ? 'Coche tes recettes' : 'Nest Cooker'}</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${v.sel ? btn('go:courses', 'Liste et QR code' + (n ? ' ' + n : ''), n ? 'on' : 'go') + btn('unpick', 'Fermer') : btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go') + btn('go:guide', 'Guide')}${v.sel || hub || demo || self !== top ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
 <div class="home"><div class="cats">${[['tout', 'Tout']].concat(CATS).map(([c, l]) => `<button data-do="cat:${c}" class="${v.cat === c ? 'cur' : ''}" aria-pressed="${v.cat === c}" style="--c:${COL[c] || '#e6edf3'}"><i></i>${l}</button>`).join('')}</div>
 <div class="cards scr" id="list">${L.map(r => { const m = total(r); return `<button class="card" ${v.sel ? `data-do="pk:${r.id}" role="checkbox" aria-checked="${!!S.cart[r.id]}"` : `data-do="open:${r.id}"`}>${dial(82, Math.min(60, m), COL[r.c], m < 60 ? m : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), m < 60 ? 'min' : '')}<span><b>${r.t}</b><small>${fr(nut(r).p)} g de protéines</small><small>${devs(r).map(d => DEV[d]).join(' + ') || 'Sans cuisson'}</small></span>${v.sel ? `<i class="ck ${S.cart[r.id] ? 'y' : ''}"></i>` : ''}</button>`; }).join('') || `<p class="soft">${f.fav && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Aucune recette avec ces filtres. Enlève un filtre ou choisis Tout.'}</p>`}</div></div>`;
 }
@@ -259,9 +259,9 @@ document.addEventListener('click', e => {
 /* Bouton retour du téléphone : vrai si l'app a reculé d'un écran. */
 window.goBack = () => { if (v === home && !v.sel) return false; if (v === home) v.sel = false; else { v = v.back || home; where = ''; } keepOn(v.t === 'cook'); draw(); return true; };
 let lost = '', castState = '';
-const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v4, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
+const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v5, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
 addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
-/* Nest Hub : même méthode que Suivi de vie (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
+/* Nest Hub : même méthode que Nest Pulse (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
 if (!demo && hub && self === top) {
   castState = 'cast en attente';
   const clear = () => { document.querySelectorAll('touch-controls').forEach(e => e.remove()); document.querySelectorAll('body > div:not([id])').forEach(e => { if (e.innerHTML.includes('--cast-controls')) e.remove(); }); };
@@ -276,7 +276,7 @@ if (!demo && hub && self === top) {
       const keep = () => { try {
         const r = new F.messages.LoadRequestData(), m = r.media = new F.messages.MediaInformation();
         m.contentId = 'https://cast.home-assistant.io/images/google-nest-hub.png'; m.contentType = 'image/png'; m.streamType = F.messages.StreamType.NONE;
-        m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'Cooker'; r.autoplay = true; r.requestId = 0;
+        m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'Nest Cooker'; r.autoplay = true; r.requestId = 0;
         Promise.resolve(X.getPlayerManager().load(r)).then(() => say('cast OK'), () => say('cast sans image'));
       } catch (e) { say('cast sans image'); } };
       X.addEventListener(F.system.EventType.READY, () => { say('cast prêt'); keep(); setInterval(keep, 54e4); }); X.start(o); clear();

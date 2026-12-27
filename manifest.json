@@ -1,6 +1,6 @@
 {
- "name": "Cooker",
- "short_name": "Cooker",
+ "name": "Nest Cooker",
+ "short_name": "Nest Cooker",
  "start_url": "./",
  "scope": "./",
  "display": "browser",

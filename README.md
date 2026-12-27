@@ -8,7 +8,7 @@
 
 App Android Nest Dock : https://github.com/Lineasy/nest-cooker/releases/latest
 
-26 recettes pour multicuiseur Moulinex 12 en 1 et air fryer, même style que Nest Pulse. Aucun serveur, aucun compte.
+38 recettes, dont 12 de boulangerie et pâtisserie, pour multicuiseur Moulinex 12 en 1 et air fryer, même style que Nest Pulse. Aucun serveur, aucun compte.
 
 - `index.html` : page du téléphone (lancement sur la Nest Hub, liste de courses reçue par QR code).
 - `hub.html` : l'écran de cuisine. `recipes.js` : recettes. `nutri.js` : valeurs nutritionnelles pour 100 g.
@@ -99,6 +99,14 @@ Copie des données lue dans le paquet Python pyfooda 0.6.0, issue d'USDA FoodDat
 - pomme : Apples, gala, with skin, raw
 - oeuf : Egg, whole, raw, fresh
 - yaourt : Yogurt, plain, whole milk
+- farine : Wheat flour, white, all-purpose, unenriched
+- beurre : Butter, without salt
+- farinec : Wheat flour, whole-grain, soft wheat
+- gluten : Vital wheat gluten
+- lin : Seeds, flaxseed
+- tournesol : Seeds, sunflower seed kernels, dried
+- levseche : Leavening agents, yeast, baker's, active dry
+- eau, sel, levure chimique : comptés à 0. levain : moitié farine T65, moitié eau.
 
 ## Limites
 Les recettes n'ont pas été testées en cuisine : temps et textures à ajuster, surtout pour l'air fryer dont le modèle n'est pas connu.

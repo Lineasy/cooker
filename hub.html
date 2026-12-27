@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Nest Cooker</title>
-<meta name="claude:search" content="Nest Cooker, application de recettes riches en protéines pour multicuiseur et air fryer, pensée pour un écran de cuisine tactile. On choisit une catégorie, on ajuste les portions, on suit les étapes avec minuteurs et on prépare sa liste de courses. Fond noir, néon et cadran gradué façon chronomètre. Livre de recettes, meal prep, mode cuisine pas à pas.">
+<meta name="claude:search" content="Nest Cooker, application de recettes riches en protéines pour multicuiseur et air fryer, avec pains au levain et pâtisseries, pensée pour un écran de cuisine tactile. On choisit une catégorie, on ajuste les portions, on suit les étapes avec minuteurs et on prépare sa liste de courses. Fond noir, néon et cadran gradué façon chronomètre. Livre de recettes, meal prep, mode cuisine pas à pas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@200;400&display=swap">
 <style>
@@ -36,7 +36,7 @@ h1{font-size:26px;font-weight:500;margin:0;line-height:1.1}h2{font-size:20px;fon
 .mac{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.mac .num{font-size:25px;line-height:1.1}.mac small,.mi small{font-size:14px;color:var(--soft)}
 .mi{display:grid;grid-template-columns:118px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:16px;margin:5px 0}.mi u{height:6px;background:#1e2126;border-radius:3px;overflow:hidden}.mi u i{display:block;height:100%;background:#00afc4;border-radius:3px}.mi span:last-child{font:15px var(--mono);text-align:right}
 .por{display:flex;align-items:center;gap:8px;margin-bottom:4px}.por h2{flex:1;margin:0}.por button{width:56px;padding:0;font-size:24px}.por .num{font-size:24px;min-width:34px;text-align:center}
-.ing{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #1e2126;padding:7px 0;font-size:18px;line-height:1.2}.ing span:last-child{font:17px var(--mono);white-space:nowrap;color:#fff}
+.ing{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #1e2126;padding:7px 0;font-size:18px;line-height:1.2}.ing span+span{font:17px var(--mono);white-space:nowrap;color:#fff}
 .act{display:flex;gap:8px;padding:10px 0 4px;flex:none}.act button{flex:1 1 auto;padding:6px 10px}
 .colr,.rec>.scr{min-height:0}.colr{display:flex;flex-direction:column}
 /* Mode cuisine */
@@ -68,11 +68,11 @@ html,body{height:auto}body{min-height:100vh}#app{padding:14px 16px 90px}.scr{ove
 <div id="app"></div><div id="tm"></div>
 <footer><span id="clock"></span><span id="diag"></span></footer>
 <div id="ring" role="alertdialog" aria-modal="true" aria-label="Minuteur terminé"></div>
-<script src="recipes.js"></script><script src="nutri.js"></script><script src="qr.js"></script>
+<script src="recipes.js?v=6"></script><script src="nutri.js?v=6"></script><script src="qr.js"></script>
 <script>
 {
 const { CATS, ING, REC } = Data, { COLS, N } = Nutri, $ = id => document.getElementById(id), K = 'recettes-nest-v1';
-const demo = !!window.DEMO, hub = /CrKey/.test(navigator.userAgent), COL = { matin: '#C98500', express: '#F0386B', mijote: '#8F6BFF', vege: '#1FA866', snack: '#4D8DFF', dessert: '#D55BB0' };
+const demo = !!window.DEMO, hub = /CrKey/.test(navigator.userAgent), COL = { matin: '#C98500', express: '#F0386B', mijote: '#8F6BFF', vege: '#1FA866', snack: '#4D8DFF', dessert: '#D55BB0', boulange: '#00AFC4', patisserie: '#E0785A' };
 const DEV = { m: 'Multicuiseur', a: 'Air fryer' }, by = Object.fromEntries(REC.map(r => [r.id, r]));
 /* Apports de référence : règlement UE 1169/2011, annexe XIII. */
 const REF = { fe: ['Fer', 14, 'mg'], zn: ['Zinc', 10, 'mg'], mg: ['Magnésium', 375, 'mg'], k: ['Potassium', 2000, 'mg'], ca: ['Calcium', 800, 'mg'], b12: ['Vitamine B12', 2.5, 'µg'], b9: ['Vitamine B9', 200, 'µg'], b6: ['Vitamine B6', 1.4, 'mg'], c: ['Vitamine C', 80, 'mg'], a: ['Vitamine A', 800, 'µg'], d: ['Vitamine D', 5, 'µg'] };
@@ -100,12 +100,13 @@ function qty(k, g) {
   const a = ING[k], u = a[2];
   if (u) { const n = Math.max(.5, Math.round(g / u * 2) / 2), w = Math.floor(n); return [n > 1 ? a[3] : a[0], (n % 1 ? (w || '') + '½' : String(n))]; }
   const v = g >= 1000 ? fr(g / 1000, 2).replace(/,?0+$/, '') + ' kg' : (g < 20 ? Math.round(g) : Math.round(g / 5) * 5) + ' g';
-  if (k === 'lait' || k === 'coco') return [a[0], g >= 1000 ? fr(g / 1000, 2).replace(/,?0+$/, '') + ' l' : Math.round(g / 5) * 5 + ' ml'];
+  if (k === 'lait' || k === 'coco' || k === 'eau') return [a[0], g >= 1000 ? fr(g / 1000, 2).replace(/,?0+$/, '') + ' l' : Math.round(g / 5) * 5 + ' ml'];
   return [a[0], v];
 }
+const unit = (r, p) => p + ' ' + (r.u || 'portion') + (p > 1 ? 's' : '');
 function basket() {
   const t = {}; for (const id in S.cart) for (const [k, g] of by[id].i) t[k] = (t[k] || 0) + g * S.cart[id] / by[id].s;
-  const o = {}; Object.keys(ING).forEach(k => { if (t[k]) (o[ING[k][1]] = o[ING[k][1]] || []).push([k, ...(ING[k][2] ? qty(k, Math.ceil(t[k] / ING[k][2] - .01) * ING[k][2]) : qty(k, t[k]))]); }); return o;
+  const o = {}; Object.keys(ING).forEach(k => { if (t[k] && ING[k][1]) (o[ING[k][1]] = o[ING[k][1]] || []).push([k, ...(ING[k][2] ? qty(k, Math.ceil(t[k] / ING[k][2] - .01) * ING[k][2]) : qty(k, t[k]))]); }); return o;
 }
 
 /* ---------- Briques ---------- */
@@ -120,16 +121,16 @@ function vHome() {
   const n = Object.keys(S.cart).length;
   return `<div class="bar"><h1>${v.sel ? 'Coche tes recettes' : 'Nest Cooker'}</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${v.sel ? btn('go:courses', 'Liste et QR code' + (n ? ' ' + n : ''), n ? 'on' : 'go') + btn('unpick', 'Fermer') : btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go') + btn('go:guide', 'Guide')}${v.sel || hub || demo || self !== top ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
 <div class="home"><div class="cats">${[['tout', 'Tout']].concat(CATS).map(([c, l]) => `<button data-do="cat:${c}" class="${v.cat === c ? 'cur' : ''}" aria-pressed="${v.cat === c}" style="--c:${COL[c] || '#e6edf3'}"><i></i>${l}</button>`).join('')}</div>
-<div class="cards scr" id="list">${L.map(r => { const m = total(r); return `<button class="card" ${v.sel ? `data-do="pk:${r.id}" role="checkbox" aria-checked="${!!S.cart[r.id]}"` : `data-do="open:${r.id}"`}>${dial(82, Math.min(60, m), COL[r.c], m < 60 ? m : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), m < 60 ? 'min' : '')}<span><b>${r.t}</b><small>${fr(nut(r).p)} g de protéines</small><small>${devs(r).map(d => DEV[d]).join(' + ') || 'Sans cuisson'}</small></span>${v.sel ? `<i class="ck ${S.cart[r.id] ? 'y' : ''}"></i>` : ''}</button>`; }).join('') || `<p class="soft">${f.fav && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Aucune recette avec ces filtres. Enlève un filtre ou choisis Tout.'}</p>`}</div></div>`;
+<div class="cards scr" id="list">${L.map(r => { const m = total(r); return `<button class="card" ${v.sel ? `data-do="pk:${r.id}" role="checkbox" aria-checked="${!!S.cart[r.id]}"` : `data-do="open:${r.id}"`}>${dial(82, Math.min(60, m), COL[r.c], r.nn ? r.nn : m < 60 ? m : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), r.nn ? 'jours' : m < 60 ? 'min' : '')}<span><b>${r.t}</b><small>${r.nn ? 'La base du pain au levain' : `${fr(nut(r).p)} g de protéines${r.u ? ' par ' + r.u : ''}`}</small><small>${devs(r).map(d => DEV[d]).join(' + ') || 'Sans cuisson'}${r.r ? ', + ' + r.r : ''}</small></span>${v.sel ? `<i class="ck ${S.cart[r.id] ? 'y' : ''}"></i>` : ''}</button>`; }).join('') || `<p class="soft">${f.fav && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Aucune recette avec ces filtres. Enlève un filtre ou choisis Tout.'}</p>`}</div></div>`;
 }
 function vRec() {
   const r = by[v.id], n = nut(r), p = por(r), mi = Object.keys(REF).map(k => [k, n[k] / REF[k][1] * 100]).filter(x => x[1] >= 15).sort((a, b) => b[1] - a[1]).slice(0, 6), fav = S.fav.includes(r.id), inC = S.cart[r.id];
-  return `<div class="bar"><h1>${r.t}</h1>${btn('fav', fav ? 'Favori ajouté' : 'Favori', fav ? 'on' : '')}${btn('go:video', 'Vidéo')}${btn('back', 'Retour')}</div>
-<div class="rec"><div class="scr"><div class="top">${dial(128, Math.min(60, Math.round(n.p)), COL[r.c], Math.round(n.p), 'g protéines')}<div><p>${r.w}</p><p class="soft" style="margin:0">Préparation ${dur(r.p)}${r.k ? ', cuisson ' + dur(r.k) : ''}${r.r ? ', puis ' + r.r : ''}</p></div></div>
-<div class="mac">${[['kcal', n.kcal, ''], ['glucides', n.g, ' g'], ['lipides', n.l, ' g'], ['fibres', n.f, ' g']].map(([l, x, u]) => `<div><div class="num">${Math.round(x)}${u}</div><small>${l}</small></div>`).join('')}</div>
-${mi.map(([k, x]) => `<div class="mi"><span>${REF[k][0]}</span><u><i style="width:${Math.min(100, x)}%"></i></u><span>${x > 199 ? '×' + fr(x / 100, 1) : Math.round(x) + ' %'}</span></div>`).join('')}${n.o3 >= .25 ? `<div class="kv"><span>Oméga-3 EPA + DHA</span><span>${fr(n.o3, 1)} g</span></div>` : ''}<p class="soft" style="font-size:14px;margin-top:8px">Par portion, en part des apports de référence. Calcul sur ingrédients crus.</p></div>
-<div class="colr"><div class="por"><h2>Pour ${p} portion${p > 1 ? 's' : ''}</h2>${btn('por:-1', '−', '', 'aria-label="Une portion de moins"')}${btn('por:1', '+', '', 'aria-label="Une portion de plus"')}</div>
-<div class="scr" id="ings">${r.i.map(([k, g]) => { const q = qty(k, g * p / r.s); return `<div class="ing"><span>${q[0]}</span><span>${q[1]}</span></div>`; }).join('')}<div class="ing"><span class="soft">${p !== r.s ? `Pour ${r.s} portions, à adapter : ` : ''}${r.x.join(', ')}</span></div><p class="soft" style="margin-top:8px">${r.tip}</p><p class="soft">Conservation : ${r.keep[0].toLowerCase() + r.keep.slice(1)}</p></div>
+  return `<div class="bar"><h1>${r.t}</h1>${btn('fav', fav ? 'Favori ajouté' : 'Favori', fav ? 'on' : '')}${r.c === 'boulange' && r.id !== 'levain' ? btn('open:levain', 'Mon levain') : ''}${btn('go:video', 'Vidéo')}${btn('back', 'Retour')}</div>
+<div class="rec"><div class="scr"><div class="top">${r.nn ? dial(128, 60, COL[r.c], r.nn, 'jours') : dial(128, Math.min(60, Math.round(n.p)), COL[r.c], Math.round(n.p), 'g protéines')}<div><p>${r.w}</p><p class="soft" style="margin:0">Préparation ${dur(r.p)}${r.k ? ', cuisson ' + dur(r.k) : ''}${r.r ? ', + ' + r.r : ''}</p></div></div>
+${r.nn ? '' : `<div class="mac">${[['kcal', n.kcal, ''], ['glucides', n.g, ' g'], ['lipides', n.l, ' g'], ['fibres', n.f, ' g']].map(([l, x, u]) => `<div><div class="num">${Math.round(x)}${u}</div><small>${l}</small></div>`).join('')}</div>
+${mi.map(([k, x]) => `<div class="mi"><span>${REF[k][0]}</span><u><i style="width:${Math.min(100, x)}%"></i></u><span>${x > 199 ? '×' + fr(x / 100, 1) : Math.round(x) + ' %'}</span></div>`).join('')}${n.o3 >= .25 ? `<div class="kv"><span>Oméga-3 EPA + DHA</span><span>${fr(n.o3, 1)} g</span></div>` : ''}<p class="soft" style="font-size:14px;margin-top:8px">Par ${r.u || 'portion'}${mi.length ? ', ' : '. '}${mi.length ? 'en part des apports de référence. ' : ''}Calcul sur ingrédients crus.</p>`}</div>
+<div class="colr"><div class="por"><h2>Pour ${unit(r, p)}</h2>${btn('por:-1', '−', '', 'aria-label="Une portion de moins"')}${btn('por:1', '+', '', 'aria-label="Une portion de plus"')}</div>
+<div class="scr" id="ings">${r.i.map(([k, g]) => { const q = qty(k, g * p / r.s); return `<div class="ing"><span>${q[0]}</span><span>${q[1]}</span></div>`; }).join('')}<div class="ing"><span class="soft">${p !== r.s ? `Pour ${unit(r, r.s)}, à adapter : ` : ''}${r.x.join(', ')}</span></div><p class="soft" style="margin-top:8px">${r.tip}</p><p class="soft">Conservation : ${r.keep[0].toLowerCase() + r.keep.slice(1)}</p></div>
 <div class="act">${btn('cart', inC ? 'Dans les courses' : 'Ajouter aux courses', inC ? 'on' : '')}${btn('cook', 'Cuisiner', 'go')}</div></div></div>`;
 }
 const tmr = (id, n) => S.tm.find(t => t.id === id && t.n === n), left = t => t.left > 0 ? t.left : Math.max(0, Math.ceil((t.end - Date.now()) / 1000));
@@ -174,9 +175,10 @@ function vGuide() {
 <p style="margin-top:10px">Menu choisit le programme, + et − la durée. Mets l’huile et les aliments ensemble avant Crust/Fry : la notice du modèle jumeau Tefal signale une erreur E3 avec de l’huile seule.</p><p>Pas de départ différé avec de la viande, du poisson, des œufs ou du lait : ils attendraient à température ambiante.</p></div>
 <div class="sec"><h2>Air fryer</h2><p>Temps prévus pour un panier de 4 à 6 litres. Les appareils varient : la première fois, regarde 2 minutes avant la fin.</p><p>Une seule couche, aliments bien secs, on secoue à mi-cuisson.</p></div></div><div>
 <div class="sec"><h2>Températures à cœur</h2>${kv([['Volaille', '74 °C'], ['Viande hachée de bœuf', '71 °C'], ['Poisson', '70 °C'], ['Restes réchauffés', '74 °C']])}<p style="margin-top:10px">Repères de Santé Canada. En France, l’Anses donne 70 °C à cœur. Un thermomètre de cuisine à sonde lève le doute.</p><p>Shakshuka et œufs mollets : jaune coulant. Femmes enceintes, jeunes enfants, personnes âgées ou immunodéprimées : cuis les œufs à fond.</p></div>
+<div class="sec"><h2>Pain et pâtisserie</h2>${kv([['Pain, à cœur', '93 à 96 °C'], ['Brioche, à cœur', '92 °C'], ['Pain au levain, air fryer', '190 °C, environ 30 min']])}<p style="margin-top:10px">Balance indispensable : pèse tout, même l’eau. La pousse dépend de la chaleur de ta cuisine : fie-toi au volume.</p><p>Ne goûte pas la pâte crue : la farine peut porter des bactéries comme E. coli. Lave mains et plan de travail.</p><p>Le levain ne retire pas le gluten : ces pains ne conviennent pas en cas de maladie cœliaque.</p></div>
 <div class="sec"><h2>Équilibre de la semaine</h2><p>L’Anses conseille au plus 500 g de viande hors volaille par semaine, et du poisson deux fois, dont un gras comme le saumon.</p><p>Pour le muscle, l’effet des protéines plafonne vers 1,6 g par kilo et par jour en moyenne (Morton, 2018).</p></div>
 <div class="sec"><h2>Valeurs et sources</h2><p>Nutrition calculée à partir des ingrédients crus, avec les tables de l’USDA. Compte 10 à 20 % d’écart selon les marques. Les vitamines C et B9 baissent à la cuisson.</p>
-${src('https://dam.groupeseb.com/m/36a1cb4402577c31/original/NC00126448-Recipe.pdf', 'Livret Moulinex 12 en 1 : programmes et temps')}${src('https://fdc.nal.usda.gov/', 'USDA FoodData Central : composition des aliments')}${src('https://eur-lex.europa.eu/eli/reg/2011/1169/2025-04-01/fra', 'Règlement UE 1169/2011 : apports de référence')}${src('https://www.canada.ca/fr/sante-canada/services/conseils-generaux-salubrite/temperatures-securitaires-cuisson-interne.html', 'Santé Canada : températures de cuisson')}${src('https://www.anses.fr/fr/content/eviter-les-toxi-infections-alimentaires-en-confinement-les-bonnes-pratiques', 'Anses : cuisson et hygiène')}${src('https://www.anses.fr/fr/content/lanses-actualise-les-reperes-de-consommations-alimentaires-pour-la-population-francaise', 'Anses : repères de consommation')}${src('https://pubmed.ncbi.nlm.nih.gov/28698222/', 'Morton et al., 2018 : protéines et muscle')}</div></div></div>`;
+${src('https://dam.groupeseb.com/m/36a1cb4402577c31/original/NC00126448-Recipe.pdf', 'Livret Moulinex 12 en 1 : programmes et temps')}${src('https://fdc.nal.usda.gov/', 'USDA FoodData Central : composition des aliments')}${src('https://eur-lex.europa.eu/eli/reg/2011/1169/2025-04-01/fra', 'Règlement UE 1169/2011 : apports de référence')}${src('https://www.canada.ca/fr/sante-canada/services/conseils-generaux-salubrite/temperatures-securitaires-cuisson-interne.html', 'Santé Canada : températures de cuisson')}${src('https://www.canada.ca/fr/sante-canada/services/conseils-generaux-salubrite/manipuler-farine-toute-securite.html', 'Santé Canada : farine crue')}${src('https://ourgabledhome.com/easy-air-fryer-sourdough-bread/', 'Our Gabled Home : cuisson du pain au levain à l’air fryer')}${src('https://www.anses.fr/fr/content/eviter-les-toxi-infections-alimentaires-en-confinement-les-bonnes-pratiques', 'Anses : cuisson et hygiène')}${src('https://www.anses.fr/fr/content/lanses-actualise-les-reperes-de-consommations-alimentaires-pour-la-population-francaise', 'Anses : repères de consommation')}${src('https://pubmed.ncbi.nlm.nih.gov/28698222/', 'Morton et al., 2018 : protéines et muscle')}</div></div></div>`;
 }
 const V = { home: vHome, rec: vRec, cook: vCook, courses: vCart, list: vList, video: vVideo, guide: vGuide };
 
@@ -259,7 +261,7 @@ document.addEventListener('click', e => {
 /* Bouton retour du téléphone : vrai si l'app a reculé d'un écran. */
 window.goBack = () => { if (v === home && !v.sel) return false; if (v === home) v.sel = false; else { v = v.back || home; where = ''; } keepOn(v.t === 'cook'); draw(); return true; };
 let lost = '', castState = '';
-const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v5, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
+const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v6, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
 addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
 /* Nest Hub : même méthode que Nest Pulse (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
 if (!demo && hub && self === top) {

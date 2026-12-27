@@ -1,2 +1,96 @@
-# cooker
-Cooker : recettes riches en protéines pour multicuiseur et air fryer, sur Nest Hub
+# Cooker (Nest Hub 2)
+
+26 recettes pour multicuiseur Moulinex 12 en 1 et air fryer, même style que Suivi de vie. Aucun serveur, aucun compte.
+
+- `index.html` : page du téléphone (lancement sur la Nest Hub, liste de courses reçue par QR code).
+- `hub.html` : l'écran de cuisine. `recipes.js` : recettes. `nutri.js` : valeurs nutritionnelles pour 100 g.
+- `qr.js` : qrcode-generator 1.4.4, Kazuhiko Arase, licence MIT.
+- Lancement : ouvrir la page GitHub Pages dans Chrome, sur le même Wi-Fi, puis « Envoyer sur la Nest Hub ». L'envoi passe par DashCast, un récepteur Cast public maintenu par un tiers, qui reçoit seulement l'adresse de la page.
+- L'écran charge une image cachée hébergée par Home Assistant pour rester affiché ; polices Google Fonts. Méthode reprise de [ha-catt-fix](https://github.com/swiergot/ha-catt-fix) (MIT).
+- Favoris, courses et minuteurs restent dans la mémoire de l'écran.
+
+## Valeurs nutritionnelles
+Somme des ingrédients crus, divisée par les portions. Épices et sel ajoutés non comptés, sodium non affiché. Pertes à la cuisson non déduites (vitamines C et B9 surtout). Données américaines : les produits français peuvent s'en écarter.
+Sélénium écarté (teneur des céréales trop différente entre les États-Unis et l'Europe). Vitamines A et D du lait et de la poudre de lait mises à 0 (lait américain enrichi).
+Vitamines B et C absentes de la fiche : blanc de poulet complété par « Chicken, broilers or fryers, meat only, raw », haut de cuisse par « Chicken, roasting, dark meat, meat only, raw », paleron par « Beef, ground, 80% lean meat / 20% fat, raw ». Pour les autres, une donnée manquante compte pour 0.
+Copie des données lue dans le paquet Python pyfooda 0.6.0, issue d'USDA FoodData Central (https://fdc.nal.usda.gov/).
+
+- avoine : Oats, raw
+- lait : Milk, reduced fat (2%)
+- banane : Bananas, raw
+- skyr : Yogurt, Greek, plain, nonfat
+- yaourtgrec : Yogurt, Greek, plain, lowfat
+- cacahuete : Peanut butter, smooth style, without salt
+- myrtilles : Blueberries, raw
+- framboises : Raspberries, raw
+- tomate : Tomatoes, crushed, canned
+- poivron : Peppers, sweet, red, raw
+- oignon : Onions, raw
+- ail : Garlic, raw
+- gingembre : Ginger root, raw
+- feta : Cheese, Feta
+- parmesan : Cheese, Parmesan, hard
+- comte : Cheese, Gruyere
+- cottage : Cheese, cottage, lowfat, 2% milkfat
+- fromagefrais : Cheese, cream, low fat
+- huileolive : Oil, olive, salad or cooking
+- painc : Bread, whole-wheat, commercially prepared
+- chapelure : Bread, crumbs, dry, grated, plain
+- epinards : Spinach, raw
+- brocoli : Broccoli, raw
+- tomcerise : Tomatoes, grape, raw
+- tomseche : Tomatoes, sun-dried, packed in oil, drained
+- poulet : Chicken, breast, boneless, skinless, raw
+- cuisse : Chicken, thigh, boneless, skinless, raw
+- miso : Miso
+- soja : Soy sauce made from soy and wheat (shoyu)
+- miel : Honey
+- riz : Rice, white, long grain, unenriched, raw
+- rizrond : Rice, white, short-grain, raw, unenriched
+- sesame : Seeds, sesame seeds, whole, dried
+- cabillaud : Fish, cod, Atlantic, raw
+- saumon : Fish, salmon, Atlantic, farmed, raw
+- pdt : Potatoes, flesh and skin, raw
+- citron : Lemon juice, raw
+- capres : Capers, canned
+- persil : Parsley, fresh
+- haricotsv : Beans, snap, green, raw
+- crevettes : Crustaceans, shrimp, raw
+- poischiches : Chickpeas, from canned, no added fat
+- boeuf5 : Beef, ground, 95% lean meat / 5% fat, raw
+- concombre : Cucumber, with peel, raw
+- menthe : Spearmint, fresh
+- boulgour : Bulgur, dry
+- semoule : Couscous, dry
+- hrouges : Kidney beans, from canned, no added fat
+- concentre : Tomato, paste, canned, without salt added
+- cacao : Cocoa, dry powder, unsweetened
+- paleron : Beef, chuck, roast, boneless, choice, raw
+- carotte : Carrots, raw
+- champi : Mushrooms, white, raw
+- maizena : Cornstarch
+- olives : Olives, pickled, canned or bottled, green
+- chou : Cabbage, red, raw
+- bun : Rolls, hamburger or hot dog, whole wheat
+- corail : Lentils, pink or red, raw
+- lentilles : Lentils, raw
+- coco : Coconut milk, used in cooking
+- tofu : Tofu, extra firm, prepared with nigari
+- edamame : Edamame, frozen, unprepared
+- pates : Pasta, dry, unenriched
+- basilic : Basil, fresh
+- coriandre : Coriander (cilantro) leaves, raw
+- moutarde : Mustard, prepared, yellow
+- thon : Fish, tuna, canned
+- laitpoudre : Milk, dry, not reconstituted
+- whey : Beverages, Protein powder whey based
+- sucre : Sugars, granulated
+- chocolat : Chocolate, dark, 70-85% cacao solids
+- amande : Nuts, almonds
+- noix : Nuts, walnuts, english
+- pomme : Apples, gala, with skin, raw
+- oeuf : Egg, whole, raw, fresh
+- yaourt : Yogurt, plain, whole milk
+
+## Limites
+Les recettes n'ont pas été testées en cuisine : temps et textures à ajuster, surtout pour l'air fryer dont le modèle n'est pas connu.

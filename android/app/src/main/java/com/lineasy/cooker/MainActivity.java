@@ -31,19 +31,22 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
 
 /**
- * Affiche l'Accueil Nest (Cooker + Suivi de vie). En ligne : la dernière version du site.
+ * Affiche Nest Dock (Nest Cooker + Nest Pulse). En ligne : la dernière version du site.
  * Hors connexion : la copie embarquée, à la même adresse, donc avec la même mémoire.
  */
 public class MainActivity extends AppCompatActivity {
     static volatile boolean visible;
     private static final String HOST = "lineasy.github.io";
-    private static final String HOME = "https://" + HOST + "/cooker/accueil/hub.html?v=2";
+    private static final String HOME = "https://" + HOST + "/nest-cooker/nest-dock/hub.html?v=3";
+    /** Adresse d'avant le renommage du dépôt, essayée si la nouvelle n'existe pas. */
+    private static final String OLD = HOME.replace("/nest-cooker/", "/cooker/");
 
     private FrameLayout root;
     private WebView web;
     private NestSender nest;
     private WebViewAssetLoader local;
     private volatile boolean offline;
+    private String page = HOME;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -57,7 +60,10 @@ public class MainActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
         local = new WebViewAssetLoader.Builder().setDomain(HOST).addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
-        nest = new NestSender(this, this::say);
+        nest = new NestSender(this, new NestSender.Status() {
+            @Override public void say(String text) { MainActivity.this.say(text); }
+            @Override public String address() { return page; }
+        });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 web.evaluateJavascript("!!(window.appBack && window.appBack())", done -> { if (!"true".equals(done)) moveTaskToBack(true); });
@@ -69,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("SetJavaScriptEnabled")
     private void start() {
         offline = !connected();
+        page = HOME;
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         WebSettings s = web.getSettings();
@@ -109,6 +116,10 @@ public class MainActivity extends AppCompatActivity {
 
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (!offline && HOST.equals(r.getUrl().getHost())) { offline = true; v.post(() -> v.loadUrl(HOME)); }
+        }
+
+        @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
+            if (r.isForMainFrame() && e.getStatusCode() == 404 && page.equals(HOME)) { page = OLD; v.post(() -> v.loadUrl(OLD)); }
         }
 
         @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {

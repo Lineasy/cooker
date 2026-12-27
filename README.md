@@ -1,6 +1,14 @@
-# Cooker (Nest Hub 2)
+# Nest Cooker
 
-26 recettes pour multicuiseur Moulinex 12 en 1 et air fryer, même style que Suivi de vie. Aucun serveur, aucun compte.
+| App | Rôle | Adresse |
+|---|---|---|
+| **Nest Cooker** | recettes, minuteurs, courses | https://lineasy.github.io/nest-cooker/ |
+| **Nest Pulse** | suivi de vie, dépôt [nest-pulse](https://github.com/Lineasy/nest-pulse) | https://lineasy.github.io/nest-pulse/ |
+| **Nest Dock** | accueil qui réunit les deux, dossier `nest-dock/` | https://lineasy.github.io/nest-cooker/nest-dock/ |
+
+App Android Nest Dock : https://github.com/Lineasy/nest-cooker/releases/latest
+
+26 recettes pour multicuiseur Moulinex 12 en 1 et air fryer, même style que Nest Pulse. Aucun serveur, aucun compte.
 
 - `index.html` : page du téléphone (lancement sur la Nest Hub, liste de courses reçue par QR code).
 - `hub.html` : l'écran de cuisine. `recipes.js` : recettes. `nutri.js` : valeurs nutritionnelles pour 100 g.
@@ -95,10 +103,10 @@ Copie des données lue dans le paquet Python pyfooda 0.6.0, issue d'USDA FoodDat
 ## Limites
 Les recettes n'ont pas été testées en cuisine : temps et textures à ajuster, surtout pour l'air fryer dont le modèle n'est pas connu.
 
-## Accueil Nest
-`accueil/` : un écran avec l'heure et deux boutons, Cooker et Suivi de vie (dépôt coach-cuisine). `accueil/index.html` s'ouvre sur le téléphone et l'envoie sur la Nest Hub. Les deux apps restent ouvertes dans des cadres : les minuteurs continuent, et une sonnerie ramène Cooker au premier plan.
+## Nest Dock
+`nest-dock/` : un écran avec l'heure et deux boutons, Nest Cooker et Nest Pulse. `nest-dock/index.html` s'ouvre sur le téléphone et l'envoie sur la Nest Hub. Les deux apps restent ouvertes dans des cadres : les minuteurs continuent, et une sonnerie ramène Nest Cooker au premier plan.
 
 ## App Android
-`android/` : app Cooker (WebView) qui affiche `accueil/hub.html`, avec un bouton d'envoi natif et de vraies alarmes pour les minuteurs. En ligne, elle suit le site sans réinstallation ; hors connexion, elle utilise la copie embarquée à la compilation.
-`.github/workflows/apk.yml` compile et publie `Cooker.apk` dans [Releases](https://github.com/Lineasy/cooker/releases/latest). La clé de signature est créée au premier build et gardée dans une release en brouillon, invisible du public : ne pas la supprimer ni la publier.
+`android/` : app Nest Dock (WebView) qui affiche `nest-dock/hub.html`, avec un bouton d'envoi natif et de vraies alarmes pour les minuteurs. En ligne, elle suit le site sans réinstallation ; hors connexion, elle utilise la copie embarquée à la compilation.
+`.github/workflows/apk.yml` compile et publie `NestDock.apk` dans Releases. La clé de signature est créée au premier build et gardée dans une release en brouillon, invisible du public : ne pas la supprimer ni la publier.
 La mémoire de l'app est séparée de celle de Chrome et de la Nest Hub.

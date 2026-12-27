@@ -18,10 +18,9 @@ import org.json.JSONObject;
 
 /** Choix de l'écran, puis envoi de l'adresse de l'accueil à DashCast. */
 class NestSender implements SessionManagerListener<CastSession> {
-    interface Status { void say(String text); }
+    interface Status { void say(String text); String address(); }
 
     private static final String NS = "urn:x-cast:com.madmod.dashcast";
-    private static final String URL = "https://lineasy.github.io/cooker/accueil/hub.html?v=2";
 
     private final AppCompatActivity activity;
     private final Status status;
@@ -115,7 +114,7 @@ class NestSender implements SessionManagerListener<CastSession> {
     @Override public void onSessionStarted(CastSession session, String id) {
         if (!sending) return;
         try {
-            String message = new JSONObject().put("url", URL).put("force", true).put("reload", false).put("reload_time", 0).toString();
+            String message = new JSONObject().put("url", status.address()).put("force", true).put("reload", false).put("reload_time", 0).toString();
             session.sendMessage(NS, message).setResultCallback(result -> {
                 int code = result.getStatus().getStatusCode();
                 if (sending && !result.getStatus().isSuccess() && code != CastStatusCodes.CANCELED) end("Échec de l’envoi (code " + code + ").");

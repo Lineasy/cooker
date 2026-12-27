@@ -35,7 +35,17 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     lint { checkReleaseBuilds = false }
+    sourceSets["main"].assets.setSrcDirs(listOf(layout.buildDirectory.dir("offline").get().asFile))
 }
+
+// Copie hors connexion des apps, rangée comme sur le site pour garder les mêmes adresses.
+val offline = tasks.register<Sync>("offline") {
+    into(layout.buildDirectory.dir("offline"))
+    from(rootDir.parentFile) { include("*.html", "*.js", "*.svg", "manifest.json"); into("nest-cooker") }
+    from(rootDir.parentFile.resolve("nest-dock")) { into("nest-cooker/nest-dock") }
+    from("src/main/assets/coach-cuisine") { into("nest-pulse") } // déposé par le script de compilation
+}
+tasks.named("preBuild") { dependsOn(offline) }
 
 dependencies {
     // Aligne les versions de Kotlin tirées par les bibliothèques, sinon des classes sont en double.

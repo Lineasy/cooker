@@ -87,7 +87,9 @@ try {
   for (const i in ob(o.tick)) if (ING[i]) S.tick[i] = 1;
   S.tm = (Array.isArray(o.tm) ? o.tm : []).filter(t => t && by[t.id] && by[t.id].e[t.n] && (t.end > Date.now() - 36e5 || t.left > 0));
 } catch (e) { memOK = false; }
-const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { memOK = false; } };
+/* Dans l'app Android, chaque minuteur devient une alarme du téléphone. */
+const alarms = () => { if (window.CookerApp) try { CookerApp.timers(JSON.stringify(S.tm.filter(t => !(t.left > 0)).map(t => ({ end: t.end, title: 'C’est l’heure : ' + by[t.id].t, text: 'Étape ' + (t.n + 1) + ' terminée' })))); } catch (e) {} };
+const save = () => { alarms(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { memOK = false; } };
 
 /* ---------- Calculs ---------- */
 const nut = r => { if (r.n) return r.n; const t = { }; COLS.forEach((c, i) => { t[c] = r.i.reduce((s, [k, g]) => s + N[k][i] * g / 100, 0) / r.s; }); return r.n = t; };
@@ -254,8 +256,10 @@ document.addEventListener('click', e => {
   else if (act === 'copy') { const w = v; navigator.clipboard.writeText(listText()).then(() => { w.ok = 'Copié'; draw(); }, () => { w.ok = 'Copie refusée'; draw(); }); }
   keepOn(v.t === 'cook'); save(); draw();
 });
+/* Bouton retour du téléphone : vrai si l'app a reculé d'un écran. */
+window.goBack = () => { if (v === home && !v.sel) return false; if (v === home) v.sel = false; else { v = v.back || home; where = ''; } keepOn(v.t === 'cook'); draw(); return true; };
 let lost = '', castState = '';
-const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v3, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
+const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v4, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
 addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
 /* Nest Hub : même méthode que Suivi de vie (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
 if (!demo && hub && self === top) {

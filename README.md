@@ -97,3 +97,8 @@ Les recettes n'ont pas été testées en cuisine : temps et textures à ajuster,
 
 ## Accueil Nest
 `accueil/` : un écran avec l'heure et deux boutons, Cooker et Suivi de vie (dépôt coach-cuisine). `accueil/index.html` s'ouvre sur le téléphone et l'envoie sur la Nest Hub. Les deux apps restent ouvertes dans des cadres : les minuteurs continuent, et une sonnerie ramène Cooker au premier plan.
+
+## App Android
+`android/` : app Cooker (WebView) qui affiche `accueil/hub.html`, avec un bouton d'envoi natif et de vraies alarmes pour les minuteurs. En ligne, elle suit le site sans réinstallation ; hors connexion, elle utilise la copie embarquée à la compilation.
+`.github/workflows/apk.yml` compile et publie `Cooker.apk` dans [Releases](https://github.com/Lineasy/cooker/releases/latest). La clé de signature est créée au premier build et gardée dans une release en brouillon, invisible du public : ne pas la supprimer ni la publier.
+La mémoire de l'app est séparée de celle de Chrome et de la Nest Hub.

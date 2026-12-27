@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Accueil Nest</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg"><meta name="theme-color" content="#000000">
+<style>
+*{box-sizing:border-box;min-width:0}:root{color-scheme:dark}body{margin:0;background:#000;color:#e6edf3;font:17px/1.5 Roboto,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 48px}h1{font-size:32px;line-height:1.1;margin:8px 0}h2{font-size:20px;margin:22px 0 4px}[hidden]{display:none!important}
+button,a.b{display:block;width:100%;font:600 17px/1.2 Roboto,system-ui,sans-serif;min-height:52px;border:1px solid #263038;border-radius:14px;background:#000;color:#e6edf3;margin-top:10px;padding:16px;text-align:center;text-decoration:none}
+.go{border-color:#00e5ff;background:#00252b;color:#a6f5ff}#msg{min-height:24px;font-weight:600}
+label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid #1e2126}label span{flex:1}label em{font:16px monospace}input{width:24px;height:24px;flex:none;accent-color:#00e5ff}label:has(:checked){color:#7d8996;text-decoration:line-through}#fl{border:0;font-size:15px;color:#9aa6b2;text-decoration:none!important}
+</style></head><body><main>
+<h1>Accueil Nest</h1><p>Cooker et Suivi de vie sur un seul écran. Ouvre cette page dans Chrome, sur le même Wi-Fi que la Nest Hub.</p>
+<button id="cast" class="go">Envoyer sur la Nest Hub</button><p id="msg" role="status"></p>
+<a class="b" href="hub.html?v=1">Ouvrir sur ce téléphone</a><a class="b" href="../">Cooker seul</a><a class="b" href="../../coach-cuisine/">Suivi de vie : réglages et sauvegarde</a><button id="copy">Copier l’adresse à afficher</button>
+<label id="fl"><input type="checkbox" id="force"><span>Ancien mode d’affichage, seulement si l’écran reste vide (les boutons n’y marchent pas)</span></label>
+</main><script>
+{
+const $ = id => document.getElementById(id), say = s => { $('msg').textContent = s; };
+const url = new URL('hub.html?v=1', location.href.split('#')[0]).href;
+$('copy').onclick = () => navigator.clipboard.writeText(url).then(() => say('Adresse copiée.'), () => say('Copie refusée par le navigateur.'));
+/* DashCast : récepteur Cast public, comme pour Suivi de vie. */
+const APP = '84912283', NS = 'urn:x-cast:com.madmod.dashcast'; let ready = false;
+window.__onGCastApiAvailable = ok => { if (!ok) return; cast.framework.CastContext.getInstance().setOptions({ receiverApplicationId: APP, autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED }); ready = true; };
+$('cast').onclick = async () => {
+  if (location.protocol !== 'https:') return say('Il faut ouvrir cette page par son adresse https (GitHub Pages).');
+  if (!ready) return say('Chrome ne propose pas Cast ici. Vérifie que tu es dans Chrome, puis recharge la page.');
+  const ctx = cast.framework.CastContext.getInstance(), force = !$('force').checked;
+  try {
+    say('Choisis la Nest Hub…'); if (!ctx.getCurrentSession()) await ctx.requestSession();
+    const sending = ctx.getCurrentSession().sendMessage(NS, { url, force, reload: false, reload_time: 0 });
+    if (force) await Promise.race([sending.catch(() => {}), new Promise(r => setTimeout(r, 2500))]); else await sending;
+    say('Envoyé. Regarde la Nest Hub.');
+  } catch (e) { say(e === 'cancel' ? 'Annulé.' : 'Échec : ' + (e && (e.description || e.message || e.code) || e)); }
+};
+}
+</script><script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script></body></html>

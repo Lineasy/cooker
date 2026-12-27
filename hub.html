@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Cooker</title>
+<meta name="claude:search" content="Cooker, application de recettes riches en protéines pour multicuiseur et air fryer, pensée pour un écran de cuisine tactile. On choisit une catégorie, on ajuste les portions, on suit les étapes avec minuteurs et on prépare sa liste de courses. Fond noir, néon et cadran gradué façon chronomètre. Livre de recettes, meal prep, mode cuisine pas à pas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@200;400&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#e6edf3;--soft:#9aa6b2;--line:#263038;--cy:#00e5ff;--mono:"JetBrains Mono","Roboto Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#000;color:var(--ink);font:18px/1.35 "Space Grotesk",Roboto,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button,a.b{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:14px;min-height:50px;padding:6px 16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a.b{display:inline-flex;align-items:center;text-decoration:none}a{color:var(--cy)}
+button:active{background:#0b4d58}button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.go{border-color:var(--cy);color:var(--cy)}.on{border-color:var(--cy);background:#00252b;color:#a6f5ff}
+.num{font-family:var(--mono);font-weight:200;letter-spacing:-1px}.soft{color:var(--soft)}
+h1{font-size:26px;font-weight:500;margin:0;line-height:1.1}h2{font-size:20px;font-weight:500;margin:0 0 6px}p{margin:0 0 8px}
+.bar{display:flex;gap:8px;align-items:center;flex:none;margin-bottom:10px}.bar h1{flex:1}.bar button,.bar a.b{font-size:17px;white-space:nowrap;justify-content:center}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 24px 6px}
+.scr{overflow-y:auto;min-height:0;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.dial{position:relative;flex:none;width:var(--d);height:var(--d)}.dial svg{width:100%;height:100%;display:block}
+.dial div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.dial span{color:var(--soft);font-size:14px;margin-top:4px}
+/* Accueil */
+.home{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:178px minmax(0,1fr);gap:26px}
+.cats{display:flex;flex-direction:column}.cats button{border:0;border-top:1px solid #1e2126;border-radius:0;flex:1;max-height:66px;padding:0;text-align:left;display:flex;align-items:center;gap:12px;font-size:20px;color:var(--soft);background:none}
+.cats i{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);flex:none}.cats .cur{color:#fff}.cats .cur i{background:var(--c)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-content:start}
+.card{border:0;border-top:1px solid #1e2126;border-radius:0;padding:12px 0;display:flex;gap:16px;align-items:center;text-align:left;min-height:104px}
+.card b{display:block;font-weight:500;font-size:19px;line-height:1.18;margin-bottom:4px}.card small{font-size:15px;color:var(--soft);display:block}.card .dial b{font:200 25px/1 var(--mono);margin:0;letter-spacing:-1px}.card .dial span{font-size:13px;margin-top:1px}
+/* Fiche */
+.rec{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:36px}
+.top{display:flex;gap:20px;align-items:center;margin-bottom:12px}.top .dial b{font-size:46px}
+.mac{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.mac .num{font-size:25px;line-height:1.1}.mac small,.mi small{font-size:14px;color:var(--soft)}
+.mi{display:grid;grid-template-columns:118px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:16px;margin:5px 0}.mi u{height:6px;background:#1e2126;border-radius:3px;overflow:hidden}.mi u i{display:block;height:100%;background:#00afc4;border-radius:3px}.mi span:last-child{font:15px var(--mono);text-align:right}
+.por{display:flex;align-items:center;gap:8px;margin-bottom:4px}.por h2{flex:1;margin:0}.por button{width:56px;padding:0;font-size:24px}.por .num{font-size:24px;min-width:34px;text-align:center}
+.ing{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #1e2126;padding:7px 0;font-size:18px;line-height:1.2}.ing span:last-child{font:17px var(--mono);white-space:nowrap;color:#fff}
+.act{display:flex;gap:8px;padding:10px 0 4px;flex:none}.act button{flex:1 1 auto;padding:6px 10px}
+.colr,.rec>.scr{min-height:0}.colr{display:flex;flex-direction:column}
+/* Mode cuisine */
+.seq{display:flex;gap:4px;margin-bottom:14px;flex:none}.seq i{flex:1;height:6px;border-radius:3px;background:#1e2126}.seq .y{background:#00606b}.seq .t{background:var(--cy)}
+.cook{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 270px;gap:40px;align-items:center}.cook.solo{grid-template-columns:minmax(0,1fr)}
+.say{font-size:30px;line-height:1.28;margin:0 0 16px}.set{display:inline-block;border:1px solid var(--cy);border-radius:12px;color:#a6f5ff;background:#00252b;padding:7px 14px;font-size:20px;margin-bottom:14px}
+.q{color:var(--soft);font-size:18px}.q b{color:var(--ink);font-weight:400}
+.clock{display:flex;flex-direction:column;align-items:center;gap:12px}.clock .dial b{font-size:54px;letter-spacing:-3px}.clock .long b{font-size:40px}.clock div.r{display:flex;gap:8px}.clock .r button{white-space:nowrap;padding:6px 13px}
+/* Courses et guide */
+.two{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:0 34px;align-content:start}
+.chk{display:flex;gap:14px;align-items:center;width:100%;border:0;border-top:1px solid #1e2126;border-radius:0;padding:4px 0;text-align:left;min-height:48px}.chk i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--cy)}.chk span{flex:1;line-height:1.15}.chk em{font:16px var(--mono);white-space:nowrap}.chk.d{color:#7d8996}.chk.d i{background:var(--cy)}.chk.d span{text-decoration:line-through}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.sec{margin-bottom:18px}.sec p{font-size:17px}
+.kv{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #1e2126;padding:7px 0;font-size:17px;line-height:1.25}.kv span:last-child{text-align:right;color:var(--soft)}
+.qrv{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center;font-size:20px}.qr{height:min(440px,calc(100vh - 130px));display:block;border-radius:8px}
+#tm{display:flex;gap:8px;flex:none;overflow-x:auto;padding:0 24px}#tm:not(:empty){padding-bottom:6px}#tm button{border-color:#00606b;font-size:16px;white-space:nowrap;min-height:46px}#tm .num{font-weight:400;color:#a6f5ff}
+footer{min-height:24px;flex:none;padding:0 24px;font-size:13px;color:#8b96a3;display:flex;justify-content:space-between;gap:12px}
+#ring{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#00252b;padding:24px;gap:18px;z-index:3}#ring.open{display:flex}#ring p{font-size:40px;line-height:1.15;margin:0;max-width:800px}#ring button{font-size:24px;min-height:76px;padding:0 50px;background:#000}
+touch-controls{display:none!important;pointer-events:none!important}
+@media(max-width:760px){
+html,body{height:auto}body{min-height:100vh}#app{padding:14px 16px 90px}.scr{overflow:visible}.bar{flex-wrap:wrap}.bar h1{flex-basis:100%}.bar button,.bar a.b{flex:1 1 auto;font-size:16px;padding:6px 10px}
+.home,.rec,.two,.qrv{display:block}.cook{display:flex;flex-direction:column;align-items:stretch;gap:20px}.cards{grid-template-columns:1fr}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-bottom:12px}.cats button{min-height:46px;font-size:18px}
+.colr{margin-top:20px}.act{flex-wrap:wrap}.say{font-size:24px}.qr{width:100%;height:auto;margin-top:14px}
+.act.nav{position:sticky;bottom:52px;background:#000;padding:10px 0}
+#tm{position:fixed;left:0;right:0;bottom:0;background:#000;padding:0 16px}#tm:not(:empty){padding:6px 16px 8px}footer{padding:0 16px 60px;flex-wrap:wrap}#ring p{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"></div><div id="tm"></div>
+<footer><span id="clock"></span><span id="diag"></span></footer>
+<div id="ring" role="alertdialog" aria-modal="true" aria-label="Minuteur terminé"></div>
+<script src="recipes.js"></script><script src="nutri.js"></script><script src="qr.js"></script>
+<script>
+{
+const { CATS, ING, REC } = Data, { COLS, N } = Nutri, $ = id => document.getElementById(id), K = 'recettes-nest-v1';
+const demo = !!window.DEMO, hub = /CrKey/.test(navigator.userAgent), COL = { matin: '#C98500', express: '#F0386B', mijote: '#8F6BFF', vege: '#1FA866', snack: '#4D8DFF', dessert: '#D55BB0' };
+const DEV = { m: 'Multicuiseur', a: 'Air fryer' }, by = Object.fromEntries(REC.map(r => [r.id, r]));
+/* Apports de référence : règlement UE 1169/2011, annexe XIII. */
+const REF = { fe: ['Fer', 14, 'mg'], zn: ['Zinc', 10, 'mg'], mg: ['Magnésium', 375, 'mg'], k: ['Potassium', 2000, 'mg'], ca: ['Calcium', 800, 'mg'], b12: ['Vitamine B12', 2.5, 'µg'], b9: ['Vitamine B9', 200, 'µg'], b6: ['Vitamine B6', 1.4, 'mg'], c: ['Vitamine C', 80, 'mg'], a: ['Vitamine A', 800, 'µg'], d: ['Vitamine D', 5, 'µg'] };
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), fr = (n, d = 0) => n.toFixed(d).replace('.', ',');
+
+/* ---------- Mémoire de l'écran ---------- */
+let S = { fav: [], cart: {}, tick: {}, por: {}, tm: [] }, memOK = true;
+try {
+  const o = JSON.parse(localStorage.getItem(K) || '{}'), ob = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, n = v => Math.min(12, Math.max(1, Math.round(+v) || 1));
+  S.fav = (Array.isArray(o.fav) ? o.fav : []).filter(i => by[i]);
+  for (const k of ['cart', 'por']) for (const i in ob(o[k])) if (by[i]) S[k][i] = n(o[k][i]);
+  for (const i in ob(o.tick)) if (ING[i]) S.tick[i] = 1;
+  S.tm = (Array.isArray(o.tm) ? o.tm : []).filter(t => t && by[t.id] && by[t.id].e[t.n] && (t.end > Date.now() - 36e5 || t.left > 0));
+} catch (e) { memOK = false; }
+const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { memOK = false; } };
+
+/* ---------- Calculs ---------- */
+const nut = r => { if (r.n) return r.n; const t = { }; COLS.forEach((c, i) => { t[c] = r.i.reduce((s, [k, g]) => s + N[k][i] * g / 100, 0) / r.s; }); return r.n = t; };
+const devs = r => [...new Set(r.e.map(e => e.d).filter(Boolean))].sort().reverse();
+const total = r => r.p + r.k, dur = m => m < 60 ? m + '\u00a0min' : Math.floor(m / 60) + '\u00a0h' + (m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : '');
+const por = r => S.por[r.id] || r.s;
+function qty(k, g) {
+  const a = ING[k], u = a[2];
+  if (u) { const n = Math.max(.5, Math.round(g / u * 2) / 2), w = Math.floor(n); return [n > 1 ? a[3] : a[0], (n % 1 ? (w || '') + '½' : String(n))]; }
+  const v = g >= 1000 ? fr(g / 1000, 2).replace(/,?0+$/, '') + ' kg' : (g < 20 ? Math.round(g) : Math.round(g / 5) * 5) + ' g';
+  if (k === 'lait' || k === 'coco') return [a[0], g >= 1000 ? fr(g / 1000, 2).replace(/,?0+$/, '') + ' l' : Math.round(g / 5) * 5 + ' ml'];
+  return [a[0], v];
+}
+function basket() {
+  const t = {}; for (const id in S.cart) for (const [k, g] of by[id].i) t[k] = (t[k] || 0) + g * S.cart[id] / by[id].s;
+  const o = {}; Object.keys(ING).forEach(k => { if (t[k]) (o[ING[k][1]] = o[ING[k][1]] || []).push([k, ...(ING[k][2] ? qty(k, Math.ceil(t[k] / ING[k][2] - .01) * ING[k][2]) : qty(k, t[k]))]); }); return o;
+}
+
+/* ---------- Briques ---------- */
+const btn = (act, label, cls, x) => `<button data-do="${act}" class="${cls || ''}" ${x || ''}>${label}</button>`;
+const TICKS = Array.from({ length: 60 }, (_, i) => { const a = i * 6 * Math.PI / 180, r = i % 5 ? 59 : 55, x = Math.sin(a), y = -Math.cos(a); return `M${(66 + r * x).toFixed(1)} ${(66 + r * y).toFixed(1)}L${(66 + 65 * x).toFixed(1)} ${(66 + 65 * y).toFixed(1)}`; });
+const dial = (d, lit, c, big, sub, w = 2) => `<div class="dial" style="--d:${d}px"><svg viewBox="0 0 132 132" stroke-width="${w}" aria-hidden="true"><path stroke="#2b353e" d="${TICKS.slice(lit).join('') || 'M0 0'}"/><path stroke="${c}" d="${TICKS.slice(0, lit).join('') || 'M0 0'}"/></svg><div><b class="num">${big}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
+
+/* ---------- Écrans ---------- */
+let v = { t: 'home', cat: 'tout', f: {} }, home = v;
+function vHome() {
+  const f = v.f, L = REC.filter(r => (v.cat === 'tout' || r.c === v.cat) && (!f.m && !f.a || devs(r).some(d => f[d])) && (!f.q || total(r) <= 30 && !r.r) && (!f.fav || S.fav.includes(r.id)));
+  const n = Object.keys(S.cart).length;
+  return `<div class="bar"><h1>Cooker</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go')}${btn('go:guide', 'Guide')}${hub || demo ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
+<div class="home"><div class="cats">${[['tout', 'Tout']].concat(CATS).map(([c, l]) => `<button data-do="cat:${c}" class="${v.cat === c ? 'cur' : ''}" aria-pressed="${v.cat === c}" style="--c:${COL[c] || '#e6edf3'}"><i></i>${l}</button>`).join('')}</div>
+<div class="cards scr" id="list">${L.map(r => { const m = total(r); return `<button class="card" data-do="open:${r.id}">${dial(82, Math.min(60, m), COL[r.c], m < 60 ? m : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), m < 60 ? 'min' : '')}<span><b>${r.t}</b><small>${fr(nut(r).p)} g de protéines</small><small>${devs(r).map(d => DEV[d]).join(' + ') || 'Sans cuisson'}</small></span></button>`; }).join('') || `<p class="soft">${f.fav && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Aucune recette avec ces filtres. Enlève un filtre ou choisis Tout.'}</p>`}</div></div>`;
+}
+function vRec() {
+  const r = by[v.id], n = nut(r), p = por(r), mi = Object.keys(REF).map(k => [k, n[k] / REF[k][1] * 100]).filter(x => x[1] >= 15).sort((a, b) => b[1] - a[1]).slice(0, 6), fav = S.fav.includes(r.id), inC = S.cart[r.id];
+  return `<div class="bar"><h1>${r.t}</h1>${btn('fav', fav ? 'Favori ajouté' : 'Favori', fav ? 'on' : '')}${btn('go:video', 'Vidéo')}${btn('back', 'Retour')}</div>
+<div class="rec"><div class="scr"><div class="top">${dial(128, Math.min(60, Math.round(n.p)), COL[r.c], Math.round(n.p), 'g protéines')}<div><p>${r.w}</p><p class="soft" style="margin:0">Préparation ${dur(r.p)}${r.k ? ', cuisson ' + dur(r.k) : ''}${r.r ? ', puis ' + r.r : ''}</p></div></div>
+<div class="mac">${[['kcal', n.kcal, ''], ['glucides', n.g, ' g'], ['lipides', n.l, ' g'], ['fibres', n.f, ' g']].map(([l, x, u]) => `<div><div class="num">${Math.round(x)}${u}</div><small>${l}</small></div>`).join('')}</div>
+${mi.map(([k, x]) => `<div class="mi"><span>${REF[k][0]}</span><u><i style="width:${Math.min(100, x)}%"></i></u><span>${x > 199 ? '×' + fr(x / 100, 1) : Math.round(x) + ' %'}</span></div>`).join('')}${n.o3 >= .25 ? `<div class="kv"><span>Oméga-3 EPA + DHA</span><span>${fr(n.o3, 1)} g</span></div>` : ''}<p class="soft" style="font-size:14px;margin-top:8px">Par portion, en part des apports de référence. Calcul sur ingrédients crus.</p></div>
+<div class="colr"><div class="por"><h2>Pour ${p} portion${p > 1 ? 's' : ''}</h2>${btn('por:-1', '−', '', 'aria-label="Une portion de moins"')}${btn('por:1', '+', '', 'aria-label="Une portion de plus"')}</div>
+<div class="scr" id="ings">${r.i.map(([k, g]) => { const q = qty(k, g * p / r.s); return `<div class="ing"><span>${q[0]}</span><span>${q[1]}</span></div>`; }).join('')}<div class="ing"><span class="soft">${p !== r.s ? `Pour ${r.s} portions, à adapter : ` : ''}${r.x.join(', ')}</span></div><p class="soft" style="margin-top:8px">${r.tip}</p><p class="soft">Conservation : ${r.keep[0].toLowerCase() + r.keep.slice(1)}</p></div>
+<div class="act">${btn('cart', inC ? 'Dans les courses' : 'Ajouter aux courses', inC ? 'on' : '')}${btn('cook', 'Cuisiner', 'go')}</div></div></div>`;
+}
+const tmr = (id, n) => S.tm.find(t => t.id === id && t.n === n), left = t => t.left > 0 ? t.left : Math.max(0, Math.ceil((t.end - Date.now()) / 1000));
+const mmss = s => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function vCook() {
+  const r = by[v.id], n = v.n, e = r.e[n], p = por(r), t = tmr(r.id, n), sec = t ? left(t) : (e.m || 0) * 60, tot = t ? t.tot : sec;
+  const q = (e.i || []).map(k => { const x = r.i.find(y => y[0] === k), a = qty(k, x[1] * p / r.s); return `<b>${a[1]}</b> ${a[0]}`; }).join(', ');
+  const tm = e.m ? `<div class="clock" id="ck"><div class="${sec >= 3600 ? 'long' : ''}">${dial(250, tot ? Math.round(sec / tot * 60) : 0, '#00e5ff', mmss(sec), t ? (t.left > 0 ? 'en pause' : 'en cours') : 'minuteur', 1.4)}</div><div class="r">${t ? btn('tm:toggle', t.left > 0 ? 'Reprendre' : 'Pause', 'go') + btn('tm:plus', '+1 min') + btn('tm:stop', 'Arrêter') : btn('tm:start', 'Lancer ' + dur(e.m), 'go')}</div></div>` : '';
+  return `<div class="bar"><h1>${r.t}</h1><span class="soft">Étape ${n + 1} sur ${r.e.length}</span>${btn('back', 'Fermer')}</div><div class="seq" aria-hidden="true">${r.e.map((_, i) => `<i class="${i < n ? 'y' : i === n ? 't' : ''}"></i>`).join('')}</div>
+<div class="cook ${tm ? '' : 'solo'}"><div class="scr" style="max-height:100%">${e.d ? `<div class="set">${DEV[e.d]} : ${e.s}</div>` : ''}<p class="say">${e.t}</p>${q ? `<p class="q">Quantités totales : ${q}</p>` : ''}${n === 0 && r.x.length ? `<p class="q">À sortir aussi : ${r.x.join(', ')}</p>` : ''}</div>${tm}</div>
+<div class="act nav">${n ? btn('step:-1', 'Précédent') : ''}${n < r.e.length - 1 ? btn('step:1', 'Étape suivante', 'go') : btn('end', 'C’est prêt', 'go')}</div>`;
+}
+function vCart() {
+  const ids = Object.keys(S.cart), B = basket();
+  return `<div class="bar"><h1>Courses</h1>${ids.length ? btn('go:list', 'Envoyer au téléphone', 'go') + btn('empty', v.sure ? 'Toucher encore pour vider' : 'Vider') : ''}${btn('back', 'Retour')}</div>
+${ids.length ? `<div class="chips">${ids.map(i => btn('open:' + i, `${by[i].t}, ${S.cart[i]} p.`)).join('')}</div><div class="two scr" id="cl">${Object.keys(B).map(s => `<div class="sec"><h2>${s}</h2>${B[s].map(([k, n, q]) => `<button class="chk ${S.tick[k] ? 'd' : ''}" role="checkbox" aria-checked="${!!S.tick[k]}" data-do="tick:${k}"><i></i><span>${n}</span><em>${q}</em></button>`).join('')}</div>`).join('')}</div>` : '<p>Ta liste est vide. Ouvre une recette et touche « Ajouter aux courses » : les quantités s’additionnent toutes seules.</p>'}`;
+}
+const svg = text => {
+  if (!window.qrcode) return '<p class="soft">QR code indisponible.</p>';
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; const c = qrcode(0, 'L'); c.addData(text, 'Byte'); c.make();
+  const n = c.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) { let w = 1; while (x + w < n && c.isDark(y, x + w)) w++; d += `M${x + 4} ${y + 4}h${w}v1h-${w}z`; x += w; }
+  return `<svg class="qr" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}h-${n + 8}z"/><path fill="#000" d="${d}"/></svg>`;
+};
+const listText = () => { const B = basket(); return Object.keys(B).map(s => s.toUpperCase() + '\n' + B[s].filter(x => !S.tick[x[0]]).map(x => '- ' + x[1] + ' : ' + x[2]).join('\n')).join('\n'); };
+function vList() {
+  const u = demo ? listText() : new URL('./', location.href).href + '#l=' + Object.keys(S.cart).map(i => i + '.' + S.cart[i]).join('_');
+  return `<div class="bar"><h1>Ma liste sur le téléphone</h1>${hub ? '' : btn('copy', v.ok || 'Copier la liste', 'go')}${btn('back', 'Retour')}</div><div class="qrv"><div><p>Scanne ce code avec l’appareil photo du téléphone.</p><p class="soft">${demo ? 'La liste s’affiche en texte.' : 'La liste s’ouvre avec des cases à cocher au magasin.'}</p></div>${svg(u)}</div>`;
+}
+function vVideo() {
+  const r = by[v.id], u = 'https://www.youtube.com/results?search_query=' + encodeURIComponent('recette ' + r.t.replace(/,/g, '') + (devs(r).includes('a') ? ' air fryer' : ' multicuiseur'));
+  return `<div class="bar"><h1>Voir le geste en vidéo</h1>${hub ? '' : `<a class="b go" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir YouTube</a>`}${btn('back', 'Retour')}</div><div class="qrv"><div><p>Scanne pour chercher « ${r.t} » sur YouTube, depuis ton téléphone.</p><p class="soft">C’est une recherche : les vidéos ne sont pas choisies par l’app. Suis les temps et quantités de la fiche.</p></div>${svg(u)}</div>`;
+}
+const kv = L => L.map(([a, b]) => [a, b.replace(/(\d) (?=°|min|h)/g, '$1\u00a0')]).map(([a, b]) => `<div class="kv"><span>${a}</span><span>${b}</span></div>`).join('');
+const src = (u, l) => hub ? `<p>${l}</p>` : `<p><a href="${u}" target="_blank" rel="noopener">${l}</a></p>`;
+function vGuide() {
+  return `<div class="bar"><h1>Guide des appareils</h1>${btn('back', 'Retour')}</div><div class="two scr"><div>
+<div class="sec"><h2>Multicuiseur Moulinex 12 en 1</h2>${kv([['Crust/Fry, faire dorer', '160 °C, 5 à 60 min'], ['Stew, mijoter', '100 °C, 20 min à 9 h'], ['Steam Soup, vapeur et soupe', '100 °C, 15 min à 2 h'], ['Baking Dessert, gâteaux', '135 °C, 20 min à 4 h'], ['Baby Food, porridge', '100 °C, 5 à 90 min'], ['Yogurt, yaourts', '42 °C, 6 à 12 h'], ['Reheat, réchauffer', '100 °C, 8 à 45 min'], ['Rice Cereal et Risotto', 'durée automatique'], ['Keep Warm', '75 °C']])}
+<p style="margin-top:10px">Menu choisit le programme, + et − la durée. Mets l’huile et les aliments ensemble avant Crust/Fry : la notice du modèle jumeau Tefal signale une erreur E3 avec de l’huile seule.</p><p>Pas de départ différé avec de la viande, du poisson, des œufs ou du lait : ils attendraient à température ambiante.</p></div>
+<div class="sec"><h2>Air fryer</h2><p>Temps prévus pour un panier de 4 à 6 litres. Les appareils varient : la première fois, regarde 2 minutes avant la fin.</p><p>Une seule couche, aliments bien secs, on secoue à mi-cuisson.</p></div></div><div>
+<div class="sec"><h2>Températures à cœur</h2>${kv([['Volaille', '74 °C'], ['Viande hachée de bœuf', '71 °C'], ['Poisson', '70 °C'], ['Restes réchauffés', '74 °C']])}<p style="margin-top:10px">Repères de Santé Canada. En France, l’Anses donne 70 °C à cœur. Un thermomètre de cuisine à sonde lève le doute.</p><p>Shakshuka et œufs mollets : jaune coulant. Femmes enceintes, jeunes enfants, personnes âgées ou immunodéprimées : cuis les œufs à fond.</p></div>
+<div class="sec"><h2>Équilibre de la semaine</h2><p>L’Anses conseille au plus 500 g de viande hors volaille par semaine, et du poisson deux fois, dont un gras comme le saumon.</p><p>Pour le muscle, l’effet des protéines plafonne vers 1,6 g par kilo et par jour en moyenne (Morton, 2018).</p></div>
+<div class="sec"><h2>Valeurs et sources</h2><p>Nutrition calculée à partir des ingrédients crus, avec les tables de l’USDA. Compte 10 à 20 % d’écart selon les marques. Les vitamines C et B9 baissent à la cuisson.</p>
+${src('https://dam.groupeseb.com/m/36a1cb4402577c31/original/NC00126448-Recipe.pdf', 'Livret Moulinex 12 en 1 : programmes et temps')}${src('https://fdc.nal.usda.gov/', 'USDA FoodData Central : composition des aliments')}${src('https://eur-lex.europa.eu/eli/reg/2011/1169/2025-04-01/fra', 'Règlement UE 1169/2011 : apports de référence')}${src('https://www.canada.ca/fr/sante-canada/services/conseils-generaux-salubrite/temperatures-securitaires-cuisson-interne.html', 'Santé Canada : températures de cuisson')}${src('https://www.anses.fr/fr/content/eviter-les-toxi-infections-alimentaires-en-confinement-les-bonnes-pratiques', 'Anses : cuisson et hygiène')}${src('https://www.anses.fr/fr/content/lanses-actualise-les-reperes-de-consommations-alimentaires-pour-la-population-francaise', 'Anses : repères de consommation')}${src('https://pubmed.ncbi.nlm.nih.gov/28698222/', 'Morton et al., 2018 : protéines et muscle')}</div></div></div>`;
+}
+const V = { home: vHome, rec: vRec, cook: vCook, courses: vCart, list: vList, video: vVideo, guide: vGuide };
+
+/* ---------- Affichage : ne touche que ce qui change ---------- */
+const tpl = document.createElement('template'), last = {};
+function morph(o, n) {
+  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) return o.replaceWith(n);
+  if (o.nodeType === 3) { if (o.data !== n.data) o.data = n.data; return; }
+  for (const t of n.attributes) if (o.getAttribute(t.name) !== t.value) o.setAttribute(t.name, t.value);
+  for (const t of [...o.attributes]) if (!n.hasAttribute(t.name)) o.removeAttribute(t.name);
+  kids(o, n);
+}
+function kids(o, n) { const A = [...o.childNodes], B = [...n.childNodes]; B.forEach((x, i) => A[i] ? morph(A[i], x) : o.append(x)); A.slice(B.length).forEach(x => x.remove()); }
+function put(id, html) { if (last[id] === html) return; last[id] = html; tpl.innerHTML = html; kids($(id), tpl.content); }
+let where = '';
+function draw() {
+  const w = [v.t, v.id, v.n, v.cat].join(), nw = w !== where;
+  put('app', V[v.t]());
+  if (nw) { where = w; $('app').querySelectorAll('.scr').forEach(x => { x.scrollTop = 0; }); if (v.y && !$('list')?.scrollHeight) v.y = 0; const y = v.y; if (y) { const l = $('list'); if (l) l.scrollTop = y[0]; scrollTo(0, y[1]); } else scrollTo(0, 0); }
+  put('tm', S.tm.filter(t => !(v.t === 'cook' && v.id === t.id && v.n === t.n)).map(t => btn(`jump:${t.id}.${t.n}`, `<span class="num">${mmss(left(t))}</span> ${by[t.id].t}${t.left > 0 ? ', en pause' : ''}`)).join(''));
+}
+const open = x => { if (v.t === 'home') v.y = [$('list').scrollTop, scrollY]; v = Object.assign({ back: v }, x); };
+
+/* ---------- Minuteurs ---------- */
+let ac = null, beepT = 0, wake = null;
+const sound = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} };
+function beep() { if (!ac) return; try { for (const d of [0, .22, .44]) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + d; o.frequency.value = 880; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .18); } } catch (e) {} }
+const hush = () => { clearInterval(beepT); beepT = 0; $('ring').classList.remove('open'); };
+let alarm = [];
+function showRing() {
+  const t = alarm[0]; if (!t) return hush();
+  const e = by[t.id].e[t.n], nx = t.n < by[t.id].e.length - 1;
+  put('ring', `<p>C’est l’heure : ${by[t.id].t}</p><span class="soft" style="font-size:22px">${e.d ? DEV[e.d] + ', ' + e.s : 'Étape ' + (t.n + 1) + ' terminée'}</span>${btn('ok', nx ? 'Étape suivante' : 'OK', 'go')}`);
+  if (!$('ring').classList.contains('open')) { $('ring').classList.add('open'); beep(); let i = 0; beepT = setInterval(() => ++i < 40 ? beep() : clearInterval(beepT), 1500); }
+}
+function beat() {
+  const end = S.tm.filter(t => !(t.left > 0) && t.end <= Date.now());
+  if (end.length) { S.tm = S.tm.filter(t => !end.includes(t)); alarm.push(...end); save(); showRing(); }
+  if (S.tm.length || end.length) draw();
+  const d = new Date(); $('clock').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+const keepOn = async on => { try { if (on && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) wake.release(); } catch (e) { wake = null; } };
+
+/* ---------- Actions ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const act = b.dataset.do, [f, x] = act.split(':'), r = v.id && by[v.id];
+  if (act !== 'empty') v.sure = false;
+  if (f === 'cat') { v.cat = x; v.y = 0; }
+  else if (f === 'f') { v.f[x] = !v.f[x]; if (x === 'm' && v.f.m) v.f.a = false; if (x === 'a' && v.f.a) v.f.m = false; const l = $('list'); if (l) l.scrollTop = 0; }
+  else if (f === 'open') open({ t: 'rec', id: x });
+  else if (f === 'go') open({ t: x, id: v.id });
+  else if (act === 'back') { v = v.back || home; if (v.t !== 'home') v.y = 0; where = ''; }
+  else if (act === 'fav') S.fav = S.fav.includes(v.id) ? S.fav.filter(i => i !== v.id) : S.fav.concat(v.id);
+  else if (f === 'por') { S.por[v.id] = Math.min(12, Math.max(1, por(r) + +x)); if (S.cart[v.id]) S.cart[v.id] = S.por[v.id]; }
+  else if (act === 'cart') { if (S.cart[v.id]) delete S.cart[v.id]; else S.cart[v.id] = por(r); if (!Object.keys(S.cart).length) S.tick = {}; }
+  else if (act === 'cook') { sound(); open({ t: 'cook', id: v.id, n: 0 }); }
+  else if (f === 'step') v.n = Math.min(r.e.length - 1, Math.max(0, v.n + +x));
+  else if (act === 'end') { v = home; where = ''; }
+  else if (f === 'jump') { const [i, n] = x.split('.'); if (v.t === 'cook') Object.assign(v, { id: i, n: +n }); else open({ t: 'cook', id: i, n: +n }); }
+  else if (f === 'tm') {
+    sound(); const t = tmr(v.id, v.n), s = r.e[v.n].m * 60;
+    if (x === 'start') S.tm.push({ id: v.id, n: v.n, end: Date.now() + s * 1000, left: 0, tot: s });
+    else if (!t) ;
+    else if (x === 'toggle') { if (t.left > 0) { t.end = Date.now() + t.left * 1000; t.left = 0; } else t.left = Math.max(1, left(t)); }
+    else if (x === 'plus') { if (t.left > 0) t.left += 60; else t.end += 6e4; t.tot += 60; }
+    else S.tm = S.tm.filter(y => y !== t);
+  }
+  else if (act === 'ok') { const t = alarm.shift(), n = Math.min(by[t.id].e.length - 1, t.n + 1); if (v.t === 'cook') Object.assign(v, { id: t.id, n }); else open({ t: 'cook', id: t.id, n }); hush(); showRing(); }
+  else if (f === 'tick') { if (S.tick[x]) delete S.tick[x]; else S.tick[x] = 1; }
+  else if (act === 'empty') { if (v.sure) { S.cart = {}; S.tick = {}; v.sure = false; } else v.sure = true; }
+  else if (act === 'copy') { const w = v; navigator.clipboard.writeText(listText()).then(() => { w.ok = 'Copié'; draw(); }, () => { w.ok = 'Copie refusée'; draw(); }); }
+  keepOn(v.t === 'cook'); save(); draw();
+});
+let lost = '', castState = '';
+const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v1, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
+addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
+/* Nest Hub : même méthode que Suivi de vie (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
+if (!demo && hub) {
+  castState = 'cast en attente';
+  const clear = () => { document.querySelectorAll('touch-controls').forEach(e => e.remove()); document.querySelectorAll('body > div:not([id])').forEach(e => { if (e.innerHTML.includes('--cast-controls')) e.remove(); }); };
+  new MutationObserver(clear).observe(document.documentElement, { childList: true, subtree: true });
+  const s = document.createElement('script'), say = t => { castState = t; diag(); };
+  s.src = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js'; s.onerror = () => say('cast non chargé');
+  s.onload = () => {
+    try {
+      const F = cast.framework, X = F.CastReceiverContext.getInstance(), o = new F.CastReceiverOptions(), pl = document.createElement('cast-media-player');
+      pl.style.display = 'none'; document.body.append(pl); o.disableIdleTimeout = true; o.skipPlayersLoad = true;
+      try { o.uiConfig = new F.ui.UiConfig(); o.uiConfig.touchScreenOptimizedApp = true; } catch (e) {}
+      const keep = () => { try {
+        const r = new F.messages.LoadRequestData(), m = r.media = new F.messages.MediaInformation();
+        m.contentId = 'https://cast.home-assistant.io/images/google-nest-hub.png'; m.contentType = 'image/png'; m.streamType = F.messages.StreamType.NONE;
+        m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'Cooker'; r.autoplay = true; r.requestId = 0;
+        Promise.resolve(X.getPlayerManager().load(r)).then(() => say('cast OK'), () => say('cast sans image'));
+      } catch (e) { say('cast sans image'); } };
+      X.addEventListener(F.system.EventType.READY, () => { say('cast prêt'); keep(); setInterval(keep, 54e4); }); X.start(o); clear();
+    } catch (e) { say('cast : ' + String(e && e.message).slice(0, 40)); }
+  };
+  document.head.append(s);
+}
+draw(); diag(); beat(); setInterval(beat, 1000);
+}
+</script></body></html>

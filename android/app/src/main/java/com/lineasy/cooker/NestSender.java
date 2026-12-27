@@ -57,7 +57,6 @@ class NestSender implements SessionManagerListener<CastSession> {
     void open() {
         if (cast == null) { status.say("Google Cast n’est pas disponible sur ce téléphone."); return; }
         if (sending) return;
-        cast.getSessionManager().endCurrentSession(false);
         router = MediaRouter.getInstance(activity);
         router.addCallback(selector, found, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY | MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN);
         shown = null;
@@ -99,8 +98,10 @@ class NestSender implements SessionManagerListener<CastSession> {
         stopSearch();
         sending = true;
         status.say("Connexion à " + route.getName() + "…");
-        r.selectRoute(route);
         main.postDelayed(timeout, 25000);
+        if (cast.getSessionManager().getCurrentSession() == null) { r.selectRoute(route); return; }
+        cast.getSessionManager().endCurrentSession(true);
+        main.postDelayed(() -> { if (sending) r.selectRoute(route); }, 2000);
     }
 
     private final Runnable timeout = () -> end("La Nest Hub n’a pas répondu. Réessaie.");
@@ -119,11 +120,9 @@ class NestSender implements SessionManagerListener<CastSession> {
                 int code = result.getStatus().getStatusCode();
                 if (sending && !result.getStatus().isSuccess() && code != CastStatusCodes.CANCELED) end("Échec de l’envoi (code " + code + ").");
             });
-            // DashCast se remplace par la page et peut ne pas répondre. On se détache ensuite sans arrêter l'affichage.
-            main.postDelayed(() -> {
-                if (sending) end("Envoyé. Regarde la Nest Hub.");
-                if (cast != null) cast.getSessionManager().endCurrentSession(false);
-            }, 4000);
+            // DashCast se remplace par la page et peut ne pas répondre.
+            // La connexion reste ouverte : se déconnecter volontairement peut faire fermer l'écran sur la Nest.
+            main.postDelayed(() -> { if (sending) end("Envoyé. Regarde la Nest Hub."); }, 4000);
         } catch (Exception e) {
             end("Échec de l’envoi.");
         }

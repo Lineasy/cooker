@@ -1,0 +1,65 @@
+name: APK Cooker
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: apk
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COOKER_KEYSTORE: ${{ github.workspace }}/cooker.jks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      # La clé de signature vit dans une release en brouillon, visible du seul propriétaire du dépôt.
+      - name: Clé de signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          title="Clé de signature, ne pas supprimer"
+          asset() { gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.draft and .name==\"$title\") | .assets[] | select(.name==\"$1\") | .id" | head -n 1; }
+          key=$(asset cooker.jks); code=$(asset cooker.txt)
+          if [ -n "$key" ] && [ -n "$code" ]; then
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$key" > cooker.jks
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$code" > cooker.txt
+          else
+            openssl rand -hex 24 > cooker.txt
+            keytool -genkeypair -keystore cooker.jks -storepass:file cooker.txt -alias cooker -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Cooker"
+            gh release create cle-signature cooker.jks cooker.txt --draft --title "$title" --notes "Sert à signer Cooker.apk. Sans elle, une mise à jour demanderait de désinstaller l'app. À garder en brouillon."
+          fi
+          echo "::add-mask::$(cat cooker.txt)"
+          echo "COOKER_PASS=$(cat cooker.txt)" >> "$GITHUB_ENV"
+          keytool -list -keystore cooker.jks -storepass:file cooker.txt > /dev/null
+      - name: Copie hors connexion des deux apps
+        run: |
+          D=android/app/src/main/assets; mkdir -p $D/cooker/accueil $D/coach-cuisine
+          cp *.html *.js *.svg manifest.json $D/cooker/; cp accueil/* $D/cooker/accueil/
+          git clone --depth 1 https://github.com/Lineasy/coach-cuisine /tmp/suivi
+          cp /tmp/suivi/*.html /tmp/suivi/*.js $D/coach-cuisine/
+      - name: Compilation
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle -p android assembleRelease --no-daemon 2>&1 | tee build.log
+      - name: Publication
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Cooker.apk
+          gh release create "v1.$GITHUB_RUN_NUMBER" Cooker.apk --latest --title "Cooker 1.$GITHUB_RUN_NUMBER" --notes "Télécharge Cooker.apk sur ton téléphone Android, puis ouvre-le pour l'installer."
+      - name: Signaler un échec
+        if: failure()
+        shell: bash
+        run: |
+          { echo '```'; grep -E "error:|What went wrong|FAILED" -A4 build.log | head -120; echo; tail -n 60 build.log; echo '```'; } > report.md || true
+          gh issue create --title "Compilation $GITHUB_RUN_NUMBER échouée" --body-file report.md

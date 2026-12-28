@@ -43,6 +43,7 @@ val offline = tasks.register<Sync>("offline") {
     into(layout.buildDirectory.dir("offline"))
     from(rootDir.parentFile) { include("*.html", "*.js", "*.svg", "manifest.json"); into("nest-cooker") }
     from(rootDir.parentFile.resolve("nest-dock")) { into("nest-cooker/nest-dock") }
+    from(rootDir.parentFile.resolve("nest-cortex")) { into("nest-cooker/nest-cortex") }
     from("src/main/assets/coach-cuisine") { into("nest-pulse") } // déposé par le script de compilation
 }
 tasks.named("preBuild") { dependsOn(offline) }

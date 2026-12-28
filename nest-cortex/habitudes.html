@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Habitudes, Nest Cortex</title>
+<!-- Repris de Nest Pulse v12. Même mémoire (coach-cuisine-v1) : l'historique de Pulse est relu tel quel. Affiché par hub.html. -->
+<meta name="claude:search" content="Écran de suivi de vie pour deux personnes, pensé pour une Nest Hub en cuisine. Chacun coche ses objectifs du jour (sport, yoga, lecture, tâches nommées), puis consulte des graphiques par semaine, mois ou année. Noir et néon, façon chronomètre. Suivi d'habitudes, habit tracker, journal d'activités.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@200;400&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#e6edf3;--soft:#9aa6b2;--line:#263038;--cy:#b79cff;--mono:"JetBrains Mono","Roboto Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#000;color:var(--ink);font:18px/1.3 "Space Grotesk",Roboto,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:14px;min-height:52px;padding:6px 16px;cursor:pointer}
+button,label,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{background:#0b4d58}button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.go{border-color:var(--cy);color:var(--cy)}.on{border-color:var(--cy);background:#00252b;color:#a6f5ff}
+.bare{border:0;padding:0}.num{font-family:var(--mono);font-weight:200;letter-spacing:-1px}.soft{color:var(--soft)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+section{padding:14px 24px 12px;display:flex;flex-direction:column;overflow:hidden}section+section{border-left:1px solid #1e2126}
+header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+header button{font-size:24px;font-weight:500;min-height:48px;text-align:left}header small{font-size:15px;color:var(--cy);margin-left:10px}
+.top{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:center;margin:4px 0 10px;min-height:132px}
+.dial{position:relative;width:132px;height:132px}.dial svg{width:100%;height:100%;display:block}
+.dial div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dial b{font-size:50px}.dial span{font-size:14px;color:var(--soft);margin-top:4px}
+.state p{margin:0 0 6px}.state .h{font-size:22px;font-weight:500}.state .num{font-size:44px;line-height:1.05}.state button{font-size:17px;min-height:48px;margin-top:4px}
+.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px}.vert{background:#39ff9e}.orange{background:#ffb020}.rouge{background:#ff6b6b}
+.list{flex:1;overflow-y:auto;min-height:0;margin:0 -6px;scrollbar-width:none}.list::-webkit-scrollbar{display:none}
+.row{display:flex;align-items:stretch;border-top:1px solid #1e2126;padding:0 6px}
+.row .t{flex:1;display:flex;align-items:center;gap:14px;border:0;border-radius:0;padding:0;min-height:58px;text-align:left;font-size:20px;line-height:1.15}
+.row .t i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center}
+.row.d .t i{background:var(--c)}.row.d i:after{content:"";width:11px;height:6px;border:solid #000;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.row.d .t{color:#fff}.row .t em{font-style:normal;font-size:14px;color:var(--soft);display:block}
+.row .v{border:0;font-family:var(--mono);font-size:17px;padding:0 0 0 12px;color:var(--soft);white-space:nowrap}.row.d .v{color:var(--ink)}
+nav{display:flex;gap:8px;padding-top:10px}nav button{flex:1 1 auto;padding:6px 8px}
+footer{height:26px;flex:none;padding:0 24px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8b96a3}
+#demo{display:none;gap:8px;padding:6px 24px;align-items:center;font-size:14px;color:var(--soft);flex-wrap:wrap}#demo button{min-height:44px;font-size:15px}
+.step{display:grid;grid-template-columns:1fr 60px 130px 60px;align-items:center;gap:8px;margin:8px 0;font-size:19px}.step strong{font-size:30px;text-align:center;font-weight:200;white-space:nowrap}.step button{font-size:26px;min-height:58px;padding:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts button{min-height:80px;font-size:20px}.five{grid-template-columns:repeat(5,1fr)}
+h2{font-size:28px;font-weight:500;margin:12px 0 14px;line-height:1.1}
+.end{margin-top:auto;display:flex;gap:10px;justify-content:space-between;align-items:center;padding-top:10px}
+.bk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center}.bk p{margin:0 0 12px;font-size:20px}.qr{height:min(510px,calc(100vh - 86px));display:block;border-radius:8px}
+touch-controls{display:none!important;pointer-events:none!important}
+.msg{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 8px;font-size:17px;line-height:1.25}.msg div{display:flex;gap:8px;margin-top:8px}.msg button{flex:1 1 auto;min-height:46px;font-size:16px;padding:4px 10px}
+.labo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 30px;flex:1}.labo>div{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch}.labo h2{font-size:21px;margin:0}.labo p{margin:0;font-size:17px;line-height:1.3}.labo .num{font-size:46px;line-height:1}.labo svg{width:100%;height:auto;display:block}
+.seq{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.seq i{height:14px;border-radius:4px;background:#1e2126}.seq .y{background:var(--cy)}.seq .n{background:#4a5762}.seq .t{outline:2px solid #fff;outline-offset:1px}
+.ask{font-size:26px;line-height:1.25;margin:4px 0 14px}
+#pvt{position:fixed;inset:0;background:#000;display:none;z-index:3;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px;touch-action:none}#pvt.open{display:flex}#pvt p{margin:0;max-width:640px;font-size:20px}#pvt .qx{position:absolute;top:16px;right:26px}
+#ring{width:260px;height:260px;border-radius:50%;border:3px solid #2b353e;display:flex;align-items:center;justify-content:center;font-size:52px}#ring.lit{background:var(--cy);border-color:var(--cy)}
+/* Plein écran : bilan, objectifs, clavier */
+#ov,#kb{position:fixed;inset:0;background:#000;display:none;flex-direction:column;padding:16px 26px;z-index:2;overflow-y:auto}#ov.open,#kb.open{display:flex}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.bar h1{font-size:26px;font-weight:500;margin:0;flex:1;white-space:nowrap}.bar button{min-height:48px;font-size:17px}
+.bilan{display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;flex:1;min-height:0}
+.fig{display:grid;align-content:start;gap:10px}.fig .num{font-size:54px;line-height:1}.fig div div{font-size:15px;color:var(--soft)}.fig .s{font-family:var(--mono);font-size:22px;color:var(--ink)}
+.plot{position:relative;height:200px;margin:8px 0 0 34px;border-bottom:1px solid #46515c;display:flex;align-items:flex-end}
+.plot hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid #1e2126}.plot hr+span,.plot .y{position:absolute;right:100%;margin-right:8px;font:13px var(--mono);color:var(--soft);transform:translateY(50%)}
+.col{position:relative;flex:1;height:100%;min-height:0;border:0;border-radius:0;padding:0;display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
+.col i{width:min(70%,24px);flex:none;border-radius:1px}.col i:last-child{border-radius:4px 4px 1px 1px}.col.sel{background:#11161b}
+.x{display:flex;margin-left:34px;font-size:13px;color:var(--soft)}.x span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+.tip{min-height:26px;margin:6px 0 4px 34px;font-size:16px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.g{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid #1e2126;padding:7px 0;font-size:17px;line-height:1.15}
+.g i,.sw i{width:14px;height:14px;border-radius:50%;background:var(--c)}.g span:last-child{font:15px var(--mono);text-align:right}.g small{color:var(--soft);font-size:14px;display:block;font-family:"Space Grotesk",Roboto,sans-serif}
+.field{margin:8px 0 14px}.field>p{margin:0 0 8px;color:var(--soft);font-size:16px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{flex:1 0 auto;font-size:17px}.week{gap:6px;flex-wrap:nowrap}.week button{flex:1 1 0;padding:0;font-size:16px}
+.sw{flex:0 0 52px!important;padding:0;display:flex;align-items:center;justify-content:center}.sw i{width:26px;height:26px}
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+#kb{gap:8px;justify-content:center}#kb label{font-size:20px;color:var(--soft)}
+#kb input{width:100%;font:500 30px "Space Grotesk",Roboto,sans-serif;padding:8px 0;border:0;border-bottom:1px solid var(--cy);background:none;color:#fff;margin-bottom:6px;outline:0}
+#kb div{display:flex;gap:8px}#kb div button{flex:1;padding:0;min-height:62px;font-size:24px}#kb .wide{font-size:18px}
+@media(max-width:760px){html,body{height:auto}main{display:block}section{padding:14px 16px 20px}section+section{border-left:0;border-top:1px solid var(--line)}.list{overflow:visible}footer{height:auto;padding:10px 16px;flex-wrap:wrap}#demo{padding:8px 16px}
+#ov{padding:14px 16px}.bar h1{flex-basis:100%;white-space:normal}.bar button{flex:1 1 auto;padding:4px 6px;font-size:15px}.bilan{display:block}.fig{grid-template-columns:repeat(3,1fr);margin:10px 0 16px}.fig .num{font-size:34px}.fig .s{font-size:18px}.goals,.edit,.bk,.labo{grid-template-columns:1fr}.qr{width:100%;height:auto}.col i{width:70%}
+#kb{padding:16px 6px}#kb div{gap:4px}#kb div button{min-height:50px;font-size:18px;border-radius:9px}#kb .wide{font-size:14px}.step{grid-template-columns:1fr 50px 112px 50px}.step strong{font-size:26px}}
+</style></head><body>
+<div id="demo"><span>Aperçu, données d’exemple :</span><button data-t="05:05">Matin</button><button data-t="14:00">Journée</button><button data-t="21:10">Soir</button></div>
+<main><section id="a"></section><section id="b"></section></main>
+<footer><span id="clock"></span><span id="bk"></span><span id="diag"></span></footer>
+<div id="ov" role="dialog" aria-modal="true"></div>
+<div id="pvt" role="dialog" aria-modal="true" aria-label="Test de vigilance"></div>
+<div id="kb" role="dialog" aria-modal="true" aria-label="Clavier"><label><span id="kblab"></span><input id="kbname" autocomplete="off" spellcheck="false"></label></div>
+<script src="habitudes-core.js?v=1"></script>
+<script>
+{
+const C = Core, q = new URLSearchParams(location.search), demo = !!window.DEMO || q.has('demo');
+const $ = id => document.getElementById(id), started = Date.now(), K = 'coach-cuisine-v1', IDS = ['a', 'b'];
+let memo = {}, shift = 0, memOK = true, raw = null, ui = { a: {}, b: {} }, last = {}, view = null, touched = Date.now();
+const now = () => new Date(Date.now() + shift);
+const setTime = s => { const d = new Date(), t = C.parseHm(s); shift = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t) - d; };
+
+let seen0 = null;
+if (!demo) try { seen0 = localStorage.getItem(K); raw = JSON.parse(seen0 || 'null'); } catch (e) { memOK = false; }
+/* Avant toute écriture : une copie de la mémoire laissée par Nest Pulse, faite une seule fois et jamais remplacée. Sans copie possible, rien n'est écrit. */
+let safe = demo || !seen0;
+if (!safe) try { if (!localStorage.getItem(K + '-avant-cortex')) localStorage.setItem(K + '-avant-cortex', seen0); safe = localStorage.getItem(K + '-avant-cortex') !== null; } catch (e) {}
+/* Une autre page a écrit entre-temps : on relit sa version au lieu de l'écraser. */
+addEventListener('storage', e => { if (!demo && e.key === K && e.newValue && e.newValue !== seen0) { clearTimeout(pending); pending = 0; safe = false; location.reload(); } });
+const state = C.migrate(raw, new Date());
+const h = /[#&]c=([\w-]+)/.exec(location.hash), sent = h && C.decode(h[1]);
+/* Réglages venus du téléphone : appliqués une seule fois. Un prénom saisi ici n'est jamais remplacé par « Profil 1 ». */
+if (sent && state.sent !== h[1]) {
+  for (const id of IDS) if (sent[id].name === C.DEFAULTS[id].name) sent[id].name = state.cfg[id].name;
+  state.cfg = sent; state.sent = h[1];
+}
+/* Remise en place d'une sauvegarde envoyée par le téléphone : comble les jours manquants, n'écrase rien. */
+const back = /[#&]s=([\w-]+)/.exec(location.hash), saved = !demo && back && C.unpack(back[1]);
+if (saved) C.merge(state, saved, false);
+if (raw && raw.bk) state.bk = raw.bk;
+if (demo) sample();
+if (q.get('t')) setTime(q.get('t')); else if (window.DEMO) setTime('14:00');
+if (demo && !sent) try { const n = JSON.parse(localStorage.getItem(K + '-apercu') || '{}'); for (const id of IDS) if (n[id]) state.cfg[id].name = String(n[id]).slice(0, 16); } catch (e) {}
+
+/* Une année d'exemple, toujours la même, pour montrer les graphiques. */
+function sample() {
+  const D = new Date(), days = { a: { renfo: [1, 0, 1, 0, 1, 0, 0], muay: [0, 1, 0, 1, 0, 1, 0], yoga: [0, 0, 1, 0, 0, 0, 1], lecture: [1, 1, 1, 1, 1, 1, 1] }, b: { renfo: [0, 1, 0, 0, 1, 0, 0], yoga: [1, 0, 1, 0, 1, 0, 1], lecture: [1, 1, 1, 1, 1, 0, 1] } };
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (const id of IDS) {
+    const p = state.cfg[id], G = state.goals[id];
+    for (const g of G) { g.days = days[id][g.id]; g.since = C.key(C.addDays(D, -400)); }
+    for (let i = 400; i > 0; i--) {
+      const d = C.addDays(D, -i), l = state.log[id][C.key(d)] = { night: 1, bed: p.bed + Math.round(rnd() * 5) * 10 - 10, wake: p.wake, form: 'bien', energy: 2 + Math.round(rnd() * 3), g: {} };
+      for (const g of G) if (g.days[C.dow(d)] && rnd() < .62 + .25 * (400 - i) / 400) l.g[g.id] = Math.max(10, g.target + Math.round(rnd() * 4 - 2) * 5);
+      const short = C.slept(l) < 420; if (i < 61 && short && rnd() < .7) delete l.g.lecture;
+      if (i < 45) { l.v = Math.round(305 + (short ? 26 : 0) + rnd() * 24); l.due = G.filter(g => C.scheduled(g, d)).map(g => g.id); }
+    }
+    if (id === 'a') {
+      const mk = (o, back) => { const x = C.newLab(o, C.addDays(D, -back - 1), rnd); state.labs.a.push(x); return x; }, L = state.log.a, at = (x, i) => C.key(C.addDays(C.unkey(x.start), i));
+      const y = mk({ id: 'ex1', a: 'yoga', out: 'e' }, 34); y.seen = 1; [...y.seq].forEach((s, i) => { const l = L[at(y, i)], n = L[at(y, i + 1)]; if (+s) l.g.yoga = 20; else delete l.g.yoga; if (n) n.energy = String(+s ? 4 + Math.round(rnd()) : 3 + Math.round(rnd() * .8)); });
+      const b = mk({ id: 'ex2', a: 'bed', out: 'v' }, 4); [...b.seq].slice(0, 4).forEach((s, i) => { const n = L[at(b, i + 1)]; if (n) n.bed = p.bed - (+s ? 30 : 0); });
+      G.find(g => g.id === 'yoga').cue = 'après ma douche'; G.find(g => g.id === 'yoga').cueOn = C.key(C.addDays(D, -20));
+    }
+    const t = { id: 'ex' + id, name: id === 'a' ? 'Appeler le garage' : 'Arroser les plantes', once: C.key(D) };
+    G.push(C.newGoal(t, 0, D)); state.log[id][C.key(D)] = { g: { [id === 'a' ? 'renfo' : 'yoga']: id === 'a' ? 60 : 20 } }; if (id === 'a') Object.assign(state.log.a[C.key(D)], { night: 1, bed: 1345, wake: 300, form: 'bien', hrv: 'ok' });
+  }
+}
+/* L'écriture attend un temps mort, pour ne jamais retarder un appui. */
+let pending = 0;
+function save() { if (!pending) pending = setTimeout(write, 600); }
+addEventListener('pagehide', () => { if (pending) write(); });
+addEventListener('visibilitychange', () => { if (pending && document.hidden) write(); });
+function write() {
+  clearTimeout(pending); pending = 0; memo = {};
+  if (demo) { try { localStorage.setItem(K + '-apercu', JSON.stringify({ a: state.cfg.a.name, b: state.cfg.b.name })); } catch (e) {} return; }
+  for (const id of IDS) for (const k of Object.keys(state.log[id]).sort().slice(0, -800)) delete state.log[id][k];
+  if (!safe) { memOK = false; return; }
+  try { seen0 = JSON.stringify(state); localStorage.setItem(K, seen0); } catch (e) { memOK = false; }
+}
+function ctx(id) {
+  const p = state.cfg[id], day = C.logicalDay(now(), p), k = C.key(day), goals = state.goals[id], l = state.log[id][k] || (state.log[id][k] = {});
+  const lab = C.running(state.labs[id], day), x = C.arm(lab, day), vg = C.vigil(state.log[id], day);
+  /* Feu rouge : l'expérience se met en pause pour la journée plutôt que de pousser à s'entraîner. */
+  if (l.form && lab && lab.a !== 'bed' && x !== null && C.readiness(l, vg).color === 'rouge') l.lx = 1; else if (l.form) delete l.lx;
+  l.due = C.dueToday(goals, lab, l, day); /* le prévu du jour est figé, même si l'objectif change ensuite */
+  const early = lab && lab.a === 'bed' && x === 1, bed = l.plan == null ? C.mod(p.bed - (early ? 30 : 0)) : l.plan;
+  return { p, day, k, l, goals, lab, arm: l.lx ? null : x, vg, bed, early };
+}
+const btn = (act, label, cls) => `<button data-do="${act}" class="${cls || ''}">${label}</button>`;
+const stepper = (f, label, v, by) => `<div class="step"><span>${label}</span>${btn(f + ':-' + by, '−')}<strong class="num">${v}</strong>${btn(f + ':' + by, '+')}</div>`;
+const color = g => g.once ? C.ONCE : C.COLORS[g.color] || C.ONCE;
+
+const TICKS = Array.from({ length: 60 }, (_, i) => { const a = i * 6 * Math.PI / 180, r = i % 5 ? 59 : 55, x = Math.sin(a), y = -Math.cos(a); return `M${(66 + r * x).toFixed(1)} ${(66 + r * y).toFixed(1)}L${(66 + 65 * x).toFixed(1)} ${(66 + 65 * y).toFixed(1)}`; });
+function dial(done, total) {
+  const lit = total ? Math.round(done / total * 60) : 0;
+  return `<div class="dial"><svg viewBox="0 0 132 132" stroke-width="2" aria-hidden="true"><path stroke="#2b353e" d="${TICKS.slice(lit).join('') || 'M0 0'}"/><path stroke="${total && done >= total ? '#39ff9e' : '#b79cff'}" d="${TICKS.slice(0, lit).join('') || 'M0 0'}"/></svg><div><b class="num">${done}</b><span>${total ? 'sur ' + total : 'fait'}</span></div></div>`;
+}
+function status(id, c, ph) {
+  const { p, l, day } = c, full = l.night && l.form && (!p.garmin || l.hrv || l.form === 'mal');
+  if (ph === 'soir') {
+    const plan = c.bed, left = C.gap(plan, C.mins(now()));
+    if (left < -120) return `<p class="h">Bonne nuit</p><p class="soft">Réveil à ${C.hm(p.wake)}</p>`;
+    return `<p class="soft">${c.early ? 'Labo, 30 min plus tôt : au' : left > 0 ? 'Au' : ''}${c.early || left > 0 ? ' lit dans' : left === 0 ? 'C’est l’heure' : 'Heure dépassée de'}</p><div class="num">${left === 0 ? C.hm(plan) : C.dur(left)}</div>${btn('flow=plan', 'Coucher ' + C.hm(plan))} ${btn('flow=energy', l.energy ? 'Énergie ' + l.energy + '/5' : 'Mon énergie', l.energy ? '' : 'go')}`;
+  }
+  const co = corps(p); if (co) return `<p class="h"><span class="lamp ${co.c}"></span>${C.esc(co.word)}</p><p>${C.esc(co.t)}<br><span class="soft">${C.esc(co.s)}</span></p>${l.night ? '' : btn('flow=night', 'Noter ma nuit', '')}`;
+  if (full) { const r = C.readiness(l, c.vg); return `<p class="h"><span class="lamp ${r.color}"></span>Feu ${r.color}</p><p>${r.tip}</p><button data-do="redo" class="bare soft" style="display:block;min-height:40px;margin:0;text-align:left">${r.why.join(', ')}</button>${ph === 'matin' && !l.v && l.form !== 'mal' ? btn('pvt', 'Tester mes réflexes', 'go') : ''}`; }
+  const n = C.daysTo(p.raceDate, day);
+  return `${p.raceName && n !== null && n >= 0 ? `<p class="soft">${C.esc(p.raceName)}</p><div class="num">J-${n}</div>` : `<p class="h">${ph === 'matin' ? 'Bonjour' : 'Ta journée'}</p>`}${btn('flow=night', 'Noter ma nuit', ph === 'matin' ? 'go' : '')}`;
+}
+function flow(id, { p, l, bed }) {
+  const u = ui[id], skip = `<div class="end">${btn('flow=', 'Fermer')}<span></span></div>`;
+  if (u.flow === 'night') { if (u.bed == null) { u.bed = l.bed == null ? p.bed : l.bed; u.wake = l.wake == null ? p.wake : l.wake; } return `<h2>Ta nuit</h2>${stepper('bed', 'Endormi vers', C.hm(u.bed), 15)}${stepper('wake', 'Réveillé vers', C.hm(u.wake), 15)}<p class="soft">${C.dur(C.slept(u))} de sommeil</p><div class="end">${btn('flow=', 'Fermer')}${btn('night', 'Valider', 'go')}</div>`; }
+  if (u.flow === 'form') return `<h2>Tu te sens comment ?</h2><div class="opts">${btn('form=bien', 'En forme')}${btn('form=moyen', 'Moyen')}${btn('form=vide', 'Vidé')}${btn('form=mal', 'Malade ou douleur')}</div>${skip}`;
+  if (u.flow === 'hrv') return `<h2>Statut VFC sur ta Garmin</h2><div class="opts">${btn('hrv=ok', 'Équilibré')}${btn('hrv=bas', 'Bas ou déséquilibré')}${btn('hrv=na', 'Pas regardé')}</div>${skip}`;
+  if (u.flow === 'v') return `<h2>Tester tes réflexes ?</h2><p class="soft">2 minutes. Le résultat affine ton feu du jour et sert à tes expériences.</p><div class="end">${btn('flow=', 'Plus tard')}${btn('pvt', 'Commencer', 'go')}</div>`;
+  if (u.flow === 'energy') return `<h2>Ton énergie aujourd’hui</h2><div class="opts five">${[1, 2, 3, 4, 5].map(n => btn('energy=' + n, n)).join('')}</div><p class="soft">1 = à plat, 5 = au top</p>${skip}`;
+  if (u.flow === 'plan') { const v = bed; return `<h2>Coucher ce soir</h2>${stepper('plan', 'Au lit à', C.hm(v), 15)}<p class="soft">Réveil à ${C.hm(p.wake)}, soit ${C.dur(C.mod(p.wake - v))} au lit</p><div class="end"><span></span>${btn('flow=', 'OK', 'go')}</div>`; }
+  const g = state.goals[id].find(x => x.id === u.goal); if (!g) { u.flow = ''; return ''; }
+  return `<h2>${C.esc(g.name)}</h2>${stepper('amount', 'Durée faite', C.dur((l.g || {})[g.id] || 0), 5)}<div class="end"><span></span>${btn('flow=', 'OK', 'go')}</div>`;
+}
+function panel(id) {
+  const c = ctx(id), { p, l, goals, day } = c, ph = C.phase(now(), p), g = l.g || {}, pr = C.progress(goals, l, day);
+  const head = `<header><button class="bare" data-do="name" aria-label="Changer le prénom : ${C.esc(p.name)}">${C.esc(p.name)}${p.name === C.DEFAULTS[id].name ? '<small>Mettre un prénom</small>' : ''}</button></header>`;
+  if (ui[id].flow) { const f = flow(id, c); if (f) return head + f; }
+  const note = x => { const L = c.lab, in_ = L && c.arm !== null && (L.a === x.id || L.b === x.id); if (in_) return l.due.includes(x.id) ? 'labo : aujourd’hui avec' : 'labo : aujourd’hui sans'; if ((l.mini || {})[x.id]) return 'version mini'; return [x.cue, !x.once && !l.due.includes(x.id) ? 'libre' : ''].filter(Boolean).map(C.esc).join(', '); };
+  const goal = x => (l.mini || {})[x.id] ? C.mini(x) : x.target;
+  const rows = C.today(goals, day, l.due).map(x => `<div class="row ${g[x.id] ? 'd' : ''}" style="--c:${color(x)}"><button class="t" role="checkbox" aria-checked="${!!g[x.id]}" data-do="tick:${x.id}"><i></i><span>${C.esc(x.name)}${note(x) ? `<em>${note(x)}</em>` : ''}</span></button>${x.mode === 'min' ? `<button class="v" data-do="amount:${x.id}" aria-label="Changer la durée">${C.dur(g[x.id] || goal(x))}</button>` : ''}</div>`).join('');
+  return `${head}<div class="top">${dial(pr.done, pr.total)}<div class="state">${status(id, c, ph)}</div></div>${nudge(id, c, ph)}<div class="list">${rows || '<p class="soft">Aucun objectif. Ajoute le premier.</p>'}</div><nav>${btn('add', 'Ajouter', 'go')}${btn('goals', 'Objectifs')}${btn('lab', 'Labo')}${btn('bilan', 'Bilan')}</nav>`;
+}
+/* Un seul message à la fois : résultat d'expérience, sinon risque de décrochage du jour. */
+function nudge(id, c, ph) {
+  const { l, day, goals, lab } = c, fin = state.labs[id].find(x => !x.seen && !x.stop && C.over(x, day));
+  if (fin) return `<div class="msg">Ton expérience est terminée.<div>${btn('labres:' + fin.id, 'Voir le résultat', 'go')}</div></div>`;
+  if (l.nx || l.form === 'mal') return '';
+  const mk = 'drop' + id + C.key(day) + (l.form || '') + (l.night || '') + (l.v || ''), D = memo[mk] || (memo[mk] = C.drops(goals, state.log[id], day));
+  const d = D.find(d => d.now && l.due.includes(d.g.id) && !(l.g || {})[d.g.id] && !(l.mini || {})[d.g.id] && !(lab && (lab.a === d.g.id || lab.b === d.g.id)));
+  if (!d) return '';
+  return `<div class="msg">${C.esc(d.g.name)} : ${d.miss} oublis sur ${d.n} ${d.label}.<div>${d.g.mode === 'min' && d.g.target > 5 ? btn('mini:' + d.g.id, 'Version mini, ' + C.mini(d.g) + ' min', 'go') : ''}${d.g.cue ? '' : btn('cue:' + d.g.id, 'Faire un plan')}${btn('nx', 'Non')}</div></div>`;
+}
+
+/* Le cockpit de la même personne, reconnu par son prénom. Son feu remplace alors celui des habitudes : un seul feu à l'écran. */
+const corps = p => { try { return parent !== self && parent.cockpitDe ? parent.cockpitDe(p.name) : null; } catch (e) { return null; } };
+window.redraw = () => { if (!T) draw(); };
+
+/* ---------- Bilan ---------- */
+const KINDS = [['semaine', 'Semaine'], ['mois', 'Mois'], ['ytd', 'YTD'], ['12m', '12 mois']];
+function bilan(v) {
+  const { p, day, goals } = ctx(v.id), m = v.metric, mk = [v.id, v.kind, v.off, C.key(day)].join(), hit = memo[mk] || (memo[mk] = (r => ({ r, s: C.stats(state.log[v.id], goals, r, day) }))(C.range(v.kind, v.off, day))), { r, s } = hit;
+  const defs = goals.filter(g => !g.once && s.byGoal[g.id]).sort((a, b) => a.color - b.color).map(g => ({ id: g.id, name: g.name + (g.off ? ' (arrêté)' : ''), c: color(g) }));
+  if (s.byGoal._once) defs.push({ id: '_once', name: 'Tâches ponctuelles', c: C.ONCE });
+  const sum = b => defs.reduce((t, d) => t + (b[m][d.id] || 0), 0), top = Math.max(...s.buckets.map(sum), 0);
+  const nice = m === 'count' ? [2, 4, 6, 8, 10, 20, 30, 40, 60, 80, 100, 150, 200, 300, 400] : [60, 120, 240, 360, 480, 600, 1200, 1800, 2400, 3600, 4800, 6000, 9000], max = nice.find(n => n >= top) || Math.ceil(top / 100) * 100;
+  const f = x => m === 'count' ? x : C.dur(x), yl = x => m === 'count' ? x : x / 60 + 'h';
+  const cols = s.buckets.map((b, i) => `<button class="col ${v.sel === i ? 'sel' : ''}" data-do="sel:${i}" aria-label="${b.full} : ${f(sum(b))}">${defs.filter(d => b[m][d.id]).map(d => `<i style="height:calc(${b[m][d.id] / max * 100}% - 2px);background:${d.c}"></i>`).join('')}</button>`).join('');
+  const B = s.buckets[v.sel], tip = B ? `${B.full} : ${defs.filter(d => B[m][d.id]).map(d => C.esc(d.name) + ' ' + f(B[m][d.id])).join(', ') || 'rien noté'}` : 'Touche une barre pour voir le détail.';
+  const rate = s.planned ? Math.round(s.kept / s.planned * 100) + ' %' : '–';
+  return `<div class="bar"><h1>Bilan de ${C.esc(p.name)}</h1>${KINDS.map(([k, n]) => btn('kind=' + k, n, v.kind === k ? 'on' : '')).join('')}${btn('close', 'Fermer', 'go')}</div>
+<div class="bar">${btn('off:-1', '‹')}<span style="flex:1;text-align:center">${r.label}</span>${v.off < 0 ? btn('off:1', '›') : ''}${btn('metric=count', 'Fois', m === 'count' ? 'on' : '')}${btn('metric=min', 'Durée', m === 'min' ? 'on' : '')}</div>
+<div class="bilan"><div class="fig"><div><span class="num">${s.count}</span><div>objectifs accomplis</div></div><div><span class="s">${C.dur(s.min)}</span><div>de pratique notée</div></div><div><span class="s">${rate}</span><div>du prévu réalisé</div></div><div><span class="s">${s.days} j</span><div>actifs, série max ${s.streak} j</div></div><div><span class="s">${s.sleep ? C.dur(s.sleep) : '–'}</span><div>sommeil moyen</div></div><div><span class="s">${s.energy ? s.energy.toFixed(1).replace('.', ',') + '/5' : '–'}</span><div>énergie moyenne</div></div>${s.vigil ? `<div><span class="s">${Math.round(s.vigil)} ms</span><div>réflexes, en moyenne</div></div>` : ''}</div>
+<div>${s.count ? `<div class="plot"><hr style="bottom:100%"><span style="bottom:100%">${yl(max)}</span><hr style="bottom:50%"><span style="bottom:50%">${yl(max / 2)}</span>${cols}</div><div class="x">${s.buckets.map(b => `<span>${b.label}</span>`).join('')}</div><p class="tip">${tip}</p>` : '<h2>Rien de noté sur cette période</h2><p class="soft">Coche un objectif et il apparaîtra ici.</p>'}
+<div class="goals">${defs.map(d => { const o = s.byGoal[d.id]; return `<div class="g" style="--c:${d.c}"><i></i><span>${C.esc(d.name)}${o.planned ? `<small>${o.kept} sur ${o.planned} prévus</small>` : ''}</span><span>${o.count}×${o.min ? '<br>' + C.dur(o.min) : ''}</span></div>`; }).join('')}</div></div></div>`;
+}
+
+/* ---------- Objectifs ---------- */
+function manage(v) {
+  const goals = C.active(state.goals[v.id]);
+  return `<div class="bar"><h1>Objectifs de ${C.esc(state.cfg[v.id].name)}</h1>${btn('save', 'Sauvegarder')}${btn('add', 'Ajouter', 'go')}${btn('close', 'Fermer')}</div><div>${goals.map(g => `<div class="row" style="--c:${color(g)}"><button class="t" data-do="edit:${g.id}"><i style="background:var(--c)"></i><span>${C.esc(g.name)}<em>${g.days.some(Boolean) ? (g.days.every(Boolean) ? 'tous les jours' : g.days.map((x, i) => x ? C.DAYS[i] : '').filter(Boolean).join(' ')) : 'libre, sans jour fixe'}${g.mode === 'min' ? ', ' + C.dur(g.target) : ''}</em></span></button><button class="v" data-do="edit:${g.id}">Modifier</button></div>`).join('')}</div>`;
+}
+function add(v) {
+  const goals = state.goals[v.id], left = C.PRESETS.filter(p => !goals.some(g => g.id === p.id && !g.off)), room = C.freeColor(goals) >= 0;
+  return `<div class="bar"><h1>Ajouter</h1>${btn('close', 'Fermer')}</div><div class="edit"><div class="field"><p>Une tâche à faire une fois</p><div class="chips">${btn('once', 'Nommer une tâche', 'go')}</div><p style="margin-top:10px">Elle reste affichée jusqu’à ce que tu la coches.</p></div>
+<div class="field"><p>Un objectif qui revient</p>${room ? `<div class="chips">${left.map(p => btn('preset:' + p.id, p.name)).join('')}${btn('custom', 'Autre, à nommer', 'go')}</div>` : `<p>Tu as déjà ${C.MAX} objectifs, le maximum pour que les graphiques restent lisibles. Arrête-en un dans « Objectifs ».</p>`}</div></div>`;
+}
+function edit(v) {
+  const g = state.goals[v.id].find(x => x.id === v.goal), used = C.active(state.goals[v.id]).filter(x => x !== g).map(x => x.color);
+  return `<div class="bar"><h1>${C.esc(g.name)}</h1>${btn('rename', 'Renommer')}${btn('close', 'Terminé', 'go')}</div><div class="edit"><div>
+<div class="field"><p>Jours prévus (aucun = libre)</p><div class="chips week">${C.DAYS.map((d, i) => btn('day:' + i, d, g.days[i] ? 'on' : '')).join('')}</div></div>
+<div class="field"><p>Suivi</p><div class="chips">${btn('mode=ok', 'À cocher', g.mode === 'ok' ? 'on' : '')}${btn('mode=min', 'En durée', g.mode === 'min' ? 'on' : '')}</div>${g.mode === 'min' ? stepper('target', 'Durée visée', C.dur(g.target), 5) : ''}</div></div>
+<div><div class="field"><p>Couleur</p><div class="chips">${C.COLORS.map((c, i) => used.includes(i) ? '' : `<button class="sw ${g.color === i ? 'on' : ''}" style="--c:${c}" data-do="color:${i}" aria-label="Couleur ${i + 1}"><i></i></button>`).join('')}</div></div>
+<div class="field"><p>Mon plan : si… alors…</p><div class="chips">${btn('cue', g.cue ? C.esc(g.cue) : 'Choisir un moment', g.cue ? 'on' : '')}</div></div>
+<div class="field"><p>Arrêter cet objectif garde son historique dans les bilans.</p><div class="chips">${btn('stop', v.sure ? 'Toucher encore pour confirmer' : 'Arrêter cet objectif')}</div></div></div></div>`;
+}
+
+/* ---------- Labo ---------- */
+const gname = (id, x) => x === 'bed' ? 'Me coucher 30 min plus tôt' : ((state.goals[id].find(g => g.id === x) || {}).name || 'Objectif supprimé');
+const question = (id, x) => `${gname(id, x.a)}${x.b ? ' plutôt que ' + gname(id, x.b) : ''} : quel effet sur ${C.OUT[x.out].name} ?`;
+function trend(log, day, base) {
+  const pts = []; for (let i = 29; i >= 0; i--) { const l = log[C.key(C.addDays(day, -i))]; if (l && l.v) pts.push([29 - i, l.v]); }
+  if (pts.length < 2) return '';
+  const lo = Math.min(...pts.map(p => p[1]), base || 1e9) - 10, hi = Math.max(...pts.map(p => p[1]), base) + 10, X = i => (8 + i * 9.8).toFixed(1), Y = v => (8 + (hi - v) / (hi - lo) * 84).toFixed(1), z = pts[pts.length - 1];
+  return `<svg viewBox="0 0 300 118" role="img" aria-label="Temps de réaction sur 30 jours, dernier ${z[1]} ms">${base ? `<line x1="8" x2="292" y1="${Y(base)}" y2="${Y(base)}" stroke="#46515c" stroke-dasharray="4 4"/>` : ''}<path d="M${pts.map(p => X(p[0]) + ' ' + Y(p[1])).join('L')}" fill="none" stroke="#00AFC4" stroke-width="2"/><circle cx="${X(z[0])}" cy="${Y(z[1])}" r="5" fill="#00AFC4" stroke="#000" stroke-width="2"/><text x="8" y="114" fill="#9aa6b2" font-size="13">il y a 30 j</text><text x="292" y="114" fill="#9aa6b2" font-size="13" text-anchor="end">aujourd’hui</text></svg>`;
+}
+function verdict(id, x, r) {
+  const o = C.OUT[x.out], A = gname(id, x.a), up = r.diff > 0, how = r.diff == null ? '' : x.out === 'v' ? (up ? 'plus lent' : 'plus rapide') : x.out === 'e' ? (up ? 'de plus' : 'de moins') : x.out === 's' ? (up ? 'de sommeil en plus' : 'de sommeil en moins') : (up ? 'plus tard' : 'plus tôt');
+  const d = r.diff == null ? '' : `${o.fmt(r.diff)} ${how} en moyenne.`;
+  return { mieux: ['Oui, effet positif probable', d], moins: ['Effet plutôt négatif', d], nul: ['Pas d’effet utile', `Écart mesuré : ${d}`], flou: ['Pas assez clair pour conclure', `Écart mesuré : ${d} Il peut être dû au hasard.`], suivi: ['Consigne trop peu suivie', `Respectée ${Math.round(r.keep * 100)} % des jours, il en faut 70 %.`], court: ['Pas assez de mesures', `Il faut 8 jours mesurés de chaque côté : ${r.nA} avec, ${r.nB} sans.`] }[r.verdict];
+}
+function lab(v) {
+  const c = ctx(v.id), id = v.id, { day, lab: L, vg, l, p } = c, log = state.log[id];
+  const vig = `<div><h2>Réflexes</h2>${vg.v ? `<div class="num">${vg.v} ms</div>` : ''}<p>${vg.v ? (vg.base ? (vg.slow ? `${Math.round(vg.pct)} % plus lents que d’habitude.` : 'Dans ta normale.') : `Repère personnel : ${Math.min(vg.need, vg.n + 1)} test${vg.n ? 's' : ''} sur ${vg.need}.`) : vg.base ? `Ta normale : ${Math.round(vg.base)} ms.` : `Fais ${vg.need} tests, un par matin, pour créer ton repère.`}</p>${trend(log, day, vg.base)}${!l.v ? (C.phase(now(), p) === 'matin' ? btn('pvt', 'Faire le test, 2 min', 'go') : '<p class="soft">Le test se fait le matin, toujours au même moment.</p>') : ''}</div>`;
+  let ex;
+  if (L) {
+    const r = C.result(L, log, p, day), i = C.arm(L, day) === null ? -1 : r.day - 1, s = c.arm;
+    ex = `<p>${C.esc(question(id, L))}</p><div class="seq" role="img" aria-label="Jour ${r.day} sur ${r.len}">${[...L.seq].map((x, j) => `<i class="${j <= i ? (+x ? 'y' : 'n') : ''} ${j === i ? 't' : ''}"></i>`).join('')}</div>
+<p>${i < 0 ? (r.day ? 'Dernière mesure aujourd’hui.' : 'Commence demain.') : `Jour ${r.day} sur ${r.len}. ${l.lx ? 'En pause aujourd’hui, feu rouge.' : s ? (L.a === 'bed' ? 'Ce soir : 30 min plus tôt.' : 'Aujourd’hui : avec.') : L.b ? 'Aujourd’hui : ' + C.esc(gname(id, L.b)) + '.' : L.a === 'bed' ? 'Ce soir : coucher habituel.' : 'Aujourd’hui : sans.'}`}</p><p class="soft">À noter chaque jour : ${C.OUT[L.out].need}. Le résultat reste caché jusqu’à la fin, pour ne pas t’influencer.</p>${btn('labstop', v.sure ? 'Toucher encore pour arrêter' : 'Arrêter')}`;
+  } else ex = `<p>Pose une question. L’app tire les jours au sort pendant 4 semaines, puis te répond.</p>${btn('labnew', 'Nouvelle expérience', 'go')}`;
+  const past = state.labs[id].filter(x => x !== L && !x.stop).slice(-3).reverse().map(x => btn('labres:' + x.id, C.esc(gname(id, x.a)) + ' : ' + verdict(id, x, res(id, x))[0].toLowerCase())).join('');
+  const D = C.drops(state.goals[id], log, day), P = C.active(state.goals[id]).filter(g => g.cue);
+  const dr = `${D.map(d => `<p>${C.esc(d.g.name)} : ${d.miss} oublis sur ${d.n} ${d.label}.</p>${d.g.cue ? '' : btn('cue:' + d.g.id, 'Faire un plan', 'go')}`).join('') || '<p>Aucun point faible repéré. Il faut au moins 8 jours prévus par objectif.</p>'}${P.map(g => { const e = C.planEffect(g, log, day); return `<p class="soft">Plan « ${C.esc(g.cue)} » pour ${C.esc(g.name)} : ${e.a ? `${e.ak} sur ${e.a} depuis${e.b ? `, ${e.bk} sur ${e.b} avant` : ''}` : 'tout juste lancé'}.</p>`; }).join('')}`;
+  return `<div class="bar"><h1>Labo de ${C.esc(p.name)}</h1>${btn('close', 'Fermer', 'go')}</div><div class="labo">${vig}<div><h2>Expérience</h2>${ex}${past ? `<p class="soft">Terminées</p>${past}` : ''}</div><div><h2>Points faibles</h2>${dr}<p class="soft">Ce sont des pistes, pas des preuves.</p></div></div>`;
+}
+const res = (id, x) => { const k = 'res' + id + x.id; return memo[k] || (memo[k] = C.result(x, state.log[id], state.cfg[id], ctx(id).day)); };
+function labnew(v) {
+  const G = C.active(state.goals[v.id]), outs = Object.keys(C.OUT).filter(o => v.a !== 'bed' || 've'.includes(o));
+  return `<div class="bar"><h1>Nouvelle expérience</h1>${btn('close', 'Annuler')}</div><p class="ask">${v.a ? C.esc(question(v.id, v)) : 'Qu’est-ce que tu veux tester ?'}</p><div class="edit"><div>
+<div class="field"><p>Je teste</p><div class="chips">${G.map(g => btn('la=' + g.id, C.esc(g.name), v.a === g.id ? 'on' : '')).join('')}${btn('la=bed', 'Me coucher 30 min plus tôt', v.a === 'bed' ? 'on' : '')}</div></div>
+${v.a && v.a !== 'bed' ? `<div class="field"><p>Comparé à</p><div class="chips">${btn('lb=', 'Rien', v.b ? '' : 'on')}${G.filter(g => g.id !== v.a).map(g => btn('lb=' + g.id, C.esc(g.name), v.b === g.id ? 'on' : '')).join('')}</div></div>` : ''}</div>
+<div><div class="field"><p>Je mesure</p><div class="chips">${outs.map(o => btn('lo=' + o, C.OUT[o].name, v.out === o ? 'on' : '')).join('')}</div></div>
+<p class="soft">28 jours tirés au sort, dès demain. Il faudra noter ${C.OUT[v.out].need} chaque jour. Ne teste jamais l’arrêt d’un traitement médical.</p><div class="chips">${v.a ? btn('labgo', 'Lancer l’expérience', 'go') : ''}</div></div></div>`;
+}
+function labres(v) {
+  const x = state.labs[v.id].find(y => y.id === v.lab), r = res(v.id, x), t = verdict(v.id, x, r), w = r.verdict === 'mieux', f = y => x.out === 'v' ? Math.round(y) + ' ms' : x.out === 'e' ? y.toFixed(1).replace('.', ',') + '/5' : x.out === 's' ? C.dur(y) : C.hm(Math.round(state.cfg[v.id].bed + y));
+  return `<div class="bar"><h1>Résultat</h1>${btn('close', 'Fermer', 'go')}</div><p class="soft" style="font-size:20px;margin:0">${C.esc(question(v.id, x))}</p><p class="ask" style="font-size:36px;margin-top:10px">${t[0]}</p><p style="font-size:20px;margin:0 0 14px">${t[1]}</p>
+${r.diff == null ? '' : `<div class="fig" style="grid-template-columns:repeat(4,1fr);max-width:900px"><div><span class="num">${f(r.mA)}</span><div>avec, ${r.nA} jours</div></div><div><span class="num">${f(r.mB)}</span><div>${x.b ? 'avec ' + C.esc(gname(v.id, x.b)) : 'sans'}, ${r.nB} jours</div></div><div><span class="num">${Math.round(r.keep * 100)} %</span><div>consigne suivie</div></div><div><span class="num">${r.p < .01 ? '< 1' : Math.round(r.p * 100)} %</span><div>chance d’un tel écart par pur hasard</div></div></div>`}
+<div class="end">${w && x.a === 'bed' ? btn('adopt', 'Adopter : coucher ' + C.hm(state.cfg[v.id].bed - 30), 'go') : w ? btn('edit:' + x.a, 'Choisir les jours de cet objectif', 'go') : ''}<span class="soft">Vrai pour toi, sur cette période. Pas une règle générale.</span></div>`;
+}
+const CUES = ['après le petit-déjeuner', 'en rentrant à la maison', 'après ma douche', 'après le dîner', 'en me mettant au lit'];
+function cue(v) {
+  const g = state.goals[v.id].find(x => x.id === v.goal);
+  return `<div class="bar"><h1>Mon plan</h1>${btn('close', 'Annuler')}</div><p class="ask">${'Si… c’est le bon moment, alors je fais : ' + C.esc(g.name)}</p><div class="field"><p>Choisis un moment qui existe déjà dans ta journée</p><div class="chips">${CUES.map((x, i) => btn('cueset:' + i, x, g.cue === x ? 'on' : '')).join('')}${btn('cueown', 'Autre moment', 'go')}${g.cue ? btn('cuedel', 'Enlever le plan') : ''}</div></div><p class="soft">Le plan s’affiche sous l’objectif chaque jour, et le labo compare avant et après.</p>`;
+}
+
+/* ---------- Test de vigilance ---------- */
+let T = null;
+const pv = $('pvt'), PVT = demo ? 20 : 120;
+function pvtOpen(id) {
+  T = { id, times: [], early: 0, on: false, last: 0, run: false };
+  pv.innerHTML = `<h2>Test de réflexes</h2><p>Touche l’écran n’importe où dès que le cercle s’allume. N’anticipe pas.</p><p class="soft">${demo ? 'Aperçu raccourci à 20 secondes.' : '2 minutes. Pose un doigt près de l’écran, toujours le même.'}</p><button data-t="go" class="go">Commencer</button><button data-t="no" class="qx">Fermer</button>`;
+  pv.classList.add('open');
+}
+function pvtEnd() { if (T) clearTimeout(T.timer); T = null; pv.classList.remove('open'); draw(); }
+function pvtRun() {
+  pv.innerHTML = '<div id="ring" class="num"></div><p class="soft" id="ptx">Prépare-toi</p><button data-t="no" class="qx">Arrêter</button>';
+  /* Régularité de l'affichage : donne la précision réelle de la mesure sur cet écran. */
+  const f = []; let n = 0; const fr = t => { f.push(t); if (++n < 45 && T) requestAnimationFrame(fr); else if (T) { const g = f.slice(1).map((x, i) => x - f[i]).sort((a, b) => a - b); T.res = Math.ceil(g[Math.floor(g.length * .9)] || 16); T.run = true; T.end = performance.now() + PVT * 1000; $('ptx').textContent = ''; pvtNext(); } };
+  requestAnimationFrame(fr);
+}
+function pvtNext() { if (performance.now() >= T.end) return pvtDone(); T.timer = setTimeout(pvtShow, 2000 + Math.random() * 3000); }
+function pvtShow() {
+  const me = T; if (!me) return; const r = $('ring');
+  requestAnimationFrame(() => { if (T !== me) return; r.textContent = ''; r.classList.add('lit'); me.t0 = performance.now(); me.on = true; requestAnimationFrame(t => { if (T === me && me.on) me.t0 = t; }); });
+  me.timer = setTimeout(() => { if (T === me && me.on) pvtHit(me.t0 + 3000); }, 3100);
+}
+function pvtHit(t) {
+  const r = $('ring'), rt = t - T.t0;
+  if (!T.on) { if (T.run && t - T.last > 500) { T.early++; T.last = t; $('ptx').textContent = 'Trop tôt'; } return; }
+  T.on = false; T.last = t; clearTimeout(T.timer); r.classList.remove('lit');
+  if (rt < 100) { T.early++; $('ptx').textContent = 'Trop tôt'; } else { T.times.push(rt); r.textContent = Math.round(rt); $('ptx').textContent = ''; }
+  pvtNext();
+}
+function pvtDone() {
+  T.run = false; const ok = T.times.length >= PVT / 10 && T.early <= T.times.length / 2, id = T.id, c = ctx(id);
+  if (!ok) { pv.innerHTML = `<h2>Test non valable</h2><p>${T.early > T.times.length / 2 ? 'Trop de réponses anticipées.' : 'Trop peu de réponses.'} Rien n’est enregistré.</p><button data-t="go" class="go">Recommencer</button><button data-t="no" class="qx">Fermer</button>`; return; }
+  const s = C.pvtScore(T.times); if (!c.l.v) { c.l.v = Math.min(3000, s.ms); if (s.lapses) c.l.vl = s.lapses; memo = {}; save(); }
+  const g = C.vigil(state.log[id], c.day);
+  pv.innerHTML = `<p class="soft">Temps de réaction</p><div class="num" style="font-size:88px;line-height:1">${s.ms} ms</div><p>${g.base ? (g.slow ? `${Math.round(g.pct)} % plus lent que ta normale. Ton feu en tient compte.` : 'Dans ta normale.') : `Test ${Math.min(g.need, g.n + 1)} sur ${g.need} pour créer ton repère.`}</p><p class="soft">${s.lapses} absence${s.lapses > 1 ? 's' : ''} de plus d’une demi-seconde. Précision de l’écran : environ ${T.res} ms.</p><button data-t="no" class="go">Terminer</button>`;
+}
+let ptr = false;
+const tap = e => {
+  if (!T || !T.run || e.target.closest('button')) return; if (e.type === 'pointerdown') ptr = true; else if (ptr) return;
+  const p = performance.now(); pvtHit(Math.abs(e.timeStamp - p) < 1000 ? e.timeStamp : p);
+};
+pv.addEventListener('pointerdown', tap); pv.addEventListener('click', tap);
+pv.addEventListener('click', e => { const t = e.target.dataset.t; if (t === 'no') pvtEnd(); else if (t === 'go') { const id = T.id; T = { id, times: [], early: 0, on: false, last: 0, run: false }; pvtRun(); } });
+
+/* ---------- Sauvegarde par QR code ---------- */
+function loadQr() { if (window.qrcode || $('qrjs')) return; const s = document.createElement('script'); s.id = 'qrjs'; s.src = 'qr.js'; s.onload = () => draw(); s.onerror = () => { lost = 'QR indisponible'; s.remove(); diag(); }; document.head.append(s); }
+function qrSvg(text) {
+  const c = qrcode(0, 'L'); c.addData(text, 'Byte'); c.make();
+  const n = c.getModuleCount(); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (c.isDark(y, x)) { let w = 1; while (x + w < n && c.isDark(y, x + w)) w++; d += `M${x + 4} ${y + 4}h${w}v1h-${w}z`; x += w; }
+  return `<svg class="qr" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code de sauvegarde"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}h-${n + 8}z"/><path fill="#000" d="${d}"/></svg>`;
+}
+function backup(v) {
+  if (!v.parts) { v.parts = demo ? [''] : C.pack(state, v.all ? '' : state.bk || '', 750); v.n = 0; v.svg = []; }
+  if (window.qrcode && !v.svg[v.n]) v.svg[v.n] = qrSvg(demo ? 'Aperçu : ceci n’est pas une vraie sauvegarde.' : new URL('../../nest-pulse/', location.href).href + '?v=10#s=' + v.parts[v.n]);
+  const many = v.parts.length > 1, end = v.n === v.parts.length - 1;
+  return `<div class="bar"><h1>Sauvegarde</h1>${btn('close', 'Fermer')}</div><div class="bk"><div><p>Scanne ce code avec l’appareil photo du téléphone, puis ouvre le lien. Les deux profils sont compris.</p>
+<p class="soft">${v.all || !state.bk ? 'Tout l’historique.' : 'Ce qui est nouveau depuis le ' + state.bk.split('-').reverse().join('/') + '.'}${demo ? ' Aperçu : code d’exemple.' : ''}</p>
+${many ? `<h2>Code ${v.n + 1} sur ${v.parts.length}</h2>` : ''}<div class="chips">${many && v.n ? btn('page:-1', 'Précédent') : ''}${end ? btn('scanned', 'C’est scanné', 'go') : btn('page:1', 'Scanné, suivant', 'go')}</div>
+${state.bk && !v.all ? `<div class="chips" style="margin-top:10px">${btn('all', 'Tout exporter')}</div>` : ''}</div>${v.svg[v.n] || '<p class="soft">Préparation du code…</p>'}</div>`;
+}
+
+/* ---------- Rendu et actions ---------- */
+/* Ne touche que ce qui a changé à l'écran, au lieu de tout reconstruire. */
+const tpl = document.createElement('template');
+function morph(o, n) {
+  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) return o.replaceWith(n);
+  if (o.nodeType === 3) { if (o.data !== n.data) o.data = n.data; return; }
+  for (const t of n.attributes) if (o.getAttribute(t.name) !== t.value) o.setAttribute(t.name, t.value);
+  for (const t of [...o.attributes]) if (!n.hasAttribute(t.name)) o.removeAttribute(t.name);
+  kids(o, n);
+}
+function kids(o, n) {
+  const A = [...o.childNodes], B = [...n.childNodes];
+  B.forEach((x, i) => A[i] ? morph(A[i], x) : o.append(x));
+  A.slice(B.length).forEach(x => x.remove());
+}
+function put(id, html) { if (last[id] === html) return; last[id] = html; tpl.innerHTML = html; kids($(id), tpl.content); }
+function draw(only) {
+  if (!view || !last.a) (only ? [only] : IDS).forEach(id => put(id, panel(id)));
+  $('ov').classList.toggle('open', !!view); put('ov', view ? { bilan, manage, add, edit, backup, lab, labnew, labres, cue }[view.type](view) : '');
+  const w = view ? view.type : ''; if (w !== last.w) { last.w = w; $('ov').scrollTop = 0; }
+  const d = now();
+  $('clock').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + C.hm(C.mins(d));
+  document.querySelectorAll('#demo button').forEach(b => b.classList.toggle('on', C.phase(new Date(2026, 0, 1, 0, C.parseHm(b.dataset.t)), state.cfg.a) === C.phase(d, state.cfg.a)));
+}
+function create(id, o) { const day = C.logicalDay(now(), state.cfg[id]), g = C.newGoal(Object.assign({ id: 'g' + Date.now().toString(36) }, o), Math.max(0, C.freeColor(state.goals[id], C.PRESETS.findIndex(p => p.id === o.id))), day); state.goals[id].push(g); return g; }
+function tick(id, gid) {
+  const { l, k, goals } = ctx(id), g = goals.find(x => x.id === gid); l.g = l.g || {};
+  if (l.g[gid]) { delete l.g[gid]; delete g.doneOn; } else { l.g[gid] = g.mode === 'min' ? ((l.mini || {})[gid] ? C.mini(g) : g.target) : 1; if (g.once) g.doneOn = k; }
+}
+$('demo').style.display = demo ? 'flex' : 'none';
+$('demo').addEventListener('click', e => { if (e.target.dataset.t) { setTime(e.target.dataset.t); draw(); } });
+IDS.forEach(id => $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const act = b.dataset.do, { p, l } = ctx(id), u = ui[id], [f, x] = act.split(/[:=]/);
+  if (act === 'name') return ask('Ton prénom', p.name === C.DEFAULTS[id].name ? '' : p.name, 16, v => { p.name = v || C.DEFAULTS[id].name; });
+  if (act === 'pvt') { ui[id] = {}; draw(id); return pvtOpen(id); }
+  if (act === 'lab') view = { type: 'lab', id };
+  else if (f === 'labres') { state.labs[id].find(y => y.id === x).seen = 1; view = { type: 'labres', id, lab: x, back: { type: 'lab', id } }; }
+  else if (f === 'cue') view = { type: 'cue', id, goal: x };
+  else if (f === 'mini') (l.mini = l.mini || {})[x] = 1;
+  else if (act === 'nx') l.nx = 1;
+  else if (act === 'bilan') view = { type: 'bilan', id, kind: 'semaine', off: 0, metric: 'count', sel: null };
+  else if (act === 'goals') view = { type: 'manage', id };
+  else if (act === 'add') view = { type: 'add', id };
+  else if (f === 'tick') tick(id, x);
+  else if (act === 'redo') ui[id] = { flow: 'night' };
+  else if (act === 'night') { Object.assign(l, { night: 1, bed: u.bed, wake: u.wake }); ui[id] = { flow: 'form' }; }
+  else if (f === 'flow') ui[id] = { flow: x };
+  else if (f === 'form') { l.form = x; delete l.hrv; ui[id] = { flow: x === 'mal' ? '' : p.garmin ? 'hrv' : l.v ? '' : 'v' }; }
+  else if (f === 'hrv' || f === 'energy') { l[f] = x; ui[id] = f === 'hrv' && !l.v && C.phase(now(), p) === 'matin' ? { flow: 'v' } : {}; }
+  else if (f === 'bed' || f === 'wake') u[f] = C.mod(u[f] + +x);
+  else if (f === 'plan') l.plan = C.mod(ctx(id).bed + +x);
+  else if (f === 'amount' && u.flow === 'amount') { const n = Math.min(600, Math.max(0, ((l.g || {})[u.goal] || 0) + +x)); l.g = l.g || {}; if (n) l.g[u.goal] = n; else delete l.g[u.goal]; }
+  else if (f === 'amount') { if (!(l.g || {})[x]) tick(id, x); ui[id] = { flow: 'amount', goal: x }; }
+  memo = {}; save(); draw(id);
+}));
+$('ov').addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const act = b.dataset.do, v = view, id = v.id, [f, x] = act.split(/[:=]/), g = v.goal && state.goals[id].find(y => y.id === v.goal);
+  if (act !== 'stop' && act !== 'labstop') v.sure = false;
+  if (act === 'close') view = v.back || null;
+  else if (f === 'kind') Object.assign(v, { kind: x, off: 0, sel: null });
+  else if (f === 'off') Object.assign(v, { off: Math.min(0, v.off + +x), sel: null });
+  else if (f === 'metric') v.metric = x;
+  else if (f === 'sel') v.sel = v.sel === +x ? null : +x;
+  else if (act === 'add') view = { type: 'add', id, back: v };
+  else if (act === 'pvt') { view = null; draw(); return pvtOpen(id); }
+  else if (act === 'labnew') view = { type: 'labnew', id, a: '', b: '', out: 'e', back: v };
+  else if (f === 'la') Object.assign(v, { a: x, b: '', out: x === 'bed' && !'ve'.includes(v.out) ? 'v' : v.out });
+  else if (f === 'lb') v.b = x;
+  else if (f === 'lo') v.out = x;
+  else if (act === 'labgo') { const L = state.labs[id]; L.push(C.newLab({ id: 'l' + Date.now().toString(36), a: v.a, b: v.b, out: v.out }, ctx(id).day)); while (L.length > 8) L.shift(); view = v.back; }
+  else if (act === 'labstop') { if (v.sure) { C.running(state.labs[id], ctx(id).day).stop = 1; v.sure = false; } else v.sure = true; }
+  else if (f === 'labres') { state.labs[id].find(y => y.id === x).seen = 1; view = { type: 'labres', id, lab: x, back: v }; }
+  else if (act === 'adopt') { state.cfg[id].bed = C.mod(state.cfg[id].bed - 30); view = v.back; }
+  else if (f === 'cue') view = { type: 'cue', id, goal: x || v.goal, back: v };
+  else if (f === 'cueset' || act === 'cuedel') { if (act === 'cuedel') { delete g.cue; delete g.cueOn; } else { g.cue = CUES[+x]; g.cueOn = ctx(id).k; } view = v.back || null; }
+  else if (act === 'cueown') return ask('Quand ?', '', 40, n => { if (n) { g.cue = n; g.cueOn = ctx(id).k; view = v.back || null; } });
+  else if (act === 'save') { write(); loadQr(); view = { type: 'backup', id, back: v }; }
+  else if (f === 'page') v.n += +x;
+  else if (act === 'all') { v.all = true; v.parts = null; }
+  else if (act === 'scanned') { state.bk = C.key(C.addDays(now(), -1)); view = null; }
+  else if (act === 'once') return ask('Ta tâche', '', 40, n => { if (n) { create(id, { name: n, once: C.key(C.logicalDay(now(), state.cfg[id])) }); view = v.back || null; } });
+  else if (act === 'custom') return ask('Ton objectif', '', 28, n => { if (n) view = { type: 'edit', id, goal: create(id, { name: n }).id, back: v.back }; });
+  else if (f === 'preset') {
+    let o = state.goals[id].find(y => y.id === x); /* un objectif arrêté puis repris garde son historique */
+    if (o) { o.off = ''; o.color = C.freeColor(state.goals[id].filter(y => y !== o)); } else o = create(id, Object.assign({}, C.PRESETS.find(p => p.id === x)));
+    view = { type: 'edit', id, goal: o.id, back: v.back };
+  }
+  else if (f === 'edit') view = { type: 'edit', id, goal: x, back: v };
+  else if (act === 'rename') return ask('Nom de l’objectif', g.name, 28, n => { if (n) g.name = n; });
+  else if (f === 'day') g.days = g.days.map((d, i) => i === +x ? +!d : d);
+  else if (f === 'mode') { g.mode = x; if (x === 'min' && !g.target) g.target = 30; }
+  else if (f === 'target') g.target = Math.min(600, Math.max(5, g.target + +x));
+  else if (f === 'color') g.color = +x;
+  else if (act === 'stop') { if (v.sure) { g.off = C.key(C.logicalDay(now(), state.cfg[id])); view = v.back || null; } else v.sure = true; }
+  if (!['kind', 'off', 'metric', 'sel', 'close'].includes(f)) { memo = {}; save(); }
+  draw();
+});
+
+/* Clavier intégré : la Nest Hub n'en propose pas forcément un dans une page web. */
+const kb = $('kb'), field = $('kbname'); let answer = null;
+kb.insertAdjacentHTML('beforeend', ['1234567890', 'azertyuiop', 'qsdfghjklm', 'wxcvbn-’éè', 'àçêëïôâ'].map((r, i) => `<div>${[...r].map(c => `<button data-c="${c}">${c.toUpperCase()}</button>`).join('')}${i === 4 ? '<button class="wide" data-c=" ">Espace</button><button class="wide" data-k="del">Effacer</button>' : ''}</div>`).join('') + '<div><button class="wide" data-k="no">Annuler</button><button class="wide go" data-k="ok">Enregistrer</button></div>');
+function ask(label, value, max, cb) { $('kblab').textContent = label; field.maxLength = max; field.value = value; answer = cb; kb.classList.add('open'); }
+function closeKb(ok) { if (ok) { answer(field.value.trim().slice(0, field.maxLength)); save(); } field.blur(); kb.classList.remove('open'); draw(); }
+kb.addEventListener('click', e => {
+  const { c, k } = e.target.dataset, v = field.value;
+  if (k === 'ok' || k === 'no') closeKb(k === 'ok');
+  else if (k === 'del') field.value = v.slice(0, -1);
+  else if (c && v.length < field.maxLength) field.value += v === '' || (field.maxLength === 16 && /[ -]$/.test(v)) ? c.toUpperCase() : c;
+});
+field.addEventListener('keydown', e => { if (e.key === 'Enter') closeKb(true); });
+/* Clics natifs uniquement. Le pied de page compte ce que l'écran reçoit vraiment, pour diagnostiquer le tactile. */
+const seen = { down: 0, click: 0, ms: 0 }; let lost = '';
+addEventListener('pointerdown', () => { touched = Date.now(); seen.down++; diag(); }, true);
+addEventListener('click', () => { const t = performance.now(); touched = Date.now(); seen.click++; setTimeout(() => { seen.ms = Math.round(performance.now() - t); diag(); }); }, true);
+addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
+/* Sur la Nest Hub, le système pose une couche <touch-controls> invisible qui avale les touchers, et ferme
+   au bout de 10 min une page qui ne lit aucun média. La page se déclare donc comme récepteur Cast, retire
+   cette couche et recharge une image cachée toutes les 9 min. Méthode documentée par ha-catt-fix (voir README). */
+let castState = '';
+if (!demo && self === top && /CrKey/.test(navigator.userAgent)) { /* dans Nest Dock, c'est la page parente qui s'en charge */
+  castState = 'cast en attente';
+  const clear = () => {
+    document.querySelectorAll('touch-controls').forEach(e => e.remove());
+    document.querySelectorAll('body > div:not([id])').forEach(e => { if (e.innerHTML.includes('--cast-controls')) e.remove(); });
+  };
+  new MutationObserver(clear).observe(document.documentElement, { childList: true, subtree: true });
+  const s = document.createElement('script'), say = t => { castState = t; diag(); };
+  s.src = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
+  s.onerror = () => say('cast non chargé');
+  s.onload = () => {
+    try {
+      const F = cast.framework, X = F.CastReceiverContext.getInstance(), o = new F.CastReceiverOptions(), pl = document.createElement('cast-media-player');
+      pl.style.display = 'none'; document.body.append(pl);
+      o.disableIdleTimeout = true; o.skipPlayersLoad = true;
+      try { o.uiConfig = new F.ui.UiConfig(); o.uiConfig.touchScreenOptimizedApp = true; } catch (e) {}
+      const keep = () => {
+        try {
+          const r = new F.messages.LoadRequestData(), m = r.media = new F.messages.MediaInformation();
+          m.contentId = 'https://cast.home-assistant.io/images/google-nest-hub.png'; m.contentType = 'image/png'; m.streamType = F.messages.StreamType.NONE;
+          m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'Nest Cortex'; r.autoplay = true; r.requestId = 0;
+          Promise.resolve(X.getPlayerManager().load(r)).then(() => say('cast OK'), () => say('cast sans image'));
+        } catch (e) { say('cast sans image'); }
+      };
+      X.addEventListener(F.system.EventType.READY, () => { say('cast prêt'); keep(); setInterval(keep, 54e4); });
+      X.start(o); clear();
+    } catch (e) { say('cast : ' + String(e && e.message).slice(0, 40)); }
+  };
+  document.head.append(s);
+}
+
+/* Diagnostic de la phase de test : combien de temps l'écran reste-t-il affiché ? */
+let prev = null;
+if (!demo) try { prev = JSON.parse(localStorage.getItem(K + '-vu') || 'null'); } catch (e) {}
+function beat() {
+  /* Après 3 min sans toucher, l'écran revient à la journée. */
+  if (!demo && !T && Date.now() - touched > 18e4) { view = null; ui = { a: {}, b: {} }; kb.classList.remove('open'); }
+  draw();
+  if (demo) return;
+  try { localStorage.setItem(K + '-vu', JSON.stringify({ m: Math.floor((Date.now() - started) / 6e4) })); } catch (e) { memOK = false; }
+  diag();
+}
+function diag() {
+  if (demo) return;
+  $('diag').textContent = `habitudes v2, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
+  const age = state.bk ? Math.max(0, C.daysTo(C.key(now()), C.unkey(state.bk)) - 1) : null;
+  $('bk').textContent = age === null ? 'Aucune sauvegarde (Objectifs › Sauvegarder)' : age > 13 ? `Sauvegarde : ${age} j, à refaire` : age ? `Sauvegarde : il y a ${age} j` : 'Sauvegarde : aujourd’hui';
+}
+if (!demo && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+draw(); save(); beat(); setInterval(beat, 15000);
+}
+</script></body></html>

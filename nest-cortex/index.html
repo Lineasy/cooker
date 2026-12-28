@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Nest Cortex</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@200;400&display=swap"><link rel="stylesheet" href="style.css">
+<style>main{max-width:560px;margin:auto;padding:28px 16px}h1{font-size:32px;font-weight:500;margin:0 0 8px}button{width:100%;min-height:60px;font-size:19px;margin-top:14px}#msg{min-height:26px;font-weight:500}</style></head><body><main>
+<h1>Nest Cortex</h1><p id="t"></p><button class="go" id="cast">Envoyer sur la Nest Hub</button><p id="msg" role="status"></p>
+<p class="soft">Cette page ne transporte qu’un bloc chiffré. Le code reste dans l’app : tape-le sur la Nest, jamais ici.</p></main>
+<script>
+{
+const $ = i => document.getElementById(i), say = s => { $('msg').textContent = s; }, k = /[#&]k=([\w-]+)/.exec(location.hash), blob = k && k[1];
+/* Retire le bloc de la barre d'adresse et de cette entrée d'historique. */
+if (blob) history.replaceState(null, '', location.pathname);
+$('t').textContent = blob ? 'Ton cockpit est prêt, chiffré. Même Wi-Fi que la Nest, puis envoie.' : 'Envoie Nest Dock sur la Nest, avec Nest Cooker et tes habitudes. Pour y ajouter ton cockpit, passe par l’app : « Afficher sur la Nest ».';
+addEventListener('hashchange', () => location.reload());
+const NS = 'urn:x-cast:com.madmod.dashcast'; let ready = false;
+window.__onGCastApiAvailable = ok => { if (!ok) return; cast.framework.CastContext.getInstance().setOptions({ receiverApplicationId: '84912283', autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED }); ready = true; };
+$('cast').onclick = async () => {
+  if (!ready) return say('Chrome ne propose pas Cast ici. Vérifie que tu es dans Chrome, puis relance depuis l’app.');
+  const ctx = cast.framework.CastContext.getInstance();
+  try {
+    say('Choisis la Nest Hub…'); if (!ctx.getCurrentSession()) await ctx.requestSession();
+    const url = new URL('../nest-dock/hub.html?v=4' + (blob ? '#k=' + blob : ''), location.href).href, sending = ctx.getCurrentSession().sendMessage(NS, { url, force: true, reload: false, reload_time: 0 });
+    await Promise.race([sending.catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+    say(blob ? 'Envoyé. Tape le code sur la Nest.' : 'Envoyé. Regarde la Nest.');
+  } catch (e) { say(e === 'cancel' ? 'Annulé.' : 'Échec : ' + (e && (e.description || e.message || e.code) || e)); }
+};
+}
+</script><script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script></body></html>

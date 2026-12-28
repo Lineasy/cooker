@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Nest Cortex</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@200;400&display=swap"><link rel="stylesheet" href="style.css">
+<style>
+/* Nest Hub 2 : 1024 × 600, lu à un ou deux mètres. */
+html,body{height:100%;overflow:hidden}body{font-size:18px}
+#shell{height:100%;display:grid;grid-template-columns:64px minmax(0,1fr)}#shell nav{display:grid;border-right:1px solid var(--line)}#shell nav button{border:0;border-radius:0;color:var(--soft);padding:0;display:grid;place-content:center;justify-items:center;gap:6px;font-size:13px}#shell nav .on{background:#1c1433;color:var(--cx)}#shell nav svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#view,#hab{height:100%;min-height:0}#hab iframe{border:0;width:100%;height:100%;display:block}[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr;padding:12px 24px 14px 22px}
+header{display:flex;align-items:center;gap:10px;min-height:54px}header button{display:flex;align-items:center;gap:9px;border-radius:26px;font-size:19px}header .on{border-color:var(--p);background:none;color:#fff}header .end{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:16px}#ck{font-size:30px}
+.main{display:grid;grid-template-columns:318px minmax(0,1fr);gap:28px;min-height:0;padding-top:8px}
+.left{display:grid;grid-template-rows:auto 1fr;justify-items:center;text-align:center;min-height:0}.left .dial{width:264px}.left .dial b{font-size:27px;font-weight:500;color:var(--c)}.left .dial span{font-size:16px;color:var(--soft)}
+.cap{align-self:center}.cap h1{font-size:32px;font-weight:500;margin:0 0 6px;line-height:1.05}.cap p{margin:0;font-size:19px;line-height:1.3;color:#c5ced6}
+.right{display:grid;grid-template-rows:repeat(3,auto);align-content:space-between;min-height:0}
+.band{border-top:1px solid var(--line);padding-top:9px}.band h2{font-size:16px;font-weight:400;color:var(--soft);margin:0 0 5px;display:flex;justify-content:space-between}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.cells .num{font-size:33px;line-height:1.1;display:block;white-space:nowrap}.cells small{font-size:14px;color:var(--soft);display:block;line-height:1.2}.cells label{display:flex;align-items:center;gap:7px;font-size:16px}.num small{display:inline!important;letter-spacing:0;font-size:16px!important}.spark{height:26px;margin-top:5px}
+.tr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px}.bars{height:104px}.mt{display:grid;gap:9px;align-content:center;font-size:17px}.mt div>span{display:flex;justify-content:space-between;margin-bottom:4px}.mt b{font:400 16px var(--mono)}
+.ob{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}.ob .num{font-size:50px;line-height:1}.ob p{margin:0}.ob small{font-size:16px;color:var(--soft)}
+#lock{height:100%;display:grid;grid-template-columns:300px 1fr;gap:28px;padding:22px 26px;align-items:center}#lock h1{font-size:34px;font-weight:500;margin:0 0 8px;line-height:1.05}#lock p{margin:6px 0;color:var(--soft)}
+.typed{font:200 40px var(--mono);letter-spacing:4px;height:54px;color:var(--cx);white-space:nowrap}.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}.keys button{min-height:80px;font:400 25px var(--mono);padding:0}.keys .w{grid-column:span 3;font:18px "Space Grotesk",sans-serif}
+touch-controls{display:none!important;pointer-events:none!important}
+</style></head><body><div id="shell"><nav><button data-v="corps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 3-8 1 2h4"/></svg>Corps</button><button data-v="hab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg>Habitudes</button></nav><div><div id="view"></div><div id="hab" hidden><iframe title="Habitudes"></iframe></div></div></div>
+<script src="brain.js"></script><script src="ui.js"></script><script src="demo.js"></script>
+<script>
+{
+const { esc, dial, spark, bars, meter, hue, when } = UI, $ = i => document.getElementById(i), R = $('view'), AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const demo = /^#demo/.test(location.hash) || !!window.DEMO, got = /[#&]k=([\w-]+)/.exec(location.hash);
+/* Rien n'est écrit dans la mémoire de l'écran : les données vivent ici, le temps de l'affichage. */
+let V = null, me = 0, typed = '', msg = '', busy = false;
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+/* Même format que Seal.java : sel 16, vecteur 12, puis AES-256-GCM. Clé PBKDF2-SHA256, 310 000 tours. */
+async function unseal(blob, code) {
+  const b = bytes(blob), k = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 310000 }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, key, b.slice(28))));
+}
+window.unseal = unseal;
+/* Bouton retour de l'app Nest Dock : ferme d'abord ce qui est ouvert dans les habitudes. */
+window.goBack = () => { try { const b = !$('hab').hidden && H.contentDocument.querySelector('#kb.open [data-k=no], #pvt.open [data-t=no], #ov.open [data-do=close]'); if (b) { b.click(); return true; } } catch (e) {} return false; };
+/* Deux vues. Les habitudes marchent sans code : elles vivent dans la mémoire de la Nest, le corps vient du téléphone. */
+function view(v) { $('view').hidden = v !== 'corps'; $('hab').hidden = v === 'corps'; document.querySelectorAll('nav [data-v]').forEach(b => { b.className = b.dataset.v === v ? 'on' : ''; }); if (v === 'hab') tell(); }
+const H = document.querySelector('#hab iframe'), tell = () => { try { H.contentWindow.redraw(); } catch (e) {} };
+const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+window.cockpitDe = name => { const c = V && new Date(V.at).toDateString() === new Date().toDateString() && V.list.find(q => same(q.name, name)); return c ? { c: c.state.c, word: c.state.word, t: c.cap.t, s: c.cap.s } : null; };
+function lock() {
+  if (!got) { R.innerHTML = `<div id="lock">${dial('gris', '<span class="soft">Nest<br>Cortex</span>')}<div><h1>En attente du téléphone</h1><p>Dans l’app Nest Cortex : « Afficher sur la Nest ».</p></div></div>`; return; }
+  R.innerHTML = `<div id="lock"><div><h1>Cockpit verrouillé</h1><p>Tape le code affiché dans l’app Nest Cortex.</p><div class="typed">${typed.padEnd(8, '·')}</div><p role="status" style="color:var(--rouge);min-height:26px">${esc(msg)}</p></div><div class="keys">${[...AB].map(c => `<button data-k="${c}">${c}</button>`).join('')}<button class="w" data-k="-">Effacer</button></div></div>`;
+}
+async function press(c) {
+  if (busy) return; msg = ''; typed = c === '-' ? typed.slice(0, -1) : (typed + c).slice(0, 8);
+  if (typed.length < 8) return lock();
+  busy = true; msg = 'Ouverture…'; lock();
+  try { V = await unseal(got[1], typed); msg = ''; me = 0; draw(); tell(); } catch (e) { msg = 'Code faux. Recommence.'; }
+  typed = ''; busy = false; if (!V) lock();
+}
+const cell = v => `<div class="${v.st || 'gris'}"><label>${v.st ? '<i class="lamp"></i>' : ''}${esc(v.label)}</label><span class="num">${v.v ? esc(v.v) : '--'}${v.v && v.unit ? `<small> ${esc(v.unit)}</small>` : ''}</span><small>${esc(v.ref)}</small>${spark(v.spark, v.line, v.st === 'orange' || v.st === 'rouge' ? `var(--${v.st})` : 'var(--cx)')}</div>`;
+function draw() {
+  if (!V) return lock();
+  const N = new Date(), c = V.list[me] || V.list[0], t = c.tr, r = c.race, old = new Date(V.at).toDateString() !== N.toDateString();
+  R.innerHTML = `<div id="app"><header>${V.list.map((q, i) => `<button class="${i === me ? 'on' : ''}" style="--p:${hue(q.color)}" data-m="${i}"><i class="lamp ${esc(q.state.c)}"></i>${esc(q.name)}</button>`).join('')}<div class="end"><span class="${old ? 'orange' : ''}" style="color:${old ? 'var(--orange)' : 'var(--soft)'}">${old ? 'Pas à jour, envoi du ' : 'Envoi de '}${when(V.at, N)}</span>${demo ? '' : '<button data-x="1">Verrouiller</button>'}<span class="num" id="ck">${Brain.clock(N.getHours() * 60 + N.getMinutes())}</span></div></header>
+  <div class="main"><div class="left">${dial(c.state.c, `<b>${esc(c.state.word)}</b><span>coucher ${esc(c.bed)}</span>`)}<div class="cap"><h1>${esc(c.cap.t)}</h1><p>${esc(c.cap.s)}</p></div></div>
+  <div class="right"><section class="band"><h2><span>Constantes</span><span>14 jours</span></h2><div class="cells">${c.vit.slice(0, 4).map(cell).join('')}</div></section>
+  <section class="band"><h2><span>Training</span><span>7 jours, minutes</span></h2><div class="tr">${bars(t.days)}<div class="mt"><div><span>Endurance<b>${t.min}/${t.minGoal}</b></span>${meter(t.min, t.minGoal)}</div><div><span>Renforcement<b>${t.renfo}/${t.renfoGoal}</b></span>${meter(t.renfo, t.renfoGoal)}</div><div><span style="margin:0">Charge<b>${t.load}${t.delta === null ? '' : ` (${t.delta > 0 ? '+' : ''}${t.delta} %)`}</b></span></div></div></div></section>
+  <section class="band"><h2><span>Objectif</span></h2>${r ? `<div class="ob"><span class="num">${r.days >= 0 ? 'J-' + r.days : 'Passé'}</span><p>${esc(r.name)}, ${esc(r.phase.toLowerCase())}<br><small>${esc(r.note)}</small></p>${r.pace ? `<p style="text-align:right"><b class="num" style="font-size:30px">${esc(r.pace)}</b><br><small>min/km visées</small></p>` : ''}</div>` : `<div class="ob" style="grid-template-columns:1fr"><p>Pas de date fixée<br><small>Repères : ${t.minGoal} min d’endurance, ${t.renfoGoal} jours de renforcement par semaine.</small></p></div>`}</section></div></div></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) view(b.dataset.v); else if (b.dataset.k) press(b.dataset.k); else if (b.dataset.m) { me = +b.dataset.m; draw(); } else if (b.dataset.x) { V = null; typed = ''; lock(); tell(); } });
+if (demo) { const n = new Date(), s = demoStore(n); V = { at: Date.now(), list: s.profiles.map(p => Brain.cockpit(p, s.data[p.id], n)) }; }
+H.src = 'habitudes.html?' + (demo ? 'demo=1' : 'v=2'); view(got || demo ? 'corps' : 'hab');
+draw(); setInterval(() => { if (V) draw(); }, 3e4);
+
+/* Garde l'écran allumé et retire la couche tactile de Google. Même méthode que Nest Pulse, reprise de ha-catt-fix (MIT). */
+if (!demo && self === top && /CrKey/.test(navigator.userAgent)) {
+  const clear = () => { document.querySelectorAll('touch-controls').forEach(e => e.remove()); document.querySelectorAll('body > div:not([id])').forEach(e => { if (e.innerHTML.includes('--cast-controls')) e.remove(); }); };
+  new MutationObserver(clear).observe(document.documentElement, { childList: true, subtree: true });
+  const s = document.createElement('script'); s.src = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
+  s.onload = () => { try {
+    const F = cast.framework, X = F.CastReceiverContext.getInstance(), o = new F.CastReceiverOptions(), pl = document.createElement('cast-media-player'); pl.style.display = 'none'; document.body.append(pl);
+    o.disableIdleTimeout = true; o.skipPlayersLoad = true; try { o.uiConfig = new F.ui.UiConfig(); o.uiConfig.touchScreenOptimizedApp = true; } catch (e) {}
+    const keep = () => { try { const q = new F.messages.LoadRequestData(), m = q.media = new F.messages.MediaInformation(); m.contentId = 'https://cast.home-assistant.io/images/google-nest-hub.png'; m.contentType = 'image/png'; m.streamType = F.messages.StreamType.NONE; m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'Nest Cortex'; q.autoplay = true; q.requestId = 0; Promise.resolve(X.getPlayerManager().load(q)).catch(() => {}); } catch (e) {} };
+    X.addEventListener(F.system.EventType.READY, () => { keep(); setInterval(keep, 54e4); }); X.start(o); clear();
+  } catch (e) {} };
+  document.head.append(s);
+}
+}
+</script></body></html>

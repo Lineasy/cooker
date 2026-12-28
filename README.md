@@ -3,8 +3,9 @@
 | App | Rôle | Adresse |
 |---|---|---|
 | **Nest Cooker** | recettes, minuteurs, courses | https://lineasy.github.io/nest-cooker/ |
-| **Nest Pulse** | suivi de vie, dépôt [nest-pulse](https://github.com/Lineasy/nest-pulse) | https://lineasy.github.io/nest-pulse/ |
-| **Nest Dock** | accueil qui réunit les deux, dossier `nest-dock/` | https://lineasy.github.io/nest-cooker/nest-dock/ |
+| **Nest Cortex** | corps et habitudes du foyer, dossier `nest-cortex/` ; app Android dans un dépôt privé | https://lineasy.github.io/nest-cooker/nest-cortex/ |
+| **Nest Pulse** | ancien écran des habitudes, gardé pour la sauvegarde, dépôt [nest-pulse](https://github.com/Lineasy/nest-pulse) | https://lineasy.github.io/nest-pulse/ |
+| **Nest Dock** | accueil qui réunit Nest Cooker et Nest Cortex, dossier `nest-dock/` | https://lineasy.github.io/nest-cooker/nest-dock/ |
 
 App Android Nest Dock : https://github.com/Lineasy/nest-cooker/releases/latest
 

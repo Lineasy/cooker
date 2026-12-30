@@ -165,7 +165,7 @@ function status(id, c, ph) {
     if (left < -120) return `<p class="h">Bonne nuit</p><p class="soft">Réveil à ${C.hm(p.wake)}</p>`;
     return `<p class="soft">${c.early ? 'Labo, 30 min plus tôt : au' : left > 0 ? 'Au' : ''}${c.early || left > 0 ? ' lit dans' : left === 0 ? 'C’est l’heure' : 'Heure dépassée de'}</p><div class="num">${left === 0 ? C.hm(plan) : C.dur(left)}</div>${btn('flow=plan', 'Coucher ' + C.hm(plan))} ${btn('flow=energy', l.energy ? 'Énergie ' + l.energy + '/5' : 'Mon énergie', l.energy ? '' : 'go')}`;
   }
-  const co = corps(p); if (co) return `<p class="h"><span class="lamp ${co.c}"></span>${C.esc(co.word)}</p><p>${C.esc(co.t)}<br><span class="soft">${C.esc(co.s)}</span></p>${l.night ? '' : btn('flow=night', 'Noter ma nuit', '')}`;
+  const co = corps(id); if (co) return `<p class="h"><span class="lamp ${co.c}"></span>${C.esc(co.word)}</p><p>${C.esc(co.t)}<br><span class="soft">${C.esc(co.s)}</span></p>${l.night ? '' : btn('flow=night', 'Noter ma nuit', '')}`;
   if (full) { const r = C.readiness(l, c.vg); return `<p class="h"><span class="lamp ${r.color}"></span>Feu ${r.color}</p><p>${r.tip}</p><button data-do="redo" class="bare soft" style="display:block;min-height:40px;margin:0;text-align:left">${r.why.join(', ')}</button>${ph === 'matin' && !l.v && l.form !== 'mal' ? btn('pvt', 'Tester mes réflexes', 'go') : ''}`; }
   const n = C.daysTo(p.raceDate, day);
   return `${p.raceName && n !== null && n >= 0 ? `<p class="soft">${C.esc(p.raceName)}</p><div class="num">J-${n}</div>` : `<p class="h">${ph === 'matin' ? 'Bonjour' : 'Ta journée'}</p>`}${btn('flow=night', 'Noter ma nuit', ph === 'matin' ? 'go' : '')}`;
@@ -202,7 +202,8 @@ function nudge(id, c, ph) {
 }
 
 /* Le cockpit de la même personne, reconnu par son prénom. Son feu remplace alors celui des habitudes : un seul feu à l'écran. */
-const corps = p => { try { return parent !== self && parent.cockpitDe ? parent.cockpitDe(p.name) : null; } catch (e) { return null; } };
+window.prenoms = () => IDS.map(id => [id, state.cfg[id].name]);
+const corps = id => { try { return parent !== self && parent.cockpitDe ? parent.cockpitDe(id) : null; } catch (e) { return null; } };
 window.redraw = () => { if (!T) draw(); };
 /* Pour l'accueil de Nest Dock. L'accueil affiche et demande, cette page reste la seule à lire et écrire l'historique.
    o.at : heure simulée (ms). o.hours[id][objectif] : heure préférée. o.skip[id] : objectifs écartés aujourd'hui. */
@@ -215,7 +216,7 @@ window.maison = (o = {}) => {
 };
 function person(id, o) {
   const c = ctx(id), { p, l, day, goals } = c, ph = C.phase(now(), p), t = C.mins(now()); if (!alive(id, day)) return null;
-  const H = (o.hours || {})[id] || {}, skip = (o.skip || {})[id] || [], g = l.g || {}, { done, total } = C.progress(goals, l, day), co = corps(p), left = C.gap(c.bed, t), stop = l.form === 'mal' || (co && co.c === 'rouge');
+  const H = (o.hours || {})[id] || {}, skip = (o.skip || {})[id] || [], g = l.g || {}, { done, total } = C.progress(goals, l, day), co = corps(id), left = C.gap(c.bed, t), stop = l.form === 'mal' || (co && co.c === 'rouge');
   const list = C.today(goals, day, l.due), hour = x => typeof H[x.id] === 'number' ? H[x.id] : null, past = x => o.at && hour(x) !== null && hour(x) * 60 + 30 < t;
   const open = list.filter(x => !g[x.id] && !skip.includes(x.id) && !past(x)), due = open.filter(x => x.once || l.due.includes(x.id)).sort((a, b) => (hour(a) === null ? 12 : hour(a)) - (hour(b) === null ? 12 : hour(b)));
   const long = x => x.mode === 'min' ? C.dur((l.mini || {})[x.id] ? C.mini(x) : x.target) : '', when = x => hour(x) !== null ? 'Vers ' + C.hm(hour(x) * 60) : '';
@@ -235,7 +236,7 @@ function person(id, o) {
 }
 /* Les raisons derrière une consigne : uniquement ce qui est noté ou reçu, jamais une valeur supposée. */
 window.pourquoi = (id, o = {}) => {
-  const c = ctx(id), { p, l, day, goals } = c, r = person(id, o), co = corps(p), F = [], x = goals.find(q => q.id === r.goal);
+  const c = ctx(id), { p, l, day, goals } = c, r = person(id, o), co = corps(id), F = [], x = goals.find(q => q.id === r.goal);
   if (l.night) { const m = C.slept(l); F.push([m < 360 ? 'rouge' : m < 420 ? 'orange' : 'vert', 'Sommeil noté', C.dur(m), m < 420 ? 'Sous le repère de 7 h' : 'Au-dessus du repère de 7 h']); } else F.push(['', 'Sommeil', 'pas noté', 'Note ta nuit le matin']);
   if (l.form) F.push([{ bien: 'vert', moyen: 'orange' }[l.form] || 'rouge', 'Ta forme', { bien: 'bien', moyen: 'moyenne', vide: 'vidé', mal: 'malade' }[l.form], 'Ta réponse de ce matin']); else F.push(['', 'Ta forme', 'pas notée', 'Une touche au réveil suffit']);
   if (x && !x.once) { let n = 0; for (let i = 1; i <= 30; i++) { const y = state.log[id][C.key(C.addDays(day, -i))]; if (y && (y.g || {})[x.id]) n++; } const a = lastDone(id, x.id, day); F.push(['violet', x.name, n + ' fois', 'sur 30 jours' + (a ? ', dernière : ' + ago(a) : '')]); }
@@ -563,7 +564,7 @@ function beat() {
 }
 function diag() {
   if (demo) return;
-  $('diag').textContent = `habitudes v4, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
+  $('diag').textContent = `habitudes v5, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
   const age = state.bk ? Math.max(0, C.daysTo(C.key(now()), C.unkey(state.bk)) - 1) : null;
   $('bk').textContent = age === null ? 'Aucune sauvegarde (Objectifs › Sauvegarder)' : age > 13 ? `Sauvegarde : ${age} j, à refaire` : age ? `Sauvegarde : il y a ${age} j` : 'Sauvegarde : aujourd’hui';
 }

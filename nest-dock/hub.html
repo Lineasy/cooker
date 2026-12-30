@@ -1,72 +1,167 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Nest Dock</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@200;400&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <style>
-:root{color-scheme:dark;--ink:#e6edf3;--soft:#9aa6b2;--mono:"JetBrains Mono","Roboto Mono",monospace}
+/* Nest Hub 2 : 1024 × 600. Accueil : un cadran de 24 heures, une consigne, un bouton. */
+:root{color-scheme:dark;--ink:#e6edf3;--soft:#9aa6b2;--line:#263038;--cx:#b79cff;--a:#00e5ff;--b:#ff7ad9;--mono:"JetBrains Mono","Roboto Mono",monospace}
 *{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
 body{background:#000;color:var(--ink);font:18px/1.3 "Space Grotesk",Roboto,system-ui,sans-serif;display:flex;overflow:hidden;-webkit-user-select:none;user-select:none}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{background:#0b4d58}button:focus-visible{outline:2px solid #00e5ff;outline-offset:-2px}
-nav{flex:none;width:60px;border-right:1px solid #1e2126;display:none;flex-direction:column;justify-content:center;gap:18px}.app nav{display:flex}
-nav button{height:84px;display:flex;align-items:center;justify-content:center;opacity:.55}nav .on{opacity:1}nav svg{width:46px;height:46px;display:block}
-#stage{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:none}iframe.on{display:block}
-#home{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;padding:24px 48px;gap:48px}.app #home{display:none}
-.clock{position:relative;width:min(100%,400px);aspect-ratio:1;justify-self:center}.clock svg{width:100%;height:100%;display:block}.clock div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
-#hm{font:200 88px/1 var(--mono);letter-spacing:-5px}#day{color:var(--soft);margin-top:14px;font-size:20px}
-.apps{display:grid;gap:0}.apps button{display:flex;align-items:center;gap:26px;text-align:left;border-top:1px solid #1e2126;padding:26px 0;min-height:180px}.apps button:last-child{border-bottom:1px solid #1e2126}.apps svg{width:124px;height:124px;flex:none}.apps b{display:block;font-weight:500;font-size:32px;line-height:1.1;margin-bottom:6px}.apps span span{color:var(--soft)}#tm{color:#a6f5ff!important;font-family:var(--mono)}
-#diag{position:absolute;right:24px;bottom:6px;font-size:13px;color:#8b96a3}
-[hidden]{display:none!important}#toast{position:absolute;left:16px;right:16px;bottom:16px;border:1px solid #00e5ff;border-radius:14px;background:#00252b;color:#a6f5ff;padding:14px 16px;text-align:center;z-index:2}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{background:#2a2045}button:focus-visible,input:focus-visible{outline:2px solid var(--cx);outline-offset:-2px}
+nav{flex:none;width:84px;border-right:1px solid #1e2126;display:grid;grid-template-rows:repeat(4,1fr)}nav button{display:grid;place-content:center;justify-items:center;gap:7px;font-size:14px;color:var(--soft)}nav .on{color:var(--c);background:#0d1014}nav svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#stage{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;visibility:hidden}iframe.on{visibility:visible}
+#home{position:absolute;inset:0;padding:16px 30px 16px 16px;display:grid;grid-template-columns:488px minmax(0,1fr);gap:24px}.app #home{visibility:hidden}
+.ring{position:relative;width:488px;height:488px;max-width:100%}.ring svg{width:100%;height:100%;display:block}.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;pointer-events:none}
+.t{font:200 84px/1 var(--mono);letter-spacing:-5px}.ring small{font-size:18px;color:var(--soft)}.leg{display:flex;gap:18px;font-size:16px;margin-top:10px}.leg span{display:flex;align-items:center;gap:7px}.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--p)}
+.a{--p:var(--a)}.b{--p:var(--b)}.vert{--v:#39ff9e}.orange{--v:#ffb020}.rouge{--v:#ff6b6b}.violet{--v:#b79cff}
+label.sl{display:block;font-size:15px;color:var(--soft);padding:2px 12px 0}input[type=range]{width:100%;height:46px;margin:0;accent-color:var(--cx)}
+#main{display:flex;flex-direction:column;gap:12px;min-height:0}.head{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0}.head h1{font-size:42px;font-weight:500;line-height:1.04;margin:0}.head p{margin:0;font-size:20px;color:#c5ced6}.who{font-size:20px;color:var(--p);display:flex;align-items:center;gap:9px}.who i{width:11px;height:11px;border-radius:50%;background:var(--v,transparent)}
+.big{min-height:72px;border:1px solid var(--cx);border-radius:20px;background:#1c1433;color:#dccfff;font-size:23px;font-weight:500;width:100%}.big.fait{border-color:#39ff9e;background:#06331f;color:#aaffd6}
+.duo{display:flex;gap:10px}.o{flex:1;min-height:54px;border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:18px}
+.lien{display:block;width:100%;text-align:left;border-top:1px solid #1e2126;padding:10px 0;min-height:58px;font-size:18px;line-height:1.25}.lien b{font-weight:500;color:var(--p)}.lien span{color:#c5ced6}.lien small{display:block;font-size:15px;color:#ff8fae}
+.cinq{display:flex;gap:9px}.cinq button{flex:1;min-height:70px;border:1px solid var(--line);border-radius:17px;font:400 25px var(--mono)}.dem{font-size:18px;border-top:1px solid #1e2126;padding:11px 0;display:flex;gap:11px;align-items:center}
+#rv{position:absolute;inset:0;background:#000;padding:28px 34px 22px;display:none;flex-direction:column;justify-content:space-between;gap:14px;z-index:1}#rv.open{display:flex}.app #rv{display:none}
+.rt{display:flex;justify-content:space-between;gap:20px}.rt h1{font-size:54px;font-weight:500;line-height:1.05;margin:8px 0 0}.faces{display:flex;gap:16px}.faces button{flex:1;min-height:168px;border:1px solid var(--v);border-radius:26px;font-size:25px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px}.faces svg{width:68px;height:68px;fill:none;stroke:var(--v);stroke-width:3;stroke-linecap:round}
+.pas{display:flex;gap:34px;align-items:center;font-size:18px;color:var(--soft);flex-wrap:wrap}.pas div{display:flex;align-items:center;gap:10px}.pas button{width:54px;height:54px;border:1px solid var(--line);border-radius:15px;font-size:24px;color:var(--ink)}.pas strong{font:400 25px var(--mono);color:#fff;min-width:78px;text-align:center}
+#why{position:absolute;inset:0;background:#000;padding:26px 34px 22px;display:none;flex-direction:column;justify-content:space-between;gap:14px;z-index:2}#why.open{display:flex}#why h1{font-size:38px;font-weight:500;line-height:1.08;margin:6px 0 0}.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}.facts div{border-top:3px solid var(--v,#46515c);padding-top:12px;font-size:17px;color:var(--soft)}.facts b{display:block;font:200 33px/1.15 var(--mono);letter-spacing:-2px;color:#fff;margin:4px 0 6px}.donc{border:1px solid var(--cx);border-radius:20px;padding:15px 22px;font-size:22px;line-height:1.3}
+.nuit nav,.nuit #main,.nuit #rv,.nuit svg,.nuit .sl,.nuit .leg,.nuit .ring small,.nuit #diag{visibility:hidden}.nuit .ring{position:absolute;inset:0;width:auto;height:auto;opacity:.4}.nuit .t{font-size:150px;letter-spacing:-9px}
+#diag{position:absolute;right:16px;bottom:2px;font-size:12px;color:#7b8794}[hidden]{display:none!important}#toast{position:absolute;left:16px;right:16px;bottom:16px;border:1px solid var(--cx);border-radius:14px;background:#1c1433;color:#dccfff;padding:14px 16px;text-align:center;z-index:4}
 touch-controls{display:none!important;pointer-events:none!important}
-@media(max-width:760px){body{flex-direction:column-reverse}nav{width:auto;height:64px;flex-direction:row;border:0;border-top:1px solid #1e2126;gap:40px}nav button{width:64px;height:64px}.phone nav{gap:22px}#home{display:flex;flex-direction:column;justify-content:center;padding:20px;gap:24px}.clock{width:min(70vw,38vh)}#hm{font-size:54px;letter-spacing:-3px}#day{font-size:15px}.apps{width:100%}.apps button{min-height:0;padding:14px 0}.apps svg{width:76px;height:76px}.apps b{font-size:24px}}
+@media(max-width:760px){body{flex-direction:column-reverse}nav{width:auto;height:70px;grid-template-rows:none;grid-template-columns:repeat(4,1fr);border:0;border-top:1px solid #1e2126}nav svg{width:26px;height:26px}nav button{gap:3px;font-size:13px}
+#home{display:block;overflow-y:auto;padding:12px 16px 30px}.ring{width:min(100%,330px);height:auto;aspect-ratio:1;margin:auto}.t{font-size:56px;letter-spacing:-3px}#main{margin-top:14px}.head h1{font-size:32px}#rv,#why{overflow-y:auto;padding:20px 16px;justify-content:flex-start}.rt h1{font-size:38px}.faces button{min-height:124px;font-size:19px}.facts{grid-template-columns:1fr 1fr}.duo{flex-wrap:wrap}.duo .o{flex:1 1 40%}.nuit .t{font-size:90px}}
 </style></head><body>
-<nav aria-label="Applications"><button data-a="" aria-label="Accueil"><svg viewBox="0 0 192 192"><g stroke-width="5" fill="none"><path stroke="#2b353e" d="M0 0"/><path stroke="#39ff9e" d="M96.0 30.0L96.0 16.0M103.5 24.4L104.4 16.4M111.0 25.6L112.6 17.7M118.2 27.5L120.7 19.9M125.3 30.2L128.5 22.9M129.0 38.8L136.0 26.7M138.3 37.8L143.0 31.3M144.2 42.5L149.5 36.5M149.5 47.8L155.5 42.5M154.2 53.7L160.7 49.0M153.2 63.0L165.3 56.0M161.8 66.7L169.1 63.5M164.5 73.8L172.1 71.3M166.4 81.0L174.3 79.4M167.6 88.5L175.6 87.6M162.0 96.0L176.0 96.0M167.6 103.5L175.6 104.4M166.4 111.0L174.3 112.6M164.5 118.2L172.1 120.7M161.8 125.3L169.1 128.5M153.2 129.0L165.3 136.0M154.2 138.3L160.7 143.0M149.5 144.2L155.5 149.5M144.2 149.5L149.5 155.5M138.3 154.2L143.0 160.7M129.0 153.2L136.0 165.3M125.3 161.8L128.5 169.1M118.2 164.5L120.7 172.1M111.0 166.4L112.6 174.3M103.5 167.6L104.4 175.6M96.0 162.0L96.0 176.0M88.5 167.6L87.6 175.6M81.0 166.4L79.4 174.3M73.8 164.5L71.3 172.1M66.7 161.8L63.5 169.1M63.0 153.2L56.0 165.3M53.7 154.2L49.0 160.7M47.8 149.5L42.5 155.5M42.5 144.2L36.5 149.5M37.8 138.3L31.3 143.0M38.8 129.0L26.7 136.0M30.2 125.3L22.9 128.5M27.5 118.2L19.9 120.7M25.6 111.0L17.7 112.6M24.4 103.5L16.4 104.4M30.0 96.0L16.0 96.0M24.4 88.5L16.4 87.6M25.6 81.0L17.7 79.4M27.5 73.8L19.9 71.3M30.2 66.7L22.9 63.5M38.8 63.0L26.7 56.0M37.8 53.7L31.3 49.0M42.5 47.8L36.5 42.5M47.8 42.5L42.5 36.5M53.7 37.8L49.0 31.3M63.0 38.8L56.0 26.7M66.7 30.2L63.5 22.9M73.8 27.5L71.3 19.9M81.0 25.6L79.4 17.7M88.5 24.4L87.6 16.4"/></g><g stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="#fff" d="M64 96l32-30 32 30M74 90v36h44V90"/></g></svg></button><button data-a="cooker" aria-label="Nest Cooker"><svg viewBox="0 0 192 192"><g stroke-width="5" fill="none"><path stroke="#2b353e" d="M24.4 103.5L16.4 104.4M30.0 96.0L16.0 96.0M24.4 88.5L16.4 87.6M25.6 81.0L17.7 79.4M27.5 73.8L19.9 71.3M30.2 66.7L22.9 63.5M38.8 63.0L26.7 56.0M37.8 53.7L31.3 49.0M42.5 47.8L36.5 42.5M47.8 42.5L42.5 36.5M53.7 37.8L49.0 31.3M63.0 38.8L56.0 26.7M66.7 30.2L63.5 22.9M73.8 27.5L71.3 19.9M81.0 25.6L79.4 17.7M88.5 24.4L87.6 16.4"/><path stroke="#ff3d71" d="M96.0 30.0L96.0 16.0M103.5 24.4L104.4 16.4M111.0 25.6L112.6 17.7M118.2 27.5L120.7 19.9M125.3 30.2L128.5 22.9M129.0 38.8L136.0 26.7M138.3 37.8L143.0 31.3M144.2 42.5L149.5 36.5M149.5 47.8L155.5 42.5M154.2 53.7L160.7 49.0M153.2 63.0L165.3 56.0M161.8 66.7L169.1 63.5M164.5 73.8L172.1 71.3M166.4 81.0L174.3 79.4M167.6 88.5L175.6 87.6M162.0 96.0L176.0 96.0M167.6 103.5L175.6 104.4M166.4 111.0L174.3 112.6M164.5 118.2L172.1 120.7M161.8 125.3L169.1 128.5M153.2 129.0L165.3 136.0M154.2 138.3L160.7 143.0M149.5 144.2L155.5 149.5M144.2 149.5L149.5 155.5M138.3 154.2L143.0 160.7M129.0 153.2L136.0 165.3M125.3 161.8L128.5 169.1M118.2 164.5L120.7 172.1M111.0 166.4L112.6 174.3M103.5 167.6L104.4 175.6M96.0 162.0L96.0 176.0M88.5 167.6L87.6 175.6M81.0 166.4L79.4 174.3M73.8 164.5L71.3 172.1M66.7 161.8L63.5 169.1M63.0 153.2L56.0 165.3M53.7 154.2L49.0 160.7M47.8 149.5L42.5 155.5M42.5 144.2L36.5 149.5M37.8 138.3L31.3 143.0M38.8 129.0L26.7 136.0M30.2 125.3L22.9 128.5M27.5 118.2L19.9 120.7M25.6 111.0L17.7 112.6"/></g><g stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M66 88h60v26a12 12 0 0 1-12 12H78a12 12 0 0 1-12-12zM56 96h10M126 96h10"/><path stroke="#ff3d71" d="M84 74q-7-7 0-14M108 74q-7-7 0-14"/></g></svg></button><button data-a="suivi" aria-label="Nest Cortex"><svg viewBox="0 0 192 192"><g stroke-width="5" fill="none"><path stroke="#2b353e" d="M24.4 103.5L16.4 104.4M30.0 96.0L16.0 96.0M24.4 88.5L16.4 87.6M25.6 81.0L17.7 79.4M27.5 73.8L19.9 71.3M30.2 66.7L22.9 63.5M38.8 63.0L26.7 56.0M37.8 53.7L31.3 49.0M42.5 47.8L36.5 42.5M47.8 42.5L42.5 36.5M53.7 37.8L49.0 31.3M63.0 38.8L56.0 26.7M66.7 30.2L63.5 22.9M73.8 27.5L71.3 19.9M81.0 25.6L79.4 17.7M88.5 24.4L87.6 16.4"/><path stroke="#b79cff" d="M96.0 30.0L96.0 16.0M103.5 24.4L104.4 16.4M111.0 25.6L112.6 17.7M118.2 27.5L120.7 19.9M125.3 30.2L128.5 22.9M129.0 38.8L136.0 26.7M138.3 37.8L143.0 31.3M144.2 42.5L149.5 36.5M149.5 47.8L155.5 42.5M154.2 53.7L160.7 49.0M153.2 63.0L165.3 56.0M161.8 66.7L169.1 63.5M164.5 73.8L172.1 71.3M166.4 81.0L174.3 79.4M167.6 88.5L175.6 87.6M162.0 96.0L176.0 96.0M167.6 103.5L175.6 104.4M166.4 111.0L174.3 112.6M164.5 118.2L172.1 120.7M161.8 125.3L169.1 128.5M153.2 129.0L165.3 136.0M154.2 138.3L160.7 143.0M149.5 144.2L155.5 149.5M144.2 149.5L149.5 155.5M138.3 154.2L143.0 160.7M129.0 153.2L136.0 165.3M125.3 161.8L128.5 169.1M118.2 164.5L120.7 172.1M111.0 166.4L112.6 174.3M103.5 167.6L104.4 175.6M96.0 162.0L96.0 176.0M88.5 167.6L87.6 175.6M81.0 166.4L79.4 174.3M73.8 164.5L71.3 172.1M66.7 161.8L63.5 169.1M63.0 153.2L56.0 165.3M53.7 154.2L49.0 160.7M47.8 149.5L42.5 155.5M42.5 144.2L36.5 149.5M37.8 138.3L31.3 143.0M38.8 129.0L26.7 136.0M30.2 125.3L22.9 128.5M27.5 118.2L19.9 120.7M25.6 111.0L17.7 112.6"/></g><path stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="9" d="M96 66v60M96 70c-6-10-24-6-22 7-11 3-11 17-2 21-5 11 6 20 15 16 3 8 9 8 9 2M96 70c6-10 24-6 22 7 11 3 11 17 2 21 5 11-6 20-15 16-3 8-9 8-9 2"/></svg></button><button class="send" data-send aria-label="Envoyer sur la Nest" hidden><svg viewBox="0 0 192 192" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 78V54h96v84h-36"/><path stroke="#00e5ff" d="M48 98a40 40 0 0 1 40 40M48 118a20 20 0 0 1 20 20M48 138h.1"/></svg></button></nav>
-<div id="stage"><main id="home"><div class="clock"><svg viewBox="0 0 192 192" stroke-width="1.6" aria-hidden="true"><path id="t0" stroke="#2b353e"/><path id="t1" stroke="#00e5ff"/></svg><div><span id="hm"></span><span id="day"></span></div></div>
-<div class="apps"><button data-a="cooker"><svg viewBox="0 0 192 192"><g stroke-width="5" fill="none"><path stroke="#2b353e" d="M24.4 103.5L16.4 104.4M30.0 96.0L16.0 96.0M24.4 88.5L16.4 87.6M25.6 81.0L17.7 79.4M27.5 73.8L19.9 71.3M30.2 66.7L22.9 63.5M38.8 63.0L26.7 56.0M37.8 53.7L31.3 49.0M42.5 47.8L36.5 42.5M47.8 42.5L42.5 36.5M53.7 37.8L49.0 31.3M63.0 38.8L56.0 26.7M66.7 30.2L63.5 22.9M73.8 27.5L71.3 19.9M81.0 25.6L79.4 17.7M88.5 24.4L87.6 16.4"/><path stroke="#ff3d71" d="M96.0 30.0L96.0 16.0M103.5 24.4L104.4 16.4M111.0 25.6L112.6 17.7M118.2 27.5L120.7 19.9M125.3 30.2L128.5 22.9M129.0 38.8L136.0 26.7M138.3 37.8L143.0 31.3M144.2 42.5L149.5 36.5M149.5 47.8L155.5 42.5M154.2 53.7L160.7 49.0M153.2 63.0L165.3 56.0M161.8 66.7L169.1 63.5M164.5 73.8L172.1 71.3M166.4 81.0L174.3 79.4M167.6 88.5L175.6 87.6M162.0 96.0L176.0 96.0M167.6 103.5L175.6 104.4M166.4 111.0L174.3 112.6M164.5 118.2L172.1 120.7M161.8 125.3L169.1 128.5M153.2 129.0L165.3 136.0M154.2 138.3L160.7 143.0M149.5 144.2L155.5 149.5M144.2 149.5L149.5 155.5M138.3 154.2L143.0 160.7M129.0 153.2L136.0 165.3M125.3 161.8L128.5 169.1M118.2 164.5L120.7 172.1M111.0 166.4L112.6 174.3M103.5 167.6L104.4 175.6M96.0 162.0L96.0 176.0M88.5 167.6L87.6 175.6M81.0 166.4L79.4 174.3M73.8 164.5L71.3 172.1M66.7 161.8L63.5 169.1M63.0 153.2L56.0 165.3M53.7 154.2L49.0 160.7M47.8 149.5L42.5 155.5M42.5 144.2L36.5 149.5M37.8 138.3L31.3 143.0M38.8 129.0L26.7 136.0M30.2 125.3L22.9 128.5M27.5 118.2L19.9 120.7M25.6 111.0L17.7 112.6"/></g><g stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M66 88h60v26a12 12 0 0 1-12 12H78a12 12 0 0 1-12-12zM56 96h10M126 96h10"/><path stroke="#ff3d71" d="M84 74q-7-7 0-14M108 74q-7-7 0-14"/></g></svg><span><b>Nest Cooker</b><span id="tm">Recettes et courses</span></span></button><button data-a="suivi"><svg viewBox="0 0 192 192"><g stroke-width="5" fill="none"><path stroke="#2b353e" d="M24.4 103.5L16.4 104.4M30.0 96.0L16.0 96.0M24.4 88.5L16.4 87.6M25.6 81.0L17.7 79.4M27.5 73.8L19.9 71.3M30.2 66.7L22.9 63.5M38.8 63.0L26.7 56.0M37.8 53.7L31.3 49.0M42.5 47.8L36.5 42.5M47.8 42.5L42.5 36.5M53.7 37.8L49.0 31.3M63.0 38.8L56.0 26.7M66.7 30.2L63.5 22.9M73.8 27.5L71.3 19.9M81.0 25.6L79.4 17.7M88.5 24.4L87.6 16.4"/><path stroke="#b79cff" d="M96.0 30.0L96.0 16.0M103.5 24.4L104.4 16.4M111.0 25.6L112.6 17.7M118.2 27.5L120.7 19.9M125.3 30.2L128.5 22.9M129.0 38.8L136.0 26.7M138.3 37.8L143.0 31.3M144.2 42.5L149.5 36.5M149.5 47.8L155.5 42.5M154.2 53.7L160.7 49.0M153.2 63.0L165.3 56.0M161.8 66.7L169.1 63.5M164.5 73.8L172.1 71.3M166.4 81.0L174.3 79.4M167.6 88.5L175.6 87.6M162.0 96.0L176.0 96.0M167.6 103.5L175.6 104.4M166.4 111.0L174.3 112.6M164.5 118.2L172.1 120.7M161.8 125.3L169.1 128.5M153.2 129.0L165.3 136.0M154.2 138.3L160.7 143.0M149.5 144.2L155.5 149.5M144.2 149.5L149.5 155.5M138.3 154.2L143.0 160.7M129.0 153.2L136.0 165.3M125.3 161.8L128.5 169.1M118.2 164.5L120.7 172.1M111.0 166.4L112.6 174.3M103.5 167.6L104.4 175.6M96.0 162.0L96.0 176.0M88.5 167.6L87.6 175.6M81.0 166.4L79.4 174.3M73.8 164.5L71.3 172.1M66.7 161.8L63.5 169.1M63.0 153.2L56.0 165.3M53.7 154.2L49.0 160.7M47.8 149.5L42.5 155.5M42.5 144.2L36.5 149.5M37.8 138.3L31.3 143.0M38.8 129.0L26.7 136.0M30.2 125.3L22.9 128.5M27.5 118.2L19.9 120.7M25.6 111.0L17.7 112.6"/></g><path stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="9" d="M96 66v60M96 70c-6-10-24-6-22 7-11 3-11 17-2 21-5 11 6 20 15 16 3 8 9 8 9 2M96 70c6-10 24-6 22 7 11 3 11 17 2 21 5 11-6 20-15 16-3 8-9 8-9 2"/></svg><span><b>Nest Cortex</b><span>Corps et habitudes du foyer</span></span></button><button class="send" data-send hidden><svg viewBox="0 0 192 192" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 78V54h96v84h-36"/><path stroke="#00e5ff" d="M48 98a40 40 0 0 1 40 40M48 118a20 20 0 0 1 20 20M48 138h.1"/></svg><span><b>Envoyer sur la Nest</b><span id="say">Affiche cet accueil sur ta Nest Hub</span></span></button></div></main><span id="diag"></span><div id="toast" role="status" hidden></div></div>
+<nav aria-label="Pièces de l'app"><button data-a="" style="--c:#39ff9e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>Maison</button><button data-a="cooker" style="--c:#ff6f95"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 3c-1 1.500 1 2.500 0 4M14 3c-1 1.500 1 2.500 0 4"/></svg>Cuisine</button><button data-a="hab" style="--c:#b79cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg>Habitudes</button><button data-a="corps" style="--c:#b79cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 3-8 1 2h4"/></svg>Corps</button></nav>
+<div id="stage"><main id="home"><div><div class="ring" id="ring"></div><label class="sl"><span id="slt"></span><input type="range" id="sl" min="0" max="1439" step="15"></label></div><div id="main"></div></main>
+<section id="rv" aria-label="Réveil"></section><section id="why" role="dialog" aria-label="Pourquoi"></section>
+<div id="toast" role="status" hidden></div><div id="diag"></div></div>
+<script src="../recipes.js?v=6"></script>
 <script>
 {
-/* Les deux apps vivent dans des cadres de la même adresse : elles gardent leur mémoire habituelle et restent ouvertes
-   quand on change d'écran, donc un minuteur de Nest Cooker continue pendant Nest Cortex. */
-const $ = id => document.getElementById(id), APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], suivi: ['../nest-cortex/hub.html?v=2', 'Nest Cortex'] }, F = {};
-let cur = '', castState = '';
+/* Cooker et Cortex vivent dans des cadres de la même adresse : ils gardent leur mémoire et restent ouverts quand on change d'écran,
+   donc un minuteur continue de tourner. L'accueil lit et demande : chaque app reste seule à écrire chez elle. */
+window.nestDock = 6;
+const $ = id => document.getElementById(id), DEMO = !!window.DEMO, F = {};
+const APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], cortex: ['../nest-cortex/hub.html?v=4', 'Nest Cortex'] }, WHERE = { cooker: 'cooker', hab: 'cortex', corps: 'cortex' };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let cur = '', castState = '', peek = 0;
 /* Cockpit chiffré venu du téléphone : transmis tel quel à Nest Cortex, qui demande le code. */
-const sealed = /[#&]k=[\w-]+/.exec(location.hash); if (sealed) APPS.suivi[0] += '#' + sealed[0].slice(1);
-function show(a) {
-  if (a && !APPS[a]) return;
-  if (a && !F[a]) { const f = F[a] = document.createElement('iframe'); f.title = APPS[a][1]; f.allow = 'autoplay; screen-wake-lock; clipboard-write'; f.src = APPS[a][0]; $('stage').append(f); }
-  cur = a; document.body.classList.toggle('app', !!a);
-  for (const k in F) F[k].classList.toggle('on', k === a);
-  document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.a === a); if (b.dataset.a === a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  tick();
+const sealed = /[#&]k=[\w-]+/.exec(location.hash); if (sealed) APPS.cortex[0] += '#' + sealed[0].slice(1);
+function load(k) {
+  if (F[k]) return F[k]; const f = F[k] = document.createElement('iframe'); f.title = APPS[k][1]; f.allow = 'autoplay; screen-wake-lock; clipboard-write'; f.src = APPS[k][0];
+  f.onload = () => { if (k === 'cortex' && WHERE[cur] === k) try { f.contentWindow.ouvre(cur); } catch (e) {} setTimeout(home, 300); }; $('stage').append(f); return f;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) show(b.dataset.a); });
+function show(a) {
+  const k = WHERE[a]; if (a && !k) return; cur = a; document.body.classList.toggle('app', !!a); awake = Date.now(); peek = 0; $('why').classList.remove('open');
+  if (k) { load(k); if (k === 'cortex') try { F[k].contentWindow.ouvre(a); } catch (e) {} }
+  for (const i in F) F[i].classList.toggle('on', i === k);
+  document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.a === a); if (b.dataset.a === a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  home(); tick();
+}
+/* Presse un bouton d'une autre app, sans la modifier. */
+function press(k, act, n) { try { const d = F[k].contentWindow.document; if (!d.body || !d.querySelector('[data-do]')) throw 0; const b = d.createElement('button'); b.dataset.do = act; b.hidden = true; d.body.append(b); b.click(); b.remove(); } catch (e) { if ((n || 0) < 20) setTimeout(() => press(k, act, (n || 0) + 1), 250); } }
+const hab = () => { try { const w = F.cortex.contentWindow.habitudes(); return w && w.maison ? w : null; } catch (e) { return null; } };
+
+/* Mémoire de l'accueil, à part de l'historique : heures préférées, objectifs écartés aujourd'hui, moment des coches du jour. */
+const KD = 'nest-dock-v2', dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+let M = { hours: {}, day: '', skip: {}, marks: [] }; if (!DEMO) try { const o = JSON.parse(localStorage.getItem(KD) || 'null'); if (o && typeof o === 'object') M = Object.assign(M, o); } catch (e) {}
+const keepM = () => { if (!DEMO) try { localStorage.setItem(KD, JSON.stringify(M)); } catch (e) {} };
+const NOW = () => new Date(), hm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }, mins = d => d.getHours() * 60 + d.getMinutes();
+const old = {}, put = (i, h) => { if (old[i] !== h) { old[i] = h; $(i).innerHTML = h; } };
+
+/* ---------- Le cadran : midi en haut, minuit en bas ---------- */
+const P = (m, r) => { const a = (m / 1440 - .5) * 2 * Math.PI; return (260 + Math.sin(a) * r).toFixed(1) + ' ' + (260 - Math.cos(a) * r).toFixed(1); };
+const arc = (a, b, r) => { let d = b - a; while (d <= 0) d += 1440; return `M${P(a, r)}A${r} ${r} 0 ${d > 720 ? 1 : 0} 1 ${P(a + Math.min(d, 1439), r)}`; };
+function ring(T, L, timers) {
+  let on = '', off = ''; const w = Math.min(...L.map(p => p.wake), 1440);
+  for (let i = 0; i < 96; i++) { const q = i * 15, s = `M${P(q, i % 4 ? 231 : 224)}L${P(q, 239)}`; q <= T && q >= w ? on += s : off += s; }
+  const track = L.map((p, i) => { const r = 203 - i * 24, c = p.id === 'a' ? '#00e5ff' : '#ff7ad9', n = p.id === 'a' ? '#0c4751' : '#4d2843';
+    const done = M.marks.filter(k => k.id === p.id && k.t <= T).map(k => arc(k.t - Math.max(18, k.m), k.t, r)).join(''), plan = p.plan.filter(k => k.h * 60 + k.m > T).map(k => arc(k.h * 60, k.h * 60 + Math.max(18, k.m), r)).join('');
+    return `<path d="${arc(p.bed, p.wake, r)}" stroke="${n}" stroke-width="12"/>${plan ? `<path d="${plan}" stroke="${c}" stroke-width="12"/><path d="${plan}" stroke="#000" stroke-width="7"/>` : ''}${done ? `<path d="${done}" stroke="${c}" stroke-width="12"/>` : ''}`; }).join('');
+  const tm = timers.map(e => arc(T, T + Math.max(6, e), 155)).join('');
+  return `<svg viewBox="0 0 520 520" role="img" aria-label="Cadran de 24 heures, midi en haut"><g fill="none" stroke-linecap="round"><path d="${off || 'M0 0'}" stroke="#2b353e" stroke-width="2"/><path d="${on || 'M0 0'}" stroke="#b79cff" stroke-width="2"/>${track}${tm ? `<path d="${tm}" stroke="#ff6f95" stroke-width="8"/>` : ''}<path d="M${P(T, 168)}L${P(T, 244)}" stroke="#fff" stroke-width="4"/></g><g fill="#9aa6b2" font-size="15" text-anchor="middle" font-family="JetBrains Mono,monospace"><text x="260" y="13">12</text><text x="508" y="265">18</text><text x="260" y="517">0</text><text x="12" y="265">6</text></g></svg>`;
+}
+const minuteurs = () => { try { return (JSON.parse(localStorage.getItem('recettes-nest-v1') || '{}').tm || []).filter(t => !(t.left > 0) && t.end > Date.now()).map(t => (t.end - Date.now()) / 6e4).sort((a, b) => a - b); } catch (e) { return []; } };
+
+/* ---------- La maison, maintenant ---------- */
+let people = [], dishAt = 0, dish = null, awake = Date.now(), flash = {}, chosen = '', chosenAt = 0, later = {}, U = {};
+const LAMP = p => `<i class="${esc(p.lamp)}"></i>`;
+function home() {
+  if (cur) return; const D = NOW(), today = dkey(D), w = hab(); if (M.day !== today) { M.day = today; M.skip = {}; M.marks = []; }
+  const real = mins(D), T = peek || real, o = { hours: M.hours, skip: M.skip }; if (peek) o.at = new Date(D.getFullYear(), D.getMonth(), D.getDate(), 0, peek).getTime();
+  try { people = w ? w.maison(o) : []; } catch (e) { people = []; }
+  const timers = minuteurs(), dodo = !peek && people.length && people.every(p => p.sleeping) && !timers.length; document.body.classList.toggle('nuit', !!dodo && Date.now() - awake > 6e4);
+  if (Date.now() - chosenAt > 12e4) chosen = '';
+  const rank = p => p.rank + (p.kind === 'reveil' && later[p.id] > Date.now() ? 9 : 0), L = people.slice().sort((a, b) => rank(a) - rank(b) || (T % 60 < 30 ? 1 : -1) * (a.id < b.id ? -1 : 1)), me = people.find(p => p.id === chosen) || (flash.id && people.find(p => p.id === flash.id)) || L[0], other = people.find(p => p !== me);
+  const soir = me && me.kind === 'soir' && !peek, big = soir && me.left > 0 ? me.left : hm(T);
+  put('ring', ring(T, people, timers) + `<div class="in">${soir && me.left > 0 ? '<small>au lit dans</small>' : ''}<div class="t">${big}</div><small>${soir && me.left > 0 ? 'minutes, il est ' + hm(T) : peek ? 'aperçu, il est ' + hm(real) : D.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</small><div class="leg">${people.map(p => `<span class="${p.id}"><i class="dot"></i>${esc(p.name)}</span>`).join('')}</div></div>`);
+  $('slt').textContent = peek ? 'Aperçu. Retour à maintenant dans quelques secondes.' : 'Glisse pour voir la suite de la journée'; if (document.activeElement !== $('sl') || !peek) $('sl').value = T;
+  /* Réveil : plein écran, une touche. */
+  const rv = me && me.kind === 'reveil' && !peek && !(later[me.id] > Date.now()); $('rv').classList.toggle('open', !!rv); if (rv) put('rv', reveil(me, other, T));
+  put('main', me ? consigne(me, other, T, timers) : `<div class="head"><h1>${w ? 'Bienvenue' : 'Un instant…'}</h1><p>${w ? 'Ouvre Habitudes et touche « Profil 1 » pour mettre ton prénom. Je m’occupe de la suite.' : 'Je prépare la journée.'}</p></div>${w ? '<button class="big" data-a="hab">Ouvrir Habitudes</button>' : ''}`);
+}
+function repas(T) {
+  const h = Math.floor(T / 60), c = h < 10 || h >= 22 ? ['matin'] : h >= 14 && h < 17 ? ['snack', 'patisserie'] : ['express', 'mijote', 'vege'], d = NOW(), R = Data.REC.filter(r => c.includes(r.c) && !r.r && (h < 18 || r.p + (r.k || 0) <= 60));
+  dish = R[(d.getDate() * 5 + d.getMonth() + dishAt) % R.length]; const m = dish.p + (dish.k || 0);
+  return [(h < 10 && h >= 4 ? 'Ce matin' : h >= 22 || h < 4 ? 'Demain matin' : h < 14 ? 'Ce midi' : h < 17 ? 'Une petite faim' : 'Ce soir') + ', ' + (m > 59 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'), dish.t];
+}
+function consigne(p, other, T, timers) {
+  const f = flash.id === p.id, r = repas(T), n = p.kind === 'soir';
+  const act = f ? `<button class="big fait" data-x="annule">${esc(flash.txt)}. Annuler</button>` : peek ? '' : n ? (p.energy ? '' : `<div class="cinq">${[1, 2, 3, 4, 5].map(i => `<button data-x="energie" data-i="${i}" aria-label="Énergie ${i} sur 5">${i}</button>`).join('')}</div>`) : p.act ? '<button class="big" data-x="faire">C’est fait</button>' : p.kind === 'reveil' ? '<button class="big" data-x="note">Noter ma nuit</button>' : '';
+  const sous = n ? `Au lit à ${p.bedT}. ${p.energy ? 'Énergie notée : ' + p.energy + ' sur 5.' : 'Une touche pour noter ton énergie.'}` : p.kind === 'reveil' ? 'Une touche, et la journée se règle.' : p.s;
+  return `<div class="head"><div class="who ${p.id}">${esc(p.name)}<span class="${esc(p.lamp)}" style="display:flex">${p.lamp ? '<i></i>' : ''}</span></div><h1>${esc(p.t)}</h1><p>${esc(sous)}</p></div>${act}
+  ${n || peek || p.kind === 'reveil' ? '' : `<div class="duo"><button class="o" data-x="pourquoi">Pourquoi ?</button>${p.goal && !f ? '<button class="o" data-x="saute">Pas aujourd’hui</button>' : ''}</div>`}
+  ${n ? people.map(q => `<div class="dem ${q.id}"><i class="dot"></i><span>Demain : ${esc(q.demain.join(', ') || 'rien de prévu')}</span></div>`).join('') : ''}
+  ${other ? `<button class="lien ${other.id}" data-x="autre"><b>${esc(other.name)}</b> <span>${esc(other.t)}</span></button>` : ''}
+  <button class="lien" data-x="recette"><small>${timers.length ? 'Minuteur en cours, ' + (timers[0] < 1 ? 'moins d’une minute' : Math.ceil(timers[0]) + ' min') : esc(r[0])}</small>${esc(timers.length ? 'Revenir à la cuisine' : r[1])}</button>`;
+}
+const FACE = { bien: ['vert', 'M20 40c6 7 18 7 24 0', 'Bien'], moyen: ['orange', 'M22 42h20', 'Moyen'], vide: ['rouge', 'M20 45c6-7 18-7 24 0', 'Vidé'] };
+function reveil(p, other, T) {
+  const u = U[p.id] || (U[p.id] = { bed: p.bed, wake: Math.min(p.wake, T) }), st = (k, l) => `<div><span>${l}</span><button data-x="pas" data-i="${k}" data-n="-10" aria-label="${l} plus tôt">−</button><strong>${hm(u[k])}</strong><button data-x="pas" data-i="${k}" data-n="10" aria-label="${l} plus tard">+</button></div>`;
+  return `<div class="rt ${p.id}"><div><div class="who">Bonjour ${esc(p.name)}</div><h1>Bien dormi ?</h1></div><div class="t">${hm(T)}</div></div>
+  <div class="faces">${Object.entries(FACE).map(([k, [v, d, l]]) => `<button class="${v}" data-x="dormi" data-i="${k}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M22 26v3M42 26v3${d}"/></svg>${l}</button>`).join('')}</div>
+  <div class="pas">${st('bed', 'Endormi vers')}${st('wake', 'Réveillé vers')}</div>
+  <div class="duo"><button class="o" data-x="dormi" data-i="mal">Malade ou douleur</button>${other ? `<button class="o" data-x="autre">C’est ${esc(other.name)}</button>` : ''}<button class="o" data-x="plustard">Plus tard</button></div>`;
+}
+const ME = () => people.find(p => p.id === chosen) || (flash.id && people.find(p => p.id === flash.id)) || people.slice().sort((a, b) => a.rank - b.rank)[0];
+const shown = () => { const n = $('rv').classList.contains('open') ? document.querySelector('#rv .rt') : document.querySelector('#main .who'); return people.find(p => n && n.classList.contains(p.id)) || ME(); };
+let ft = 0; const light = f => { flash = f; clearTimeout(ft); ft = setTimeout(() => { flash = {}; home(); }, 6000); chosen = ''; home(); };
+const X = {
+  faire() { const p = shown(), w = hab(); if (!p || !w || !p.act) return; w.faire(p.id, p.act); M.marks.push({ id: p.id, t: mins(NOW()), m: p.m || 20, g: p.goal }); keepM(); light({ id: p.id, act: p.act, txt: 'Noté' }); },
+  annule() { const w = hab(), f = flash; if (!w || !f.id) return; if (f.undo) f.undo(); else { w.faire(f.id, f.act); M.marks.pop(); keepM(); } flash = {}; chosen = f.id; chosenAt = Date.now(); home(); },
+  saute() { const p = shown(); if (!p.goal) return; (M.skip[p.id] = M.skip[p.id] || []).push(p.goal); keepM(); X.ferme(); light({ id: p.id, txt: 'Écarté pour aujourd’hui', undo: () => { M.skip[p.id] = M.skip[p.id].filter(g => g !== p.goal); keepM(); } }); },
+  energie(b) { const p = shown(), w = hab(); if (w) w.faire(p.id, 'energy:' + b.dataset.i); home(); },
+  dormi(b) { const p = shown(), w = hab(), u = U[p.id]; if (!w || !u) return; w.reveil(p.id, u.bed, u.wake, b.dataset.i); light({ id: p.id, txt: 'Nuit notée', undo: () => w.oublieReveil(p.id) }); },
+  pas(b) { const u = U[shown().id]; u[b.dataset.i] = (u[b.dataset.i] + +b.dataset.n + 1440) % 1440; home(); },
+  note() { const p = shown(); delete later[p.id]; chosen = p.id; chosenAt = Date.now(); home(); }, plustard() { later[shown().id] = Date.now() + 72e5; chosen = ''; home(); },
+  autre() { const p = shown(), q = people.find(x => x !== p); if (!q) return; chosen = q.id; chosenAt = Date.now(); home(); },
+  pourquoi() {
+    const p = shown(), w = hab(); if (!w) return; const y = w.pourquoi(p.id, { hours: M.hours, skip: M.skip }), h = (M.hours[p.id] || {})[y.goal];
+    put('why', `<div class="${p.id}"><div class="who">${esc(y.name)}</div><h1>Pourquoi « ${esc(y.t)} » ?</h1></div><div class="facts">${y.facts.map(f => `<div class="${esc(f[0])}">${esc(f[1])}<b>${esc(f[2])}</b>${esc(f[3])}</div>`).join('')}</div><div class="donc">${esc(y.txt)}</div>
+    ${y.goal ? `<div class="duo">${[[null, 'Sans heure'], [7, 'Vers 7 h'], [12, 'Vers 12 h'], [18, 'Vers 18 h'], [20.5, 'Vers 20 h 30']].map(([v, l]) => `<button class="o" data-x="heure" data-g="${esc(y.goal)}" data-i="${v === null ? '' : v}" ${(h === undefined ? null : h) === v ? 'style="border-color:var(--cx);background:#1c1433" aria-pressed="true"' : ''}>${l}</button>`).join('')}</div>` : ''}
+    <div class="duo"><button class="big" style="flex:2" data-x="ferme">D’accord</button>${y.goal ? '<button class="o" data-x="saute">Pas aujourd’hui</button>' : ''}</div>`); $('why').classList.add('open');
+  },
+  heure(b) { const p = shown(), H = M.hours[p.id] = M.hours[p.id] || {}; if (b.dataset.i === '') delete H[b.dataset.g]; else H[b.dataset.g] = +b.dataset.i; keepM(); chosen = p.id; chosenAt = Date.now(); home(); if (shown().goal === b.dataset.g) X.pourquoi(); else X.ferme(); },
+  ferme() { $('why').classList.remove('open'); },
+  recette() { const run = minuteurs().length; show('cooker'); if (!run && dish) press('cooker', 'open:' + dish.id); }
+};
+document.addEventListener('click', e => { const n = document.body.classList.contains('nuit'); awake = Date.now(); if (n) { home(); return; } const b = e.target.closest('[data-a],[data-x]'); if (!b) return; if (b.dataset.x) X[b.dataset.x](b); else show(b.dataset.a); });
+let pt = 0; $('sl').addEventListener('input', e => { awake = Date.now(); const t = mins(NOW()); peek = Math.max(t, +e.target.value); if (peek - t < 15) peek = 0; clearTimeout(pt); pt = setTimeout(() => { peek = 0; $('sl').blur(); home(); }, 9000); home(); });
 /* App Android : bouton d'envoi, messages et bouton retour. */
 if (window.CookerApp) { document.body.classList.add('phone'); document.querySelectorAll('[data-send]').forEach(b => { b.hidden = false; b.onclick = () => CookerApp.cast(); }); }
 let hide = 0;
 window.appSay = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(hide); hide = setTimeout(() => { $('toast').hidden = true; }, 6000); };
 window.appBack = () => {
-  if (!cur) return false;
+  if ($('why').classList.contains('open')) { X.ferme(); return true; } if (!cur) return false;
   try {
-    const w = F[cur].contentWindow, d = w.document; if (w.goBack && w.goBack()) return true;
+    const w = F[WHERE[cur]].contentWindow, d = w.document; if (w.goBack && w.goBack()) return true;
     const b = d.querySelector('#kb.open [data-k=no], #pvt.open [data-t=no], #ov.open [data-do=close]'); if (b) { b.click(); return true; }
   } catch (e) {}
   show(''); return true;
 };
 /* Un minuteur qui sonne ramène Nest Cooker au premier plan. */
 addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.cooker === 'ring') show('cooker'); });
-const T = Array.from({ length: 60 }, (_, i) => { const a = i * 6 * Math.PI / 180, r = i % 5 ? 87 : 82, x = Math.sin(a), y = -Math.cos(a); return `M${(96 + r * x).toFixed(1)} ${(96 + r * y).toFixed(1)}L${(96 + 95 * x).toFixed(1)} ${(96 + 95 * y).toFixed(1)}`; });
-let last = -1, seen = '';
-function tick() {
-  if (cur) return;
-  const d = new Date(), m = d.getMinutes();
-  if (m !== last) { last = m; $('t0').setAttribute('d', T.slice(m).join('') || 'M0 0'); $('t1').setAttribute('d', T.slice(0, m).join('') || 'M0 0'); $('hm').textContent = d.getHours() + ':' + String(m).padStart(2, '0'); $('day').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); }
-  let s = 'Recettes et courses';
-  try { const L = (JSON.parse(localStorage.getItem('recettes-nest-v1') || '{}').tm || []).filter(t => !(t.left > 0) && t.end > Date.now()).sort((a, b) => a.end - b.end); if (L[0]) {
-    const x = Math.ceil((L[0].end - Date.now()) / 1000), p = n => String(n).padStart(2, '0'); s = 'Minuteur ' + (x >= 3600 ? Math.floor(x / 3600) + ':' + p(Math.floor(x % 3600 / 60)) : Math.floor(x / 60)) + ':' + p(x % 60);
-    if (!F.cooker) { show('cooker'); show(''); } /* après un rechargement, Cooker doit tourner pour pouvoir sonner */
-  } } catch (e) {}
-  if (s !== seen) { seen = s; $('tm').textContent = s; }
-}
-const diag = () => { $('diag').textContent = 'v4' + (castState ? ', ' + castState : ''); };
+let last = -1, tl = 0;
+function tick() { if (cur) return; const m = mins(NOW()), n = minuteurs().length; if (n) load('cooker'); /* après un rechargement, Cooker doit tourner pour pouvoir sonner */ if (m !== last || n !== tl) { last = m; tl = n; home(); } }
+const diag = () => { $('diag').textContent = 'v6' + (castState ? ', ' + castState : ''); };
 addEventListener('error', e => { castState += ' ' + String(e.message || '').slice(0, 60); diag(); });
 if (/CrKey/.test(navigator.userAgent)) {
   castState = 'cast en attente';
@@ -81,7 +176,7 @@ if (/CrKey/.test(navigator.userAgent)) {
       try { o.uiConfig = new F.ui.UiConfig(); o.uiConfig.touchScreenOptimizedApp = true; } catch (e) {}
       const keep = () => { try {
         const r = new F.messages.LoadRequestData(), m = r.media = new F.messages.MediaInformation();
-        m.contentId = 'https://cast.home-assistant.io/images/google-nest-hub.png'; m.contentType = 'image/png'; m.streamType = F.messages.StreamType.NONE;
+        m.contentId = new URL('icon.svg', location.href).href; m.contentType = 'image/svg+xml'; m.streamType = F.messages.StreamType.NONE;
         m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'Nest Dock'; r.autoplay = true; r.requestId = 0;
         Promise.resolve(X.getPlayerManager().load(r)).then(() => say('cast OK'), () => say('cast sans image'));
       } catch (e) { say('cast sans image'); } };
@@ -90,6 +185,6 @@ if (/CrKey/.test(navigator.userAgent)) {
   };
   document.head.append(s);
 }
-show(sealed ? 'suivi' : ''); diag(); setInterval(tick, 1000);
+load('cortex'); show(sealed ? 'corps' : ''); diag(); setInterval(tick, 1000); setInterval(home, 2e4);
 }
 </script></body></html>

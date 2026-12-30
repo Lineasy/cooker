@@ -31,6 +31,7 @@ class NestSender implements SessionManagerListener<CastSession> {
     private CastContext cast;
     private AlertDialog dialog;
     private boolean sending;
+    private boolean asked;
 
     private final MediaRouter.Callback found = new MediaRouter.Callback() {
         @Override public void onRouteAdded(MediaRouter r, MediaRouter.RouteInfo i) { refresh(); }
@@ -47,10 +48,18 @@ class NestSender implements SessionManagerListener<CastSession> {
                     .addOnSuccessListener(activity, c -> {
                         cast = c;
                         c.getSessionManager().addSessionManagerListener(this, CastSession.class);
+                        if (asked) { asked = false; open(); }
                     });
         } catch (RuntimeException e) {
             cast = null; // services Google absents
         }
+    }
+
+    /** Au démarrage de l'app, Google Cast met un instant à répondre : la demande l'attend. */
+    void openWhenReady() {
+        if (cast != null) { open(); return; }
+        asked = true;
+        main.postDelayed(() -> { if (asked) { asked = false; open(); } }, 8000);
     }
 
     void open() {

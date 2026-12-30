@@ -47,6 +47,9 @@ public class MainActivity extends AppCompatActivity {
     private WebViewAssetLoader local;
     private volatile boolean offline;
     private String page = HOME;
+    /** Envoi demandé par Nest Cortex : son cockpit chiffré, illisible ici, voyage après le # de l'adresse. */
+    private static final String SEND = "com.lineasy.cooker.ENVOYER";
+    private String sealed;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -62,7 +65,7 @@ public class MainActivity extends AppCompatActivity {
         local = new WebViewAssetLoader.Builder().setDomain(HOST).addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         nest = new NestSender(this, new NestSender.Status() {
             @Override public void say(String text) { MainActivity.this.say(text); }
-            @Override public String address() { return page; }
+            @Override public String address() { return sealed != null ? sealed : page; }
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
@@ -70,6 +73,21 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         start();
+        if (state == null) fromCortex(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        fromCortex(i);
+    }
+
+    private void fromCortex(Intent i) {
+        if (i == null || !SEND.equals(i.getAction())) return;
+        String k = i.getStringExtra("k");
+        i.setAction(Intent.ACTION_MAIN);
+        sealed = k != null && k.matches("[A-Za-z0-9_-]{40,60000}") ? HOME.replace("?v=3", "?v=7") + "#k=" + k : null;
+        nest.openWhenReady();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -132,7 +150,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** Ce que la page peut demander à l'app : envoyer sur la Nest, et programmer les alarmes. */
     private class Bridge {
-        @JavascriptInterface public void cast() { runOnUiThread(() -> nest.open()); }
+        @JavascriptInterface public void cast() { runOnUiThread(() -> { sealed = null; nest.open(); }); }
 
         @JavascriptInterface public void timers(String json) {
             runOnUiThread(() -> {

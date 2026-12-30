@@ -61,7 +61,7 @@ window.habitudes = () => H.contentWindow;
 window.cockpitDe = slot => { const e = M.list.find(q => q.slot === slot), c = e && today(e) && e.c; return c ? { c: c.state.c, word: c.state.word, t: c.cap.t, s: c.cap.s, why: raisons(c) } : null; };
 function raisons(c) { const h = c.vit.find(v => v.k === 'hr'), o = []; if (h && h.v) o.push([h.st || '', 'Cœur la nuit', h.v + ' bpm', h.ref]); if (c.tr.delta !== null) o.push(['violet', 'Charge sur 7 jours', (c.tr.delta > 0 ? '+' : '') + c.tr.delta + ' %', 'par rapport aux semaines d’avant']); if (c.race && c.race.days >= 0) o.push(['violet', c.race.name, 'J-' + c.race.days, c.race.phase]); return o; }
 function lock() {
-  if (!waiting() || later) { R.innerHTML = `<div id="lock">${dial('gris', '<span class="soft">Nest<br>Cortex</span>')}<div><h1>En attente du téléphone</h1><p>Dans l’app Nest Cortex : « Afficher sur la Nest ».</p></div></div>`; return; }
+  if (!waiting() || later) { R.innerHTML = `<div id="lock">${dial('gris', '<span class="soft">Nest<br>Cortex</span>')}<div><h1>En attente du téléphone</h1><p>Dans l’app Nest Cortex : « Envoyer ».</p></div></div>`; return; }
   R.innerHTML = `<div id="lock"><div><h1>Nouveau cockpit</h1><p>Tape le code affiché dans l’app Nest Cortex.</p><div class="typed">${typed.padEnd(8, '·')}</div><p role="status" style="color:var(--rouge);min-height:26px">${esc(msg)}</p>${M.list.length ? '<button data-x="later">Plus tard</button>' : ''}</div><div class="keys">${[...AB].map(c => `<button data-k="${c}">${c}</button>`).join('')}<button class="w" data-k="-">Effacer</button></div></div>`;
 }
 /* Première venue d'un profil : une seule question, puis le lien suit son identifiant, même si un prénom change. */

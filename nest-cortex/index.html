@@ -10,7 +10,7 @@
 const $ = i => document.getElementById(i), say = s => { $('msg').textContent = s; }, k = /[#&]k=([\w-]+)/.exec(location.hash), blob = k && k[1];
 /* Retire le bloc de la barre d'adresse et de cette entrée d'historique. */
 if (blob) history.replaceState(null, '', location.pathname);
-$('t').textContent = blob ? 'Ton cockpit est prêt, chiffré. Même Wi-Fi que la Nest, puis envoie.' : 'Envoie Nest Dock sur la Nest, avec Nest Cooker et tes habitudes. Pour y ajouter ton cockpit, passe par l’app : « Afficher sur la Nest ».';
+$('t').textContent = blob ? 'Ton cockpit est prêt, chiffré. Même Wi-Fi que la Nest, puis envoie.' : 'Envoie Nest Dock sur la Nest, avec Nest Cooker et tes habitudes. Pour y ajouter ton cockpit, passe par l’app : « Envoyer ».';
 addEventListener('hashchange', () => location.reload());
 const NS = 'urn:x-cast:com.madmod.dashcast'; let ready = false;
 window.__onGCastApiAvailable = ok => { if (!ok) return; cast.framework.CastContext.getInstance().setOptions({ receiverApplicationId: '84912283', autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED }); ready = true; };

@@ -41,6 +41,51 @@ function sessions(d, p, now) {
   return all.sort((a, b) => b.t - a.t);
 }
 
+/* ---------- Sport Timer (format « sporttimer-partage », v 1) ----------
+   Le timer garde le programme et le résultat des séances, Cortex l'adapte à la forme du jour. */
+const KIND = { MUSCU: 'renfo', BOXE: 'combat', YOGA: 'yoga' };
+/* Durée écrite dans le plan : « 50 min », « 1 h 15 », « 1h ». Rien si on ne sait pas la lire. */
+function minutes(s) { s = String(s || '').toLowerCase(); let m = /(\d+)\s*h(?:\s*(\d{1,2}))?/.exec(s); if (m) return +m[1] * 60 + (+m[2] || 0); m = /(\d+)\s*(?:min|mn)/.exec(s); return m ? +m[1] : null; }
+/* Le partage est relu champ par champ : rien d'inattendu n'entre dans Cortex. */
+function readTimer(x) {
+  if (!x || x.format !== 'sporttimer-partage' || x.v !== 1 || !x.profil || !x.profil.id) return null;
+  const txt = (v, n) => String(v == null ? '' : v).slice(0, n), DAY = /^\d{4}-\d\d-\d\d$/, arr = a => Array.isArray(a) ? a : [];
+  const o = { id: txt(x.profil.id, 60), name: txt(x.profil.prenom, 40), ses: [], course: null, renfo: null };
+  for (const s of arr(x.seances).slice(0, 1000)) {
+    if (!s || !KIND[s.type] || num(s.debutMs) === null || num(s.finMs) === null) continue;
+    const min = num(s.dureeActiveSec) !== null ? s.dureeActiveSec / 60 : (s.finMs - s.debutMs) / 6e4; if (!(min >= 1 && min <= 1440)) continue;
+    const e = num(s.effort); o.ses.push({ id: 't-' + txt(s.id, 60), t: s.debutMs, end: s.finMs, min, type: KIND[s.type], title: txt(s.titre, 60), rpe: e >= 1 && e <= 10 ? e : null, tk: 1 });
+  }
+  if (x.course) o.course = { name: txt(x.course.nom, 60), date: DAY.test(x.course.dateCourse) ? x.course.dateCourse : null, ses: arr(x.course.seances).filter(s => s && DAY.test(s.date)).slice(0, 1000).map(s => ({ id: txt(s.id, 40), k: s.date, title: txt(s.titre, 80), min: minutes(s.duree), rest: !!s.repos, st: s.statut })) };
+  if (x.renfoSuggere && x.renfoSuggere.titre) o.renfo = { title: txt(x.renfoSuggere.titre, 60), min: num(x.renfoSuggere.dureeEstimeeSec) ? Math.round(x.renfoSuggere.dureeEstimeeSec / 60) : null };
+  return o;
+}
+/* Réunit une personne et son timer, sans rien modifier dans ce qui est enregistré.
+   Une séance vue par la montre et par le timer (la moitié de la plus courte en commun) ne compte qu'une fois : type, durée et effort du timer, cœur de la montre. */
+function fuse(p, d, T, now) {
+  if (!T) return { p, d };
+  const rpe = Object.assign({}, d.rpe), used = new Set(), end = s => s.end || s.t + s.min * 6e4, pool = [...(d.ex || []), ...(d.ses || [])].filter(s => s && num(s.t) && num(s.min));
+  const mine = T.ses.map(s => {
+    const o = Object.assign({}, s), twins = pool.filter(w => Math.min(end(w), end(s)) - Math.max(w.t, s.t) >= .5 * Math.min(end(w) - w.t, end(s) - s.t));
+    for (const w of twins) { used.add(w); if (num(w.avg) && !o.avg) o.avg = w.avg; if (num(rpe[w.id]) && !num(rpe[s.id])) rpe[s.id] = rpe[w.id]; if (!num(o.rpe) && num(w.rpe)) o.rpe = w.rpe; }
+    delete o.end; return o;
+  });
+  const rest = a => (a || []).filter(s => !used.has(s)), nd = Object.assign({}, d, { ex: [...rest(d.ex), ...mine], ses: rest(d.ses), rpe }), np = Object.assign({}, p, { nextRenfo: T.renfo });
+  const c = T.course;
+  if (c) {
+    const today = key(now), runs = new Set([...nd.ex, ...nd.ses].filter(s => s.type === 'course').map(s => key(new Date(s.t))));
+    /* Sortie validée dans le timer mais absente de la montre : durée du plan, effort à noter. */
+    for (const s of c.ses) if (s.st === 'DONE' && !s.rest && s.min && s.k <= today && daysTo(s.k, now) >= -60 && !runs.has(s.k)) nd.ex.push({ id: 'c-' + s.id, t: Math.min(unkey(s.k).getTime() + 432e5, now.getTime()), min: s.min, type: 'course', title: s.title, tk: 1 });
+    const D = c.ses.filter(s => s.k === today), ks = c.ses.map(s => s.k).sort(), run = D.find(s => !s.rest && s.st === 'PLANNED');
+    if (ks.length && today >= ks[0] && today <= ks[ks.length - 1]) np.run = run ? { title: run.title, min: run.min } : null;
+    if (c.date && (c.date >= today || !p.race || p.race.date <= c.date)) {
+      const old = p.race && p.race.date === c.date ? p.race : {}, n = c.name.toLowerCase();
+      np.race = { name: c.name.slice(0, 40) || old.name || 'Course', date: c.date, km: num(old.km) || (/semi/.test(n) ? 21.1 : /marathon/.test(n) ? 42.2 : null), time: num(old.time), tk: 1 };
+    }
+  }
+  return { p: np, d: nd };
+}
+
 /* Constantes du jour, comparées à la personne elle-même. */
 function vitals(d, p, now) {
   const at = i => dayOf(d, key(add(now, -i))), T = at(0), kid = minor(p, now), out = [];
@@ -97,7 +142,7 @@ function training(d, p, now) {
     min: Math.round(sum(in7.filter(s => s.type !== 'renfo' && s.type !== 'yoga'), eq)), minGoal: p.minGoal || (kid ? 420 : 150),
     renfo: new Set(in7.filter(s => s.type === 'renfo').map(s => s.k)).size, renfoGoal: num(p.renfoGoal) === null ? (kid ? 3 : 2) : p.renfoGoal,
     km: Math.round(sum(in7.filter(s => s.type === 'course'), s => s.km || 0) * 10) / 10, days,
-    last: S.slice(0, 8).map(s => ({ id: s.id, k: s.k, t: s.t, type: s.type, min: Math.round(s.min), km: s.km ? Math.round(s.km * 10) / 10 : null, avg: s.avg ? Math.round(s.avg) : null, eff: s.eff, est: s.est, load: s.load, own: !!s.own })),
+    last: S.slice(0, 8).map(s => ({ id: s.id, k: s.k, t: s.t, type: s.type, min: Math.round(s.min), km: s.km ? Math.round(s.km * 10) / 10 : null, avg: s.avg ? Math.round(s.avg) : null, eff: s.eff, est: s.est, load: s.load, own: !!s.own, title: s.title || '', tk: !!s.tk })),
     unrated: in7.filter(s => s.est).length, today: S.filter(s => s.k === key(now)), longest: Math.max(0, ...S.filter(s => s.type === 'course' && s.t >= since(28)).map(s => s.km || 0))
   };
 }
@@ -114,21 +159,29 @@ function race(p, tr, now) {
 
 /* La consigne : une seule décision, déduite du feu, du plan et de l'objectif. */
 function order(d, p, now, li, tr, rc) {
-  const plan = (p.plan || [])[now.getDay()], done = tr.today.filter(s => s.min >= 15), kid = minor(p, now), hour = now.getHours();
+  /* Le plan de course du timer passe avant la semaine type, et la remplace pour la course. */
+  let plan = (p.plan || [])[now.getDay()]; const run = p.run, nr = p.nextRenfo; if (run !== undefined && plan && plan.t === 'course') plan = null;
+  const done = tr.today.filter(s => s.min >= 15), kid = minor(p, now), hour = now.getHours();
   const lab = t => TYPES[t] || TYPES.autre, five = m => Math.max(10, Math.round(m / 5) * 5);
   if (rc && rc.days === 0 && li.c !== 'rouge') return { t: rc.name, s: rc.pace ? `Allure cible ${rc.pace} min/km. Pars doucement.` : 'C’est aujourd’hui.' };
   if (li.ill) return { t: 'Repos complet', s: 'Pas de sport aujourd’hui. Si ça dure ou t’inquiète, vois un médecin.' };
   if (done.length) { const m = done.reduce((x, s) => x + s.min, 0); return { t: 'Séance faite', s: `${done.map(s => lab(s.type)).join(' + ')}, ${Math.round(m)} min. Place à la récupération.`, done: true }; }
+  if (run) {
+    const q = `« ${run.title} »`;
+    if (li.c === 'rouge') return { t: 'Récupération', s: `${q} attendra. Marche ou mobilité, 20 à 30 min faciles.` };
+    if (li.c === 'orange') return { t: 'Course en facile', s: `À la place de ${q}${run.min ? ` : ${five(run.min * .7)} min` : ''}, sans chercher la performance.` };
+    return { t: run.title, s: `${run.min ? dur(run.min) + ', prévu' : 'Prévu'} dans ton plan de course.${li.c === 'gris' ? ' Note d’abord ta forme.' : ''}` };
+  }
   if (li.c === 'rouge') return { t: 'Récupération', s: plan ? `${lab(plan.t)} à décaler. Marche ou mobilité, 20 à 30 min faciles.` : 'Marche ou mobilité, 20 à 30 min faciles.' };
   if (plan) {
     let m = plan.min; const tap = rc && rc.cut; if (tap) m *= .5;
     if (li.c === 'orange') return { t: `${lab(plan.t)} en facile`, s: `${five(m * .7)} min, sans chercher la performance.` };
-    return { t: lab(plan.t), s: `${five(m)} min${tap ? ', volume réduit pour l’affûtage' : ', comme prévu'}.${li.c === 'gris' ? ' Note d’abord ta forme.' : ''}` };
+    return { t: lab(plan.t), s: `${five(m)} min${tap ? ', volume réduit pour l’affûtage' : ', comme prévu'}.${plan.t === 'renfo' && nr ? ` Dans le timer : ${nr.title}.` : ''}${li.c === 'gris' ? ' Note d’abord ta forme.' : ''}` };
   }
   if (li.c === 'orange') return { t: 'Mouvement facile', s: 'Marche, yoga ou mobilité, sans forcer.' };
   if (kid) return { t: 'Bouge comme tu aimes', s: 'Repère OMS : 60 min par jour en moyenne.' };
   if (!(p.plan || []).some(Boolean)) {
-    if (tr.renfo < tr.renfoGoal) return { t: 'Renforcement', s: `${tr.renfo} sur ${tr.renfoGoal} ces 7 derniers jours. C’est le bon jour.` };
+    if (tr.renfo < tr.renfoGoal) return { t: 'Renforcement', s: `${tr.renfo} sur ${tr.renfoGoal} ces 7 derniers jours. ${nr ? `Dans le timer : ${nr.title}.` : 'C’est le bon jour.'}` };
     if (tr.min < tr.minGoal) return { t: 'Endurance', s: `Il manque ${tr.minGoal - tr.min} min pour atteindre ton repère sur 7 jours.` };
   }
   return { t: 'Jour sans séance', s: 'Rien de prévu. Le repos fait partie du plan.' };
@@ -140,6 +193,6 @@ function cockpit(p, d, now) {
   delete tr.today;
   return { id: p.id, name: p.name, color: p.color, kid: minor(p, now), src: SOURCES[p.src] || p.src || SOURCES.manuel, state: li, cap, bed: clock(wake - need), vit, tr, race: rc, at: d.at || null };
 }
-const Brain = { TYPES, SOURCES, J, key, unkey, add, daysTo, mean, sd, dur, clock, pace, fr, age, minor, sleepMin, dayOf, sessions, vitals, light, training, race, order, cockpit };
+const Brain = { TYPES, SOURCES, J, key, unkey, add, daysTo, mean, sd, dur, clock, pace, fr, age, minor, sleepMin, dayOf, sessions, readTimer, fuse, minutes, vitals, light, training, race, order, cockpit };
 if (typeof module !== 'undefined') module.exports = Brain; else root.Brain = Brain;
 })(typeof self !== 'undefined' ? self : this);

@@ -19,7 +19,7 @@ $('cast').onclick = async () => {
   const ctx = cast.framework.CastContext.getInstance();
   try {
     say('Choisis la Nest Hub…'); if (!ctx.getCurrentSession()) await ctx.requestSession();
-    const url = new URL('../nest-dock/hub.html?v=6' + (blob ? '#k=' + blob : ''), location.href).href, sending = ctx.getCurrentSession().sendMessage(NS, { url, force: true, reload: false, reload_time: 0 });
+    const url = new URL('../nest-dock/hub.html?v=7' + (blob ? '#k=' + blob : ''), location.href).href, sending = ctx.getCurrentSession().sendMessage(NS, { url, force: true, reload: false, reload_time: 0 });
     await Promise.race([sending.catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
     say(blob ? 'Envoyé. Tape le code sur la Nest.' : 'Envoyé. Regarde la Nest.');
   } catch (e) { say(e === 'cancel' ? 'Annulé.' : 'Échec : ' + (e && (e.description || e.message || e.code) || e)); }

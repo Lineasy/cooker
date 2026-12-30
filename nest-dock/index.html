@@ -11,12 +11,12 @@ label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px so
 </style></head><body><main>
 <h1>Nest Dock</h1><p>Nest Cooker et Nest Cortex sur un seul écran. Ouvre cette page dans Chrome, sur le même Wi-Fi que la Nest Hub.</p>
 <button id="cast" class="go">Envoyer sur la Nest Hub</button><p id="msg" role="status"></p>
-<a class="b" href="hub.html?v=6">Ouvrir sur ce téléphone</a><a class="b" href="../">Nest Cooker seul</a><a class="b" href="../../nest-pulse/">Habitudes : réglages et sauvegarde</a><button id="copy">Copier l’adresse à afficher</button>
+<a class="b" href="hub.html?v=7">Ouvrir sur ce téléphone</a><a class="b" href="../">Nest Cooker seul</a><a class="b" href="../../nest-pulse/">Habitudes : réglages et sauvegarde</a><button id="copy">Copier l’adresse à afficher</button>
 <label id="fl"><input type="checkbox" id="force"><span>Ancien mode d’affichage, seulement si l’écran reste vide (les boutons n’y marchent pas)</span></label>
 </main><script>
 {
 const $ = id => document.getElementById(id), say = s => { $('msg').textContent = s; };
-const url = new URL('hub.html?v=6', location.href.split('#')[0]).href;
+const url = new URL('hub.html?v=7', location.href.split('#')[0]).href;
 $('copy').onclick = () => navigator.clipboard.writeText(url).then(() => say('Adresse copiée.'), () => say('Copie refusée par le navigateur.'));
 /* DashCast : récepteur Cast public, comme pour Nest Pulse. */
 const APP = '84912283', NS = 'urn:x-cast:com.madmod.dashcast'; let ready = false;

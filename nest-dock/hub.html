@@ -14,7 +14,7 @@ nav{flex:none;width:84px;border-right:1px solid #1e2126;display:grid;grid-templa
 .t{font:200 84px/1 var(--mono);letter-spacing:-5px}.ring small{font-size:18px;color:var(--soft)}.leg{display:flex;gap:18px;font-size:16px;margin-top:10px}.leg span{display:flex;align-items:center;gap:7px}.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--p)}
 .a{--p:var(--a)}.b{--p:var(--b)}.vert{--v:#39ff9e}.orange{--v:#ffb020}.rouge{--v:#ff6b6b}.violet{--v:#b79cff}
 label.sl{display:block;font-size:15px;color:var(--soft);padding:2px 12px 0}input[type=range]{width:100%;height:46px;margin:0;accent-color:var(--cx)}
-#main{display:flex;flex-direction:column;gap:12px;min-height:0}.head{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0}.head h1{font-size:42px;font-weight:500;line-height:1.04;margin:0}.head p{margin:0;font-size:20px;color:#c5ced6}.who{font-size:20px;color:var(--p);display:flex;align-items:center;gap:9px}.who i{width:11px;height:11px;border-radius:50%;background:var(--v,transparent)}
+#main{display:flex;flex-direction:column;gap:12px;min-height:0}.head{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0}.head h1{font-size:42px;font-weight:500;line-height:1.04;margin:0}.head p{margin:0;font-size:20px;color:#c5ced6}.prov{font-size:17px!important;line-height:1.3;margin-top:6px!important}.prov small{display:block;font-size:14px;color:var(--soft)}.who{font-size:20px;color:var(--p);display:flex;align-items:center;gap:9px}.who i{width:11px;height:11px;border-radius:50%;background:var(--v,transparent)}
 .big{min-height:72px;border:1px solid var(--cx);border-radius:20px;background:#1c1433;color:#dccfff;font-size:23px;font-weight:500;width:100%}.big.fait{border-color:#39ff9e;background:#06331f;color:#aaffd6}
 .duo{display:flex;gap:10px}.o{flex:1;min-height:54px;border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:18px}
 .lien{display:block;width:100%;text-align:left;border-top:1px solid #1e2126;padding:10px 0;min-height:58px;font-size:18px;line-height:1.25}.lien b{font-weight:500;color:var(--p)}.lien span{color:#c5ced6}.lien small{display:block;font-size:15px;color:#ff8fae}
@@ -34,14 +34,14 @@ label.sl{display:block;font-size:15px;color:var(--soft);padding:2px 12px 0}input
 <div id="stage"><main id="home"><div><div class="ring" id="ring"></div><label class="sl"><span id="slt"></span><input type="range" id="sl" min="0" max="1439" step="15"></label></div><div id="main"></div></main>
 <section id="rv" aria-label="Réveil"></section><section id="why" role="dialog" aria-label="Pourquoi"></section>
 <div id="toast" role="status" hidden></div><div id="diag"></div></div>
-<script src="../recipes.js?v=6"></script>
+<script src="../recipes.js?v=6"></script><script src="../nest-cortex/proverbes.js"></script>
 <script>
 {
 /* Cooker et Cortex vivent dans des cadres de la même adresse : ils gardent leur mémoire et restent ouverts quand on change d'écran,
    donc un minuteur continue de tourner. L'accueil lit et demande : chaque app reste seule à écrire chez elle. */
 window.nestDock = 6;
 const $ = id => document.getElementById(id), DEMO = !!window.DEMO, F = {};
-const APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], cortex: ['../nest-cortex/hub.html?v=5', 'Nest Cortex'] }, WHERE = { cooker: 'cooker', hab: 'cortex', corps: 'cortex' };
+const APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], cortex: ['../nest-cortex/hub.html?v=6', 'Nest Cortex'] }, WHERE = { cooker: 'cooker', hab: 'cortex', corps: 'cortex' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 let cur = '', castState = '', peek = 0;
 /* Cockpit chiffré venu du téléphone : transmis tel quel à Nest Cortex, qui demande le code. */
@@ -104,11 +104,12 @@ function repas(T) {
   dish = R[(d.getDate() * 5 + d.getMonth() + dishAt) % R.length]; const m = dish.p + (dish.k || 0);
   return [(h < 10 && h >= 4 ? 'Ce matin' : h >= 22 || h < 4 ? 'Demain matin' : h < 14 ? 'Ce midi' : h < 17 ? 'Une petite faim' : 'Ce soir') + ', ' + (m > 59 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'), dish.t];
 }
+const prov = () => { const p = Proverbes.du(NOW()); return `<p class="prov">${esc(p.t)}<small>${esc(p.l)}</small></p>`; };
 function consigne(p, other, T, timers) {
   const f = flash.id === p.id, r = repas(T), n = p.kind === 'soir';
   const act = f ? `<button class="big fait" data-x="annule">${esc(flash.txt)}. Annuler</button>` : peek ? '' : n ? (p.energy ? '' : `<div class="cinq">${[1, 2, 3, 4, 5].map(i => `<button data-x="energie" data-i="${i}" aria-label="Énergie ${i} sur 5">${i}</button>`).join('')}</div>`) : p.act ? '<button class="big" data-x="faire">C’est fait</button>' : p.kind === 'reveil' ? '<button class="big" data-x="note">Noter ma nuit</button>' : '';
   const sous = n ? `Au lit à ${p.bedT}. ${p.energy ? 'Énergie notée : ' + p.energy + ' sur 5.' : 'Une touche pour noter ton énergie.'}` : p.kind === 'reveil' ? 'Une touche, et la journée se règle.' : p.s;
-  return `<div class="head"><div class="who ${p.id}">${esc(p.name)}<span class="${esc(p.lamp)}" style="display:flex">${p.lamp ? '<i></i>' : ''}</span></div><h1>${esc(p.t)}</h1><p>${esc(sous)}</p></div>${act}
+  return `<div class="head"><div class="who ${p.id}">${esc(p.name)}<span class="${esc(p.lamp)}" style="display:flex">${p.lamp ? '<i></i>' : ''}</span></div><h1>${esc(p.t)}</h1><p>${esc(sous)}</p>${n || peek ? '' : prov()}</div>${act}
   ${n || peek || p.kind === 'reveil' ? '' : `<div class="duo"><button class="o" data-x="pourquoi">Pourquoi ?</button>${p.goal && !f ? '<button class="o" data-x="saute">Pas aujourd’hui</button>' : ''}</div>`}
   ${n ? people.map(q => `<div class="dem ${q.id}"><i class="dot"></i><span>Demain : ${esc(q.demain.join(', ') || 'rien de prévu')}</span></div>`).join('') : ''}
   ${other ? `<button class="lien ${other.id}" data-x="autre"><b>${esc(other.name)}</b> <span>${esc(other.t)}</span></button>` : ''}
@@ -162,7 +163,7 @@ window.appBack = () => {
 addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.cooker === 'ring') show('cooker'); });
 let last = -1, tl = 0;
 function tick() { if (cur) return; const m = mins(NOW()), n = minuteurs().length; if (n) load('cooker'); /* après un rechargement, Cooker doit tourner pour pouvoir sonner */ if (m !== last || n !== tl) { last = m; tl = n; home(); } }
-const diag = () => { $('diag').textContent = 'v6.2' + (castState ? ', ' + castState : ''); };
+const diag = () => { $('diag').textContent = 'v6.3' + (castState ? ', ' + castState : ''); };
 addEventListener('error', e => { castState += ' ' + String(e.message || '').slice(0, 60); diag(); });
 if (/CrKey/.test(navigator.userAgent)) {
   castState = 'cast en attente';

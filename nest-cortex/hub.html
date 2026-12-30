@@ -20,9 +20,10 @@ header{display:flex;align-items:center;gap:10px;min-height:54px}header button{di
 .ob{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}.ob .num{font-size:50px;line-height:1}.ob p{margin:0}.ob small{font-size:16px;color:var(--soft)}
 #lock{height:100%;display:grid;grid-template-columns:300px 1fr;gap:28px;padding:22px 26px;align-items:center}#lock h1{font-size:34px;font-weight:500;margin:0 0 8px;line-height:1.05}#lock p{margin:6px 0;color:var(--soft)}
 .typed{font:200 40px var(--mono);letter-spacing:4px;height:54px;color:var(--cx);white-space:nowrap}.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}.keys button{min-height:80px;font:400 25px var(--mono);padding:0}.keys .w{grid-column:span 3;font:18px "Space Grotesk",sans-serif}
+.prov{border-top:1px solid var(--line);margin-top:14px!important;padding-top:12px;font-size:17px!important;color:#e6edf3!important}.prov small{display:block;font-size:14px;color:var(--soft);margin-top:3px}
 touch-controls{display:none!important;pointer-events:none!important}
 </style></head><body><div id="shell"><nav><button data-v="corps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 3-8 1 2h4"/></svg>Corps</button><button data-v="hab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg>Habitudes</button></nav><div><div id="view"></div><div id="hab" hidden><iframe title="Habitudes"></iframe></div></div></div>
-<script src="brain.js"></script><script src="ui.js"></script><script src="demo.js"></script>
+<script src="brain.js?v=2"></script><script src="proverbes.js"></script><script src="ui.js"></script><script src="demo.js"></script>
 <script>
 {
 const { esc, dial, spark, bars, meter, hue, when } = UI, $ = i => document.getElementById(i), R = $('view'), AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -61,7 +62,7 @@ window.habitudes = () => H.contentWindow;
 window.cockpitDe = slot => { const e = M.list.find(q => q.slot === slot), c = e && today(e) && e.c; return c ? { c: c.state.c, word: c.state.word, t: c.cap.t, s: c.cap.s, why: raisons(c) } : null; };
 function raisons(c) { const h = c.vit.find(v => v.k === 'hr'), o = []; if (h && h.v) o.push([h.st || '', 'Cœur la nuit', h.v + ' bpm', h.ref]); if (c.tr.delta !== null) o.push(['violet', 'Charge sur 7 jours', (c.tr.delta > 0 ? '+' : '') + c.tr.delta + ' %', 'par rapport aux semaines d’avant']); if (c.race && c.race.days >= 0) o.push(['violet', c.race.name, 'J-' + c.race.days, c.race.phase]); return o; }
 function lock() {
-  if (!waiting() || later) { R.innerHTML = `<div id="lock">${dial('gris', '<span class="soft">Nest<br>Cortex</span>')}<div><h1>En attente du téléphone</h1><p>Dans l’app Nest Cortex : « Envoyer ».</p></div></div>`; return; }
+  if (!waiting() || later) { R.innerHTML = `<div id="lock">${dial('gris', '<span class="soft">Nest<br>Cortex</span>')}<div><h1>En attente du téléphone</h1><p>Dans l’app Nest Cortex : « Envoyer ».</p>${prov()}</div></div>`; return; }
   R.innerHTML = `<div id="lock"><div><h1>Nouveau cockpit</h1><p>Tape le code affiché dans l’app Nest Cortex.</p><div class="typed">${typed.padEnd(8, '·')}</div><p role="status" style="color:var(--rouge);min-height:26px">${esc(msg)}</p>${M.list.length ? '<button data-x="later">Plus tard</button>' : ''}</div><div class="keys">${[...AB].map(c => `<button data-k="${c}">${c}</button>`).join('')}<button class="w" data-k="-">Effacer</button></div></div>`;
 }
 /* Première venue d'un profil : une seule question, puis le lien suit son identifiant, même si un prénom change. */
@@ -77,12 +78,13 @@ async function press(c) {
   let ok = false; try { absorb(await unseal(got[1], typed)); msg = ''; ok = true; } catch (e) { msg = 'Code faux. Recommence.'; }
   typed = ''; busy = false; if (ok) { draw(); tell(); } else lock();
 }
+const prov = () => { const p = Proverbes.du(new Date()); return `<p class="prov">${esc(p.t)}<small>${esc(p.l)}${p.latin ? ' : ' + esc(p.o) : ''}</small></p>`; };
 const cell = v => `<div class="${v.st || 'gris'}"><label>${v.st ? '<i class="lamp"></i>' : ''}${esc(v.label)}</label><span class="num">${v.v ? esc(v.v) : '--'}${v.v && v.unit ? `<small> ${esc(v.unit)}</small>` : ''}</span><small>${esc(v.ref)}</small>${spark(v.spark, v.line, v.st === 'orange' || v.st === 'rouge' ? `var(--${v.st})` : 'var(--cx)')}</div>`;
 function draw() {
   if (busy) return; if (waiting() && !later) return lock(); const q = asking(); if (q) return whose(q); if (!M.list.length) return lock();
   const N = new Date(), E = M.list[me] || M.list[me = 0], c = E.c, t = c.tr, r = c.race, old = !today(E);
   R.innerHTML = `<div id="app"><header>${M.list.map((q, i) => `<button class="${i === me ? 'on' : ''}" style="--p:${hue(q.c.color)}" data-m="${i}"><i class="lamp ${today(q) ? esc(q.c.state.c) : 'gris'}"></i>${esc(q.c.name)}</button>`).join('')}<div class="end"><span class="${old ? 'orange' : ''}" style="color:${old ? 'var(--orange)' : 'var(--soft)'}">${old ? 'Pas à jour, envoi du ' : 'Envoi de '}${when(E.at, N)}</span>${later && waiting() ? '<button class="go" data-x="code">Taper le code</button>' : ''}${demo ? '' : `<button data-x="del">${sure > Date.now() ? 'Confirmer' : 'Effacer'}</button>`}<span class="num" id="ck">${Brain.clock(N.getHours() * 60 + N.getMinutes())}</span></div></header>
-  <div class="main"><div class="left">${dial(c.state.c, `<b>${esc(c.state.word)}</b><span>coucher ${esc(c.bed)}</span>`)}<div class="cap"><h1>${esc(c.cap.t)}</h1><p>${esc(c.cap.s)}</p></div></div>
+  <div class="main"><div class="left">${dial(c.state.c, `<b>${esc(c.state.word)}</b><span>coucher ${esc(c.bed)}</span>`)}<div class="cap"><h1>${esc(c.cap.t)}</h1><p>${esc(c.cap.s)}</p>${prov()}</div></div>
   <div class="right"><section class="band"><h2><span>Constantes</span><span>14 jours</span></h2><div class="cells">${c.vit.slice(0, 4).map(cell).join('')}</div></section>
   <section class="band"><h2><span>Training</span><span>7 jours, minutes</span></h2><div class="tr">${bars(t.days)}<div class="mt"><div><span>Endurance<b>${t.min}/${t.minGoal}</b></span>${meter(t.min, t.minGoal)}</div><div><span>Renforcement<b>${t.renfo}/${t.renfoGoal}</b></span>${meter(t.renfo, t.renfoGoal)}</div><div><span style="margin:0">Charge<b>${t.load}${t.delta === null ? '' : ` (${t.delta > 0 ? '+' : ''}${t.delta} %)`}</b></span></div></div></div></section>
   <section class="band"><h2><span>Objectif</span></h2>${r ? `<div class="ob"><span class="num">${r.days >= 0 ? 'J-' + r.days : 'Passé'}</span><p>${esc(r.name)}, ${esc(r.phase.toLowerCase())}<br><small>${esc(r.note)}</small></p>${r.pace ? `<p style="text-align:right"><b class="num" style="font-size:30px">${esc(r.pace)}</b><br><small>min/km visées</small></p>` : ''}</div>` : `<div class="ob" style="grid-template-columns:1fr"><p>Pas de date fixée<br><small>Repères : ${t.minGoal} min d’endurance, ${t.renfoGoal} jours de renforcement par semaine.</small></p></div>`}</section></div></div></div>`;

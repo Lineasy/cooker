@@ -4,70 +4,7 @@
 <!-- Repris de Nest Pulse v12. Même mémoire (coach-cuisine-v1) : l'historique de Pulse est relu tel quel. Affiché par hub.html. -->
 <meta name="claude:search" content="Écran de suivi de vie pour deux personnes, pensé pour une Nest Hub en cuisine. Chacun coche ses objectifs du jour (sport, yoga, lecture, tâches nommées), puis consulte des graphiques par semaine, mois ou année. Noir et néon, façon chronomètre. Suivi d'habitudes, habit tracker, journal d'activités.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-:root{color-scheme:dark;--ink:#e6edf3;--soft:#9aa6b2;--line:#263038;--cy:#b79cff;--mono:"JetBrains Mono","Roboto Mono",monospace}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:#000;color:var(--ink);font:18px/1.3 "Space Grotesk",Roboto,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
-button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:14px;min-height:52px;padding:6px 16px;cursor:pointer}
-button,label,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{background:#0b4d58}button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-.go{border-color:var(--cy);color:var(--cy)}.on{border-color:var(--cy);background:#00252b;color:#a6f5ff}
-.bare{border:0;padding:0}.num{font-family:var(--mono);font-weight:200;letter-spacing:-1px}.soft{color:var(--soft)}
-main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-section{padding:14px 24px 12px;display:flex;flex-direction:column;overflow:hidden}section+section{border-left:1px solid #1e2126}
-header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
-header button{font-size:24px;font-weight:500;min-height:48px;text-align:left}header small{font-size:15px;color:var(--cy);margin-left:10px}
-.top{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:center;margin:4px 0 10px;min-height:132px}
-.dial{position:relative;width:132px;height:132px}.dial svg{width:100%;height:100%;display:block}
-.dial div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.dial b{font-size:50px}.dial span{font-size:14px;color:var(--soft);margin-top:4px}
-.state p{margin:0 0 6px}.state .h{font-size:22px;font-weight:500}.state .num{font-size:44px;line-height:1.05}.state button{font-size:17px;min-height:48px;margin-top:4px}
-.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px}.vert{background:#39ff9e}.orange{background:#ffb020}.rouge{background:#ff6b6b}
-.list{flex:1;overflow-y:auto;min-height:0;margin:0 -6px;scrollbar-width:none}.list::-webkit-scrollbar{display:none}
-.row{display:flex;align-items:stretch;border-top:1px solid #1e2126;padding:0 6px}
-.row .t{flex:1;display:flex;align-items:center;gap:14px;border:0;border-radius:0;padding:0;min-height:58px;text-align:left;font-size:20px;line-height:1.15}
-.row .t i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center}
-.row.d .t i{background:var(--c)}.row.d i:after{content:"";width:11px;height:6px;border:solid #000;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
-.row.d .t{color:#fff}.row .t em{font-style:normal;font-size:14px;color:var(--soft);display:block}
-.row .v{border:0;font-family:var(--mono);font-size:17px;padding:0 0 0 12px;color:var(--soft);white-space:nowrap}.row.d .v{color:var(--ink)}
-nav{display:flex;gap:8px;padding-top:10px}nav button{flex:1 1 auto;padding:6px 8px}
-footer{height:26px;flex:none;padding:0 24px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8b96a3}
-#demo{display:none;gap:8px;padding:6px 24px;align-items:center;font-size:14px;color:var(--soft);flex-wrap:wrap}#demo button{min-height:44px;font-size:15px}
-.step{display:grid;grid-template-columns:1fr 60px 130px 60px;align-items:center;gap:8px;margin:8px 0;font-size:19px}.step strong{font-size:30px;text-align:center;font-weight:200;white-space:nowrap}.step button{font-size:26px;min-height:58px;padding:0}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts button{min-height:80px;font-size:20px}.five{grid-template-columns:repeat(5,1fr)}
-h2{font-size:28px;font-weight:500;margin:12px 0 14px;line-height:1.1}
-.end{margin-top:auto;display:flex;gap:10px;justify-content:space-between;align-items:center;padding-top:10px}
-.bk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center}.bk p{margin:0 0 12px;font-size:20px}.qr{height:min(510px,calc(100vh - 86px));display:block;border-radius:8px}
-touch-controls{display:none!important;pointer-events:none!important}
-.msg{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 8px;font-size:17px;line-height:1.25}.msg div{display:flex;gap:8px;margin-top:8px}.msg button{flex:1 1 auto;min-height:46px;font-size:16px;padding:4px 10px}
-.labo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 30px;flex:1}.labo>div{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch}.labo h2{font-size:21px;margin:0}.labo p{margin:0;font-size:17px;line-height:1.3}.labo .num{font-size:46px;line-height:1}.labo svg{width:100%;height:auto;display:block}
-.seq{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.seq i{height:14px;border-radius:4px;background:#1e2126}.seq .y{background:var(--cy)}.seq .n{background:#4a5762}.seq .t{outline:2px solid #fff;outline-offset:1px}
-.ask{font-size:26px;line-height:1.25;margin:4px 0 14px}
-#pvt{position:fixed;inset:0;background:#000;display:none;z-index:3;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px;touch-action:none}#pvt.open{display:flex}#pvt p{margin:0;max-width:640px;font-size:20px}#pvt .qx{position:absolute;top:16px;right:26px}
-#ring{width:260px;height:260px;border-radius:50%;border:3px solid #2b353e;display:flex;align-items:center;justify-content:center;font-size:52px}#ring.lit{background:var(--cy);border-color:var(--cy)}
-/* Plein écran : bilan, objectifs, clavier */
-#ov,#kb{position:fixed;inset:0;background:#000;display:none;flex-direction:column;padding:16px 26px;z-index:2;overflow-y:auto}#ov.open,#kb.open{display:flex}
-.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.bar h1{font-size:26px;font-weight:500;margin:0;flex:1;white-space:nowrap}.bar button{min-height:48px;font-size:17px}
-.bilan{display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;flex:1;min-height:0}
-.fig{display:grid;align-content:start;gap:10px}.fig .num{font-size:54px;line-height:1}.fig div div{font-size:15px;color:var(--soft)}.fig .s{font-family:var(--mono);font-size:22px;color:var(--ink)}
-.plot{position:relative;height:200px;margin:8px 0 0 34px;border-bottom:1px solid #46515c;display:flex;align-items:flex-end}
-.plot hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid #1e2126}.plot hr+span,.plot .y{position:absolute;right:100%;margin-right:8px;font:13px var(--mono);color:var(--soft);transform:translateY(50%)}
-.col{position:relative;flex:1;height:100%;min-height:0;border:0;border-radius:0;padding:0;display:flex;flex-direction:column-reverse;align-items:center;gap:2px}
-.col i{width:min(70%,24px);flex:none;border-radius:1px}.col i:last-child{border-radius:4px 4px 1px 1px}.col.sel{background:#11161b}
-.x{display:flex;margin-left:34px;font-size:13px;color:var(--soft)}.x span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
-.tip{min-height:26px;margin:6px 0 4px 34px;font-size:16px}
-.goals{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.g{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid #1e2126;padding:7px 0;font-size:17px;line-height:1.15}
-.g i,.sw i{width:14px;height:14px;border-radius:50%;background:var(--c)}.g span:last-child{font:15px var(--mono);text-align:right}.g small{color:var(--soft);font-size:14px;display:block;font-family:"Space Grotesk",Roboto,sans-serif}
-.field{margin:8px 0 14px}.field>p{margin:0 0 8px;color:var(--soft);font-size:16px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{flex:1 0 auto;font-size:17px}.week{gap:6px;flex-wrap:nowrap}.week button{flex:1 1 0;padding:0;font-size:16px}
-.sw{flex:0 0 52px!important;padding:0;display:flex;align-items:center;justify-content:center}.sw i{width:26px;height:26px}
-.edit{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
-#kb{gap:8px;justify-content:center}#kb label{font-size:20px;color:var(--soft)}
-#kb input{width:100%;font:500 30px "Space Grotesk",Roboto,sans-serif;padding:8px 0;border:0;border-bottom:1px solid var(--cy);background:none;color:#fff;margin-bottom:6px;outline:0}
-#kb div{display:flex;gap:8px}#kb div button{flex:1;padding:0;min-height:62px;font-size:24px}#kb .wide{font-size:18px}
-@media(max-width:760px){html,body{height:auto}main{display:block}section{padding:14px 16px 20px}section+section{border-left:0;border-top:1px solid var(--line)}.list{overflow:visible}footer{height:auto;padding:10px 16px;flex-wrap:wrap}#demo{padding:8px 16px}
-#ov{padding:14px 16px}.bar h1{flex-basis:100%;white-space:normal}.bar button{flex:1 1 auto;padding:4px 6px;font-size:15px}.bilan{display:block}.fig{grid-template-columns:repeat(3,1fr);margin:10px 0 16px}.fig .num{font-size:34px}.fig .s{font-size:18px}.goals,.edit,.bk,.labo{grid-template-columns:1fr}.qr{width:100%;height:auto}.col i{width:70%}
-#kb{padding:16px 6px}#kb div{gap:4px}#kb div button{min-height:50px;font-size:18px;border-radius:9px}#kb .wide{font-size:14px}.step{grid-template-columns:1fr 50px 112px 50px}.step strong{font-size:26px}}
-</style></head><body>
+<link rel="stylesheet" href="habitudes.css?v=6"></head><body>
 <div id="demo"><span>Aperçu, données d’exemple :</span><button data-t="05:05">Matin</button><button data-t="14:00">Journée</button><button data-t="21:10">Soir</button></div>
 <main><section id="a"></section><section id="b"></section></main>
 <footer><span id="clock"></span><span id="bk"></span><span id="diag"></span></footer>
@@ -223,6 +160,7 @@ function person(id, o) {
   const tomorrow = C.addDays(day, 1), r = { id, name: p.name, done, total, lamp: co ? co.c : l.form ? C.readiness(l, c.vg).color : '', bed: c.bed, wake: p.wake, bedT: C.hm(c.bed), left, night: !!l.night, slept: l.night ? { bed: l.bed, wake: l.wake } : null, energy: l.energy || '',
     sleeping: ph === 'soir' && left <= -30, plan: goals.filter(x => !x.off && hour(x) !== null && !g[x.id] && !skip.includes(x.id) && l.due.includes(x.id)).map(x => ({ h: hour(x), m: x.mode === 'min' ? x.target : 20 })),
     demain: goals.filter(x => C.scheduled(x, tomorrow)).map(x => x.name) };
+  r.faits = FAITS[id].filter(f => f.k === C.key(day) && g[f.g]);
   const say = q => Object.assign(r, q), job = due.find(x => !(stop && SPORT.includes(x.id)));
   if (!l.night && ph === 'matin') return say({ kind: 'reveil', rank: 0, t: 'Bien dormi ?', s: '' });
   if (ph === 'soir' && left <= 60) return say({ kind: 'soir', rank: l.energy ? 1.5 : 1, t: l.energy ? (left > 0 ? 'Prépare-toi à dormir' : 'Bonne nuit') : 'Ta journée, sur 5 ?', s: '' });
@@ -248,6 +186,29 @@ window.pourquoi = (id, o = {}) => {
 /* Passe par les mêmes boutons que l'écran : mêmes règles, même sauvegarde. */
 window.faire = (id, act) => { if (!IDS.includes(id) || !/^(tick|flow|energy)[=:][\w-]+$/.test(act)) return; view = null; const b = document.createElement('button'); b.dataset.do = act; b.hidden = true; $(id).append(b); b.click(); b.remove(); redraw(); };
 window.reveil = (id, bed, wake, form) => { if (!IDS.includes(id) || !['bien', 'moyen', 'vide', 'mal'].includes(form)) return; const { l } = ctx(id); Object.assign(l, { night: 1, bed: C.mod(bed), wake: C.mod(wake), form }); delete l.hrv; ui[id] = {}; memo = {}; save(); redraw(); };
+/* Séances reçues du téléphone (montre et Sport Timer) : coche l'objectif du même sport avec le temps réel.
+   Ne retire jamais rien. Une durée choisie à la main reste, une coche retirée à la main n'est pas remise. Les jours passés déjà cochés ne bougent pas. */
+const KA = 'nest-cortex-auto-v1', SAME = { renfo: ['renfo', /renfo|muscu|force|halt[eè]re|\bgym/i], combat: ['muay', /muay|box|combat|kick|mma/i], yoga: ['yoga', /yoga|mobilit|[eé]tire|stretch|pilates/i], course: ['course', /cours|courir|footing|running|marathon/i], velo: ['velo', /v[eé]lo|cycl/i], natation: ['natation', /natation|nager|piscine/i], marche: ['marche', /march|rando/i], hiit: ['hiit', /hiit|fractionn|cardio/i] };
+let AUTO = { a: {}, b: {} }, FAITS = { a: [], b: [] }; if (!demo) try { const o = JSON.parse(localStorage.getItem(KA) || 'null'); if (o && o.a && o.b) AUTO = o; } catch (e) {}
+window.recoit = (id, S) => {
+  if (!IDS.includes(id) || !Array.isArray(S)) return 0; const { goals, day, p } = ctx(id), today = C.key(day), first = C.key(C.addDays(day, -7)), sum = {}; let n = 0; FAITS[id] = [];
+  for (const s of S) {
+    const R = s && SAME[s.type]; if (!R || !Number.isFinite(s.t) || !(s.min >= 5 && s.min <= 1440)) continue;
+    /* Avant 3 h du matin, une séance compte encore pour la veille. */
+    const d = new Date(s.t), k = C.key(C.addDays(d, d.getHours() < 3 ? -1 : 0)); if (k < first || k > today) continue;
+    const L = goals.filter(g => !g.once && k >= g.since && (!g.off || k < g.off)), g = L.find(x => x.id === R[0]) || L.find(x => R[1].test(x.name)); if (!g) continue;
+    const q = sum[k + '|' + g.id] = sum[k + '|' + g.id] || { k, g, m: 0 }; q.m += Math.round(s.min); if (k === today) FAITS[id].push({ k, g: g.id, t: C.mins(d) + Math.round(s.min), m: Math.round(s.min) });
+  }
+  for (const [x, q] of Object.entries(sum)) {
+    const l = state.log[id][q.k] || (state.log[id][q.k] = {}), g = l.g = l.g || {}, had = g[q.g.id], a = AUTO[id][x], v = q.g.mode === 'min' ? q.m : 1, usual = (l.mini || {})[q.g.id] ? C.mini(q.g) : q.g.target;
+    if (a !== undefined && a >= q.m) continue;
+    if (!had || had === a || (a === undefined && q.k === today && q.g.mode === 'min' && had === usual)) { if (had !== v) { g[q.g.id] = v; n++; } }
+    AUTO[id][x] = q.m;
+  }
+  for (const x of Object.keys(AUTO[id])) if (x < first) delete AUTO[id][x];
+  if (!demo) try { localStorage.setItem(KA, JSON.stringify(AUTO)); } catch (e) {}
+  if (n) { memo = {}; save(); } redraw(); return n;
+};
 window.oublieReveil = id => { const { l } = ctx(id); for (const k of ['night', 'bed', 'wake', 'form', 'hrv']) delete l[k]; memo = {}; save(); redraw(); };
 
 /* ---------- Bilan ---------- */
@@ -564,7 +525,7 @@ function beat() {
 }
 function diag() {
   if (demo) return;
-  $('diag').textContent = `habitudes v5, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
+  $('diag').textContent = `habitudes v6, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
   const age = state.bk ? Math.max(0, C.daysTo(C.key(now()), C.unkey(state.bk)) - 1) : null;
   $('bk').textContent = age === null ? 'Aucune sauvegarde (Objectifs › Sauvegarder)' : age > 13 ? `Sauvegarde : ${age} j, à refaire` : age ? `Sauvegarde : il y a ${age} j` : 'Sauvegarde : aujourd’hui';
 }

@@ -36,7 +36,7 @@ function effort(s, p, now) {
 function sessions(d, p, now) {
   const rpe = d.rpe || {}, all = [...(d.ex || []), ...(d.ses || [])].filter(s => s && num(s.t) && num(s.min)).map(s => {
     const o = Object.assign({}, s, { rpe: num(rpe[s.id]) || num(s.rpe) }), e = effort(o, p, now);
-    o.type = TYPES[o.type] ? o.type : 'autre'; o.eff = e.v; o.est = e.est; o.load = Math.round(e.v * o.min); o.k = key(new Date(o.t)); return o;
+    const fix = (d.typ || {})[s.id]; if (TYPES[fix]) o.type = fix; o.type = TYPES[o.type] ? o.type : 'autre'; o.eff = e.v; o.est = e.est; o.load = Math.round(e.v * o.min); o.k = key(new Date(o.t)); return o;
   });
   return all.sort((a, b) => b.t - a.t);
 }
@@ -142,6 +142,8 @@ function training(d, p, now) {
     min: Math.round(sum(in7.filter(s => s.type !== 'renfo' && s.type !== 'yoga'), eq)), minGoal: p.minGoal || (kid ? 420 : 150),
     renfo: new Set(in7.filter(s => s.type === 'renfo').map(s => s.k)).size, renfoGoal: num(p.renfoGoal) === null ? (kid ? 3 : 2) : p.renfoGoal,
     km: Math.round(sum(in7.filter(s => s.type === 'course'), s => s.km || 0) * 10) / 10, days,
+    /* Sept jours de séances, pour cocher les objectifs sur la Nest. */
+    log: S.filter(s => s.t >= since(7)).slice(0, 40).map(s => ({ id: s.id, t: s.t, type: s.type, min: Math.round(s.min) })),
     last: S.slice(0, 8).map(s => ({ id: s.id, k: s.k, t: s.t, type: s.type, min: Math.round(s.min), km: s.km ? Math.round(s.km * 10) / 10 : null, avg: s.avg ? Math.round(s.avg) : null, eff: s.eff, est: s.est, load: s.load, own: !!s.own, title: s.title || '', tk: !!s.tk })),
     unrated: in7.filter(s => s.est).length, today: S.filter(s => s.k === key(now)), longest: Math.max(0, ...S.filter(s => s.type === 'course' && s.t >= since(28)).map(s => s.km || 0))
   };
@@ -165,7 +167,7 @@ function order(d, p, now, li, tr, rc) {
   const lab = t => TYPES[t] || TYPES.autre, five = m => Math.max(10, Math.round(m / 5) * 5);
   if (rc && rc.days === 0 && li.c !== 'rouge') return { t: rc.name, s: rc.pace ? `Allure cible ${rc.pace} min/km. Pars doucement.` : 'C’est aujourd’hui.' };
   if (li.ill) return { t: 'Repos complet', s: 'Pas de sport aujourd’hui. Si ça dure ou t’inquiète, vois un médecin.' };
-  if (done.length) { const m = done.reduce((x, s) => x + s.min, 0); return { t: 'Séance faite', s: `${done.map(s => lab(s.type)).join(' + ')}, ${Math.round(m)} min. Place à la récupération.`, done: true }; }
+  if (done.length) { const m = done.reduce((x, s) => x + s.min, 0); return { t: 'Séance faite', s: `${[...new Set(done.map(s => lab(s.type)))].join(' + ')}, ${Math.round(m)} min. Place à la récupération.`, done: true }; }
   if (run) {
     const q = `« ${run.title} »`;
     if (li.c === 'rouge') return { t: 'Récupération', s: `${q} attendra. Marche ou mobilité, 20 à 30 min faciles.` };

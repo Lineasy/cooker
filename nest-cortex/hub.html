@@ -23,24 +23,27 @@ header{display:flex;align-items:center;gap:10px;min-height:54px}header button{di
 .prov{border-top:1px solid var(--line);margin-top:14px!important;padding-top:12px;font-size:17px!important;color:#e6edf3!important}.prov small{display:block;font-size:14px;color:var(--soft);margin-top:3px}
 touch-controls{display:none!important;pointer-events:none!important}
 </style></head><body><div id="shell"><nav><button data-v="corps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 3-8 1 2h4"/></svg>Corps</button><button data-v="hab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg>Habitudes</button></nav><div><div id="view"></div><div id="hab" hidden><iframe title="Habitudes"></iframe></div></div></div>
-<script src="brain.js?v=2"></script><script src="proverbes.js"></script><script src="ui.js"></script><script src="demo.js"></script>
+<script src="brain.js?v=3"></script><script src="proverbes.js"></script><script src="ui.js"></script><script src="demo.js"></script>
 <script>
 {
 const { esc, dial, spark, bars, meter, hue, when } = UI, $ = i => document.getElementById(i), R = $('view'), AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const demo = /^#demo/.test(location.hash) || !!window.DEMO, got = /[#&]k=([\w-]+)/.exec(location.hash);
+const demo = /^#demo/.test(location.hash) || !!window.DEMO, link1 = /[#&]q=([\w-]+)\.([\w-]+)(?:\.([\w-]+))?/.exec(location.hash), old1 = /[#&]k=([\w-]+)/.exec(location.hash);
+/* Deux formes d'envoi. q : téléphone reconnu, ouvert avec la clé gardée ici ; la première fois, cette clé arrive elle-même enfermée sous le code. k : ancienne forme, un code à chaque fois. */
+const got = link1 ? { blob: link1[2], kid: link1[1], wrap: link1[3] || '' } : old1 ? { blob: old1[1] } : null, KK = 'nest-cortex-cles-v1';
+let KEYS = {}; if (!demo) try { KEYS = JSON.parse(localStorage.getItem(KK) || '{}') || {}; } catch (e) {}
 /* Un cockpit par personne, chacun gardé dans la mémoire de la Nest avec sa date. Un envoi ne touche que les personnes qu'il contient.
    uid : identifiant du profil dans l'app. slot : colonne des habitudes (a, b), '' si aucune, null tant qu'on n'a pas répondu. */
 const KC = 'nest-cortex-corps-v1'; let M = { list: [], seen: '' }, me = 0, typed = '', msg = '', busy = false, later = false, sure = 0;
 if (!demo) try { const o = JSON.parse(localStorage.getItem(KC) || 'null'); if (o && Array.isArray(o.list)) M = { list: o.list.filter(e => e && e.uid && e.c && e.c.vit && e.c.tr), seen: String(o.seen || '') }; } catch (e) {}
 const keep = () => { if (!demo) try { localStorage.setItem(KC, JSON.stringify(M)); } catch (e) { msg = 'La Nest ne peut pas garder ce cockpit.'; } };
-const waiting = () => got && M.seen !== got[1].slice(0, 22), asking = () => M.list.find(e => e.slot === null);
+const waiting = () => got && M.seen !== got.blob.slice(0, 22), asking = () => M.list.find(e => e.slot === null);
 const today = e => new Date(e.at).toDateString() === new Date().toDateString();
 const names = () => { try { return H.contentWindow.prenoms(); } catch (e) { return []; } };
 /* Range ce qui arrive : la plus récente version gagne, les autres personnes ne bougent pas. */
 function absorb(V) {
   if (!V || V.v !== 1 || !Array.isArray(V.list)) throw 0;
   for (const c of V.list) { if (!c || !c.id || !c.vit || !c.tr) continue; const e = M.list.find(x => x.uid === c.id); if (!e) M.list.push({ uid: c.id, slot: null, at: V.at, c }); else if (V.at >= e.at) { e.at = V.at; e.c = c; } me = M.list.findIndex(x => x.uid === c.id); }
-  M.list = M.list.slice(-8); me = Math.max(0, Math.min(me, M.list.length - 1)); M.seen = got[1].slice(0, 22); keep();
+  M.list = M.list.slice(-8); me = Math.max(0, Math.min(me, M.list.length - 1)); M.seen = got.blob.slice(0, 22); keep(); feed();
   /* L'adresse n'a plus besoin du bloc : un rechargement repart de la mémoire. */
   for (const w of [self, parent]) try { w.history.replaceState(null, '', w.location.pathname + w.location.search); } catch (e) {}
 }
@@ -52,6 +55,10 @@ async function unseal(blob, code) {
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, key, b.slice(28))));
 }
 window.unseal = unseal;
+/* Même format que Seal.lock : vecteur 12, puis AES-256-GCM avec la clé du téléphone. */
+async function unlock(blob, key64) { const b = bytes(blob), key = await crypto.subtle.importKey('raw', bytes(key64), 'AES-GCM', false, ['decrypt']); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); }
+/* Donne les séances reçues aux habitudes, seules à écrire l'historique. Sans effet si c'est déjà fait. */
+function feed() { if (!demo) for (const e of M.list) if (e.slot && e.c.tr) try { H.contentWindow.recoit(e.slot, e.c.tr.log || e.c.tr.last); } catch (x) {} try { parent.nestMaj && parent.nestMaj(asking() ? 'corps' : ''); } catch (x) {} }
 /* Bouton retour de l'app Nest Dock : ferme d'abord ce qui est ouvert dans les habitudes. */
 window.goBack = () => { try { const b = !$('hab').hidden && H.contentDocument.querySelector('#kb.open [data-k=no], #pvt.open [data-t=no], #ov.open [data-do=close]'); if (b) { b.click(); return true; } } catch (e) {} return false; };
 /* Deux vues. Les habitudes marchent sans code : elles vivent dans la mémoire de la Nest, le corps vient du téléphone. */
@@ -63,19 +70,20 @@ window.cockpitDe = slot => { const e = M.list.find(q => q.slot === slot), c = e 
 function raisons(c) { const h = c.vit.find(v => v.k === 'hr'), o = []; if (h && h.v) o.push([h.st || '', 'Cœur la nuit', h.v + ' bpm', h.ref]); if (c.tr.delta !== null) o.push(['violet', 'Charge sur 7 jours', (c.tr.delta > 0 ? '+' : '') + c.tr.delta + ' %', 'par rapport aux semaines d’avant']); if (c.race && c.race.days >= 0) o.push(['violet', c.race.name, 'J-' + c.race.days, c.race.phase]); return o; }
 function lock() {
   if (!waiting() || later) { R.innerHTML = `<div id="lock">${dial('gris', '<span class="soft">Nest<br>Cortex</span>')}<div><h1>En attente du téléphone</h1><p>Dans l’app Nest Cortex : « Envoyer ».</p>${prov()}</div></div>`; return; }
-  R.innerHTML = `<div id="lock"><div><h1>Nouveau cockpit</h1><p>Tape le code affiché dans l’app Nest Cortex.</p><div class="typed">${typed.padEnd(8, '·')}</div><p role="status" style="color:var(--rouge);min-height:26px">${esc(msg)}</p>${M.list.length ? '<button data-x="later">Plus tard</button>' : ''}</div><div class="keys">${[...AB].map(c => `<button data-k="${c}">${c}</button>`).join('')}<button class="w" data-k="-">Effacer</button></div></div>`;
+  if (got.kid && !got.wrap) { R.innerHTML = `<div id="lock">${dial('orange', '<span class="soft">Nest<br>Cortex</span>')}<div><h1>${KEYS[got.kid] ? msg ? 'Envoi illisible' : 'Ouverture…' : 'Téléphone inconnu'}</h1><p>${KEYS[got.kid] && !msg ? '' : 'Dans l’app Nest Cortex : Foyer, puis « Relier la Nest ». Le code sera demandé une seule fois.'}</p>${M.list.length ? '<button data-x="later">Plus tard</button>' : ''}</div></div>`; return; }
+  R.innerHTML = `<div id="lock"><div><h1>${got.wrap ? 'Première fois' : 'Nouveau cockpit'}</h1><p>Tape le code affiché dans l’app Nest Cortex.${got.wrap ? ' La Nest reconnaîtra ensuite ce téléphone.' : ''}</p><div class="typed">${typed.padEnd(8, '·')}</div><p role="status" style="color:var(--rouge);min-height:26px">${esc(msg)}</p>${M.list.length ? '<button data-x="later">Plus tard</button>' : ''}</div><div class="keys">${[...AB].map(c => `<button data-k="${c}">${c}</button>`).join('')}<button class="w" data-k="-">Effacer</button></div></div>`;
 }
 /* Première venue d'un profil : une seule question, puis le lien suit son identifiant, même si un prénom change. */
 function whose(e) {
   const same = n => String(n).trim().toLowerCase() === String(e.c.name).trim().toLowerCase();
   R.innerHTML = `<div id="lock" style="grid-template-columns:1fr"><div style="max-width:620px;margin:auto;width:100%"><h1>À qui est le cockpit « ${esc(e.c.name)} » ?</h1><p>Je le relie à la bonne colonne des habitudes. Je ne le redemanderai plus.</p>${names().map(([id, n]) => { const o = M.list.find(x => x !== e && x.slot === id); return `<button class="${same(n) ? 'go' : ''}" style="width:100%;min-height:74px;font-size:22px;margin-top:12px" data-s="${id}">${esc(n)}${o ? `<small style="display:block;font-size:15px">remplace le cockpit « ${esc(o.c.name)} » déjà là</small>` : ''}</button>`; }).join('')}<button style="width:100%;min-height:62px;margin-top:12px" data-s="">Quelqu’un d’autre, l’afficher seulement ici</button></div></div>`;
 }
-function link(slot) { const e = asking(); if (!e) return; if (slot) M.list = M.list.filter(x => x === e || x.slot !== slot); e.slot = slot; me = M.list.indexOf(e); keep(); draw(); tell(); }
+function link(slot) { const e = asking(); if (!e) return; if (slot) M.list = M.list.filter(x => x === e || x.slot !== slot); e.slot = slot; me = M.list.indexOf(e); keep(); draw(); tell(); feed(); }
 async function press(c) {
   if (busy) return; msg = ''; typed = c === '-' ? typed.slice(0, -1) : (typed + c).slice(0, 8);
   if (typed.length < 8) return lock();
   busy = true; msg = 'Ouverture…'; lock();
-  let ok = false; try { absorb(await unseal(got[1], typed)); msg = ''; ok = true; } catch (e) { msg = 'Code faux. Recommence.'; }
+  let ok = false; try { const o = await unseal(got.wrap || got.blob, typed); if (got.wrap) { const V = await unlock(got.blob, o.key); KEYS[got.kid] = o.key; try { localStorage.setItem(KK, JSON.stringify(KEYS)); } catch (e) {} absorb(V); } else absorb(o); msg = ''; ok = true; } catch (e) { msg = 'Code faux. Recommence.'; }
   typed = ''; busy = false; if (ok) { draw(); tell(); } else lock();
 }
 const prov = () => { const p = Proverbes.du(new Date()); return `<p class="prov">${esc(p.t)}<small>${esc(p.l)}${p.latin ? ' : ' + esc(p.o) : ''}</small></p>`; };
@@ -92,8 +100,9 @@ function draw() {
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) view(b.dataset.v); else if (b.dataset.k) press(b.dataset.k); else if (b.dataset.m) { me = +b.dataset.m; sure = 0; draw(); } else if (b.dataset.s !== undefined) link(b.dataset.s); else if (b.dataset.x === 'later' || b.dataset.x === 'code') { later = b.dataset.x === 'later'; draw(); }
   else if (b.dataset.x) { if (sure > Date.now()) { M.list.splice(me, 1); me = sure = 0; keep(); tell(); } else { sure = Date.now() + 5000; setTimeout(draw, 5100); } draw(); } });
 if (demo) { const n = new Date(), s = demoStore(n); M.list = s.profiles.map((p, i) => ({ uid: p.id, slot: ['a', 'b'][i] || '', at: Date.now(), c: Brain.cockpit(p, s.data[p.id], n) })); }
-H.src = 'habitudes.html?' + (demo ? 'demo=1' : 'v=5'); view(got || demo ? 'corps' : 'hab');
-draw(); setInterval(() => { if (!typed && !(waiting() && !later) && !asking()) draw(); }, 3e4);
+H.src = 'habitudes.html?' + (demo ? 'demo=1' : 'v=6'); view(got || demo ? 'corps' : 'hab');
+H.addEventListener('load', () => setTimeout(feed, 50));
+draw(); if (got && got.kid && KEYS[got.kid] && waiting()) { busy = true; unlock(got.blob, KEYS[got.kid]).then(absorb).catch(() => { msg = 'x'; got.wrap = ''; }).then(() => { busy = false; draw(); tell(); }); } setInterval(() => { if (!typed && !(waiting() && !later) && !asking()) draw(); }, 3e4);
 
 /* Garde l'écran allumé et retire la couche tactile de Google. Même méthode que Nest Pulse, reprise de ha-catt-fix (MIT). */
 if (!demo && self === top && /CrKey/.test(navigator.userAgent)) {

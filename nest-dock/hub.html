@@ -41,11 +41,13 @@ label.sl{display:block;font-size:15px;color:var(--soft);padding:2px 12px 0}input
    donc un minuteur continue de tourner. L'accueil lit et demande : chaque app reste seule à écrire chez elle. */
 window.nestDock = 6;
 const $ = id => document.getElementById(id), DEMO = !!window.DEMO, F = {};
-const APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], cortex: ['../nest-cortex/hub.html?v=6', 'Nest Cortex'] }, WHERE = { cooker: 'cooker', hab: 'cortex', corps: 'cortex' };
+const APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], cortex: ['../nest-cortex/hub.html?v=7', 'Nest Cortex'] }, WHERE = { cooker: 'cooker', hab: 'cortex', corps: 'cortex' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 let cur = '', castState = '', peek = 0;
 /* Cockpit chiffré venu du téléphone : transmis tel quel à Nest Cortex, qui demande le code. */
-const sealed = /[#&]k=[\w-]+/.exec(location.hash); if (sealed) APPS.cortex[0] += '#' + sealed[0].slice(1);
+const sealed = /[#&][kq]=[\w.-]+/.exec(location.hash);
+/* Téléphone déjà reconnu : l'accueil s'affiche tout de suite, Cortex ouvre l'envoi derrière. */
+const known = (() => { try { return !!JSON.parse(localStorage.getItem('nest-cortex-cles-v1') || '{}')[/q=([\w-]+)/.exec(location.hash)[1]]; } catch (e) { return false; } })(); if (sealed) APPS.cortex[0] += '#' + sealed[0].slice(1);
 function load(k) {
   if (F[k]) return F[k]; const f = F[k] = document.createElement('iframe'); f.title = APPS[k][1]; f.allow = 'autoplay; screen-wake-lock; clipboard-write'; f.src = APPS[k][0];
   f.onload = () => { if (k === 'cortex' && WHERE[cur] === k) try { f.contentWindow.ouvre(cur); } catch (e) {} setTimeout(home, 300); }; $('stage').append(f); return f;
@@ -75,7 +77,7 @@ function ring(T, L, timers) {
   let on = '', off = ''; const w = Math.min(...L.map(p => p.wake), 1440);
   for (let i = 0; i < 96; i++) { const q = i * 15, s = `M${P(q, i % 4 ? 231 : 224)}L${P(q, 239)}`; q <= T && q >= w ? on += s : off += s; }
   const track = L.map((p, i) => { const r = 203 - i * 24, c = p.id === 'a' ? '#00e5ff' : '#ff7ad9', n = p.id === 'a' ? '#0c4751' : '#4d2843';
-    const done = M.marks.filter(k => k.id === p.id && k.t <= T).map(k => arc(k.t - Math.max(18, k.m), k.t, r)).join(''), plan = p.plan.filter(k => k.h * 60 + k.m > T).map(k => arc(k.h * 60, k.h * 60 + Math.max(18, k.m), r)).join('');
+    const F2 = p.faits || [], done = [...M.marks.filter(k => k.id === p.id && !F2.some(f => f.g === k.g)), ...F2].filter(k => k.t <= T).map(k => arc(k.t - Math.max(18, k.m), k.t, r)).join(''), plan = p.plan.filter(k => k.h * 60 + k.m > T).map(k => arc(k.h * 60, k.h * 60 + Math.max(18, k.m), r)).join('');
     return `<path d="${arc(p.bed, p.wake, r)}" stroke="${n}" stroke-width="12"/>${plan ? `<path d="${plan}" stroke="${c}" stroke-width="12"/><path d="${plan}" stroke="#000" stroke-width="7"/>` : ''}${done ? `<path d="${done}" stroke="${c}" stroke-width="12"/>` : ''}`; }).join('');
   const tm = timers.map(e => arc(T, T + Math.max(6, e), 155)).join('');
   return `<svg viewBox="0 0 520 520" role="img" aria-label="Cadran de 24 heures, midi en haut"><g fill="none" stroke-linecap="round"><path d="${off || 'M0 0'}" stroke="#2b353e" stroke-width="2"/><path d="${on || 'M0 0'}" stroke="#b79cff" stroke-width="2"/>${track}${tm ? `<path d="${tm}" stroke="#ff6f95" stroke-width="8"/>` : ''}<path d="M${P(T, 168)}L${P(T, 244)}" stroke="#fff" stroke-width="4"/></g><g fill="#9aa6b2" font-size="15" text-anchor="middle" font-family="JetBrains Mono,monospace"><text x="260" y="13">12</text><text x="508" y="265">18</text><text x="260" y="517">0</text><text x="12" y="265">6</text></g></svg>`;
@@ -163,7 +165,7 @@ window.appBack = () => {
 addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.cooker === 'ring') show('cooker'); });
 let last = -1, tl = 0;
 function tick() { if (cur) return; const m = mins(NOW()), n = minuteurs().length; if (n) load('cooker'); /* après un rechargement, Cooker doit tourner pour pouvoir sonner */ if (m !== last || n !== tl) { last = m; tl = n; home(); } }
-const diag = () => { $('diag').textContent = 'v6.3' + (castState ? ', ' + castState : ''); };
+const diag = () => { $('diag').textContent = 'v6.4' + (castState ? ', ' + castState : ''); };
 addEventListener('error', e => { castState += ' ' + String(e.message || '').slice(0, 60); diag(); });
 if (/CrKey/.test(navigator.userAgent)) {
   castState = 'cast en attente';
@@ -187,6 +189,6 @@ if (/CrKey/.test(navigator.userAgent)) {
   };
   document.head.append(s);
 }
-load('cortex'); show(sealed ? 'corps' : ''); diag(); setInterval(tick, 1000); setInterval(home, 2e4);
+load('cortex'); window.nestMaj = v => { if (v && cur !== v) show(v); else home(); }; show(sealed && !known ? 'corps' : ''); diag(); setInterval(tick, 1000); setInterval(home, 2e4);
 }
 </script></body></html>

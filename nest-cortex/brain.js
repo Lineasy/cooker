@@ -56,7 +56,7 @@ function readTimer(x) {
     const min = num(s.dureeActiveSec) !== null ? s.dureeActiveSec / 60 : (s.finMs - s.debutMs) / 6e4; if (!(min >= 1 && min <= 1440)) continue;
     const e = num(s.effort); o.ses.push({ id: 't-' + txt(s.id, 60), t: s.debutMs, end: s.finMs, min, type: KIND[s.type], title: txt(s.titre, 60), rpe: e >= 1 && e <= 10 ? e : null, tk: 1 });
   }
-  if (x.course) o.course = { name: txt(x.course.nom, 60), date: DAY.test(x.course.dateCourse) ? x.course.dateCourse : null, ses: arr(x.course.seances).filter(s => s && DAY.test(s.date)).slice(0, 1000).map(s => ({ id: txt(s.id, 40), k: s.date, title: txt(s.titre, 80), min: minutes(s.duree), rest: !!s.repos, st: s.statut })) };
+  if (x.course) o.course = { name: txt(x.course.nom, 60), date: DAY.test(x.course.dateCourse) ? x.course.dateCourse : null, ses: arr(x.course.seances).filter(s => s && DAY.test(s.date)).slice(0, 1000).map(s => ({ id: txt(s.id, 40), k: s.date, title: txt(s.titre, 80), min: minutes(s.duree) || minutes(s.titre), rest: !!s.repos, st: s.statut })) };
   if (x.renfoSuggere && x.renfoSuggere.titre) o.renfo = { title: txt(x.renfoSuggere.titre, 60), min: num(x.renfoSuggere.dureeEstimeeSec) ? Math.round(x.renfoSuggere.dureeEstimeeSec / 60) : null };
   return o;
 }
@@ -76,6 +76,8 @@ function fuse(p, d, T, now) {
     const today = key(now), runs = new Set([...nd.ex, ...nd.ses].filter(s => s.type === 'course').map(s => key(new Date(s.t))));
     /* Sortie validée dans le timer mais absente de la montre : durée du plan, effort à noter. */
     for (const s of c.ses) if (s.st === 'DONE' && !s.rest && s.min && s.k <= today && daysTo(s.k, now) >= -60 && !runs.has(s.k)) nd.ex.push({ id: 'c-' + s.id, t: Math.min(unkey(s.k).getTime() + 432e5, now.getTime()), min: s.min, type: 'course', title: s.title, tk: 1 });
+    /* Durée inconnue : hors charge, mais l'objectif « Course » se coche quand même (min: 0). */
+    nd.extra = c.ses.filter(s => s.st === 'DONE' && !s.rest && !s.min && s.k <= today && daysTo(s.k, now) >= -7 && !runs.has(s.k)).map(s => ({ id: 'c-' + s.id, t: Math.min(unkey(s.k).getTime() + 432e5, now.getTime()), type: 'course', min: 0 }));
     const D = c.ses.filter(s => s.k === today), ks = c.ses.map(s => s.k).sort(), run = D.find(s => !s.rest && s.st === 'PLANNED');
     if (ks.length && today >= ks[0] && today <= ks[ks.length - 1]) np.run = run ? { title: run.title, min: run.min } : null;
     if (c.date && (c.date >= today || !p.race || p.race.date <= c.date)) {
@@ -143,7 +145,7 @@ function training(d, p, now) {
     renfo: new Set(in7.filter(s => s.type === 'renfo').map(s => s.k)).size, renfoGoal: num(p.renfoGoal) === null ? (kid ? 3 : 2) : p.renfoGoal,
     km: Math.round(sum(in7.filter(s => s.type === 'course'), s => s.km || 0) * 10) / 10, days,
     /* Sept jours de séances, pour cocher les objectifs sur la Nest. */
-    log: S.filter(s => s.t >= since(7)).slice(0, 40).map(s => ({ id: s.id, t: s.t, type: s.type, min: Math.round(s.min) })),
+    log: S.filter(s => s.t >= since(7)).slice(0, 40).map(s => ({ id: s.id, t: s.t, type: s.type, min: Math.round(s.min) })).concat(d.extra || []),
     last: S.slice(0, 8).map(s => ({ id: s.id, k: s.k, t: s.t, type: s.type, min: Math.round(s.min), km: s.km ? Math.round(s.km * 10) / 10 : null, avg: s.avg ? Math.round(s.avg) : null, eff: s.eff, est: s.est, load: s.load, own: !!s.own, title: s.title || '', tk: !!s.tk })),
     unrated: in7.filter(s => s.est).length, today: S.filter(s => s.k === key(now)), longest: Math.max(0, ...S.filter(s => s.type === 'course' && s.t >= since(28)).map(s => s.km || 0))
   };

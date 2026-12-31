@@ -23,7 +23,7 @@ header{display:flex;align-items:center;gap:10px;min-height:54px}header button{di
 .prov{border-top:1px solid var(--line);margin-top:14px!important;padding-top:12px;font-size:17px!important;color:#e6edf3!important}.prov small{display:block;font-size:14px;color:var(--soft);margin-top:3px}
 touch-controls{display:none!important;pointer-events:none!important}
 </style></head><body><div id="shell"><nav><button data-v="corps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 3-8 1 2h4"/></svg>Corps</button><button data-v="hab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg>Habitudes</button></nav><div><div id="view"></div><div id="hab" hidden><iframe title="Habitudes"></iframe></div></div></div>
-<script src="brain.js?v=3"></script><script src="proverbes.js"></script><script src="ui.js"></script><script src="demo.js"></script>
+<script src="brain.js?v=4"></script><script src="proverbes.js"></script><script src="ui.js"></script><script src="demo.js"></script>
 <script>
 {
 const { esc, dial, spark, bars, meter, hue, when } = UI, $ = i => document.getElementById(i), R = $('view'), AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -100,7 +100,7 @@ function draw() {
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) view(b.dataset.v); else if (b.dataset.k) press(b.dataset.k); else if (b.dataset.m) { me = +b.dataset.m; sure = 0; draw(); } else if (b.dataset.s !== undefined) link(b.dataset.s); else if (b.dataset.x === 'later' || b.dataset.x === 'code') { later = b.dataset.x === 'later'; draw(); }
   else if (b.dataset.x) { if (sure > Date.now()) { M.list.splice(me, 1); me = sure = 0; keep(); tell(); } else { sure = Date.now() + 5000; setTimeout(draw, 5100); } draw(); } });
 if (demo) { const n = new Date(), s = demoStore(n); M.list = s.profiles.map((p, i) => ({ uid: p.id, slot: ['a', 'b'][i] || '', at: Date.now(), c: Brain.cockpit(p, s.data[p.id], n) })); }
-H.src = 'habitudes.html?' + (demo ? 'demo=1' : 'v=6'); view(got || demo ? 'corps' : 'hab');
+H.src = 'habitudes.html?' + (demo ? 'demo=1' : 'v=7'); view(got || demo ? 'corps' : 'hab');
 H.addEventListener('load', () => setTimeout(feed, 50));
 draw(); if (got && got.kid && KEYS[got.kid] && waiting()) { busy = true; unlock(got.blob, KEYS[got.kid]).then(absorb).catch(() => { msg = 'x'; got.wrap = ''; }).then(() => { busy = false; draw(); tell(); }); } setInterval(() => { if (!typed && !(waiting() && !later) && !asking()) draw(); }, 3e4);
 

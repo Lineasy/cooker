@@ -196,8 +196,8 @@ window.recoit = (id, S) => {
     const R = s && SAME[s.type]; if (!R || !Number.isFinite(s.t) || !(s.min === 0 || s.min >= 5 && s.min <= 1440)) continue;
     /* Avant 3 h du matin, une séance compte encore pour la veille. */
     const d = new Date(s.t), k = C.key(C.addDays(d, d.getHours() < 3 ? -1 : 0)); if (k < first || k > today) continue;
-    /* Une course faite sans objectif « Course » : il est ajouté, sans jour prévu. S'il a été supprimé exprès, il ne revient pas. */
-    if (s.type === 'course' && !goals.some(g => !g.once && (g.id === R[0] || R[1].test(g.name))) && C.active(goals).length < C.MAX) { create(id, C.PRESETS.find(x => x.id === 'course')).since = first; n++; }
+    /* Une course, un yoga ou une boxe sans objectif de ce sport : il est ajouté, sans jour prévu. S'il a été supprimé exprès, il ne revient pas. */
+    if (['course', 'yoga', 'combat'].includes(s.type) && !goals.some(g => !g.once && (g.id === R[0] || R[1].test(g.name))) && C.active(goals).length < C.MAX) { create(id, Object.assign({}, C.PRESETS.find(x => x.id === R[0]), s.type === 'combat' ? { name: 'Boxe' } : {})).since = first; n++; }
     const L = goals.filter(g => !g.once && k >= g.since && (!g.off || k < g.off)), g = L.find(x => x.id === R[0]) || L.find(x => R[1].test(x.name)); if (!g) continue;
     const q = sum[k + '|' + g.id] = sum[k + '|' + g.id] || { k, g, m: 0 }; q.m += Math.round(s.min); if (k === today) FAITS[id].push({ k, g: g.id, t: C.mins(d) + Math.round(s.min), m: Math.round(s.min) });
   }
@@ -528,7 +528,7 @@ function beat() {
 }
 function diag() {
   if (demo) return;
-  $('diag').textContent = `habitudes v7, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
+  $('diag').textContent = `habitudes v8, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
   const age = state.bk ? Math.max(0, C.daysTo(C.key(now()), C.unkey(state.bk)) - 1) : null;
   $('bk').textContent = age === null ? 'Aucune sauvegarde (Objectifs › Sauvegarder)' : age > 13 ? `Sauvegarde : ${age} j, à refaire` : age ? `Sauvegarde : il y a ${age} j` : 'Sauvegarde : aujourd’hui';
 }

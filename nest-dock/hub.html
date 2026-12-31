@@ -41,7 +41,7 @@ label.sl{display:block;font-size:15px;color:var(--soft);padding:2px 12px 0}input
    donc un minuteur continue de tourner. L'accueil lit et demande : chaque app reste seule à écrire chez elle. */
 window.nestDock = 6;
 const $ = id => document.getElementById(id), DEMO = !!window.DEMO, F = {};
-const APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], cortex: ['../nest-cortex/hub.html?v=7', 'Nest Cortex'] }, WHERE = { cooker: 'cooker', hab: 'cortex', corps: 'cortex' };
+const APPS = { cooker: ['../hub.html?v=6', 'Nest Cooker'], cortex: ['../nest-cortex/hub.html?v=8', 'Nest Cortex'] }, WHERE = { cooker: 'cooker', hab: 'cortex', corps: 'cortex' };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 let cur = '', castState = '', peek = 0;
 /* Cockpit chiffré venu du téléphone : transmis tel quel à Nest Cortex, qui demande le code. */
@@ -165,7 +165,7 @@ window.appBack = () => {
 addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.cooker === 'ring') show('cooker'); });
 let last = -1, tl = 0;
 function tick() { if (cur) return; const m = mins(NOW()), n = minuteurs().length; if (n) load('cooker'); /* après un rechargement, Cooker doit tourner pour pouvoir sonner */ if (m !== last || n !== tl) { last = m; tl = n; home(); } }
-const diag = () => { $('diag').textContent = 'v6.4' + (castState ? ', ' + castState : ''); };
+const diag = () => { $('diag').textContent = 'v6.5' + (castState ? ', ' + castState : ''); };
 addEventListener('error', e => { castState += ' ' + String(e.message || '').slice(0, 60); diag(); });
 if (/CrKey/.test(navigator.userAgent)) {
   castState = 'cast en attente';

@@ -193,17 +193,20 @@ let AUTO = { a: {}, b: {} }, FAITS = { a: [], b: [] }; if (!demo) try { const o 
 window.recoit = (id, S) => {
   if (!IDS.includes(id) || !Array.isArray(S)) return 0; const { goals, day, p } = ctx(id), today = C.key(day), first = C.key(C.addDays(day, -7)), sum = {}; let n = 0; FAITS[id] = [];
   for (const s of S) {
-    const R = s && SAME[s.type]; if (!R || !Number.isFinite(s.t) || !(s.min >= 5 && s.min <= 1440)) continue;
+    const R = s && SAME[s.type]; if (!R || !Number.isFinite(s.t) || !(s.min === 0 || s.min >= 5 && s.min <= 1440)) continue;
     /* Avant 3 h du matin, une séance compte encore pour la veille. */
     const d = new Date(s.t), k = C.key(C.addDays(d, d.getHours() < 3 ? -1 : 0)); if (k < first || k > today) continue;
+    /* Une course faite sans objectif « Course » : il est ajouté, sans jour prévu. S'il a été supprimé exprès, il ne revient pas. */
+    if (s.type === 'course' && !goals.some(g => !g.once && (g.id === R[0] || R[1].test(g.name))) && C.active(goals).length < C.MAX) { create(id, C.PRESETS.find(x => x.id === 'course')).since = first; n++; }
     const L = goals.filter(g => !g.once && k >= g.since && (!g.off || k < g.off)), g = L.find(x => x.id === R[0]) || L.find(x => R[1].test(x.name)); if (!g) continue;
     const q = sum[k + '|' + g.id] = sum[k + '|' + g.id] || { k, g, m: 0 }; q.m += Math.round(s.min); if (k === today) FAITS[id].push({ k, g: g.id, t: C.mins(d) + Math.round(s.min), m: Math.round(s.min) });
   }
   for (const [x, q] of Object.entries(sum)) {
-    const l = state.log[id][q.k] || (state.log[id][q.k] = {}), g = l.g = l.g || {}, had = g[q.g.id], a = AUTO[id][x], v = q.g.mode === 'min' ? q.m : 1, usual = (l.mini || {})[q.g.id] ? C.mini(q.g) : q.g.target;
-    if (a !== undefined && a >= q.m) continue;
+    const l = state.log[id][q.k] || (state.log[id][q.k] = {}), g = l.g = l.g || {}, had = g[q.g.id], a = AUTO[id][x], usual = (l.mini || {})[q.g.id] ? C.mini(q.g) : q.g.target, v = q.g.mode === 'min' ? q.m || usual : 1;
+    /* Une valeur mise ici suit la mesure (la montre précise la durée du plan) ; à la baisse, seulement sur les trois derniers jours. */
+    if (a !== undefined && (a === v || a > v && !(had === a && q.k >= C.key(C.addDays(day, -2))))) continue;
     if (!had || had === a || (a === undefined && q.k === today && q.g.mode === 'min' && had === usual)) { if (had !== v) { g[q.g.id] = v; n++; } }
-    AUTO[id][x] = q.m;
+    AUTO[id][x] = v;
   }
   for (const x of Object.keys(AUTO[id])) if (x < first) delete AUTO[id][x];
   if (!demo) try { localStorage.setItem(KA, JSON.stringify(AUTO)); } catch (e) {}
@@ -525,7 +528,7 @@ function beat() {
 }
 function diag() {
   if (demo) return;
-  $('diag').textContent = `habitudes v6, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
+  $('diag').textContent = `habitudes v7, ${Math.floor((Date.now() - started) / 6e4)} min${prev ? ` (avant ${prev.m})` : ''}, mémoire ${memOK ? 'OK' : 'non'}, contacts ${seen.down}, clics ${seen.click}, ${seen.ms} ms${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`;
   const age = state.bk ? Math.max(0, C.daysTo(C.key(now()), C.unkey(state.bk)) - 1) : null;
   $('bk').textContent = age === null ? 'Aucune sauvegarde (Objectifs › Sauvegarder)' : age > 13 ? `Sauvegarde : ${age} j, à refaire` : age ? `Sauvegarde : il y a ${age} j` : 'Sauvegarde : aujourd’hui';
 }

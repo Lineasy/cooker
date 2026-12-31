@@ -100,7 +100,7 @@ function draw() {
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) view(b.dataset.v); else if (b.dataset.k) press(b.dataset.k); else if (b.dataset.m) { me = +b.dataset.m; sure = 0; draw(); } else if (b.dataset.s !== undefined) link(b.dataset.s); else if (b.dataset.x === 'later' || b.dataset.x === 'code') { later = b.dataset.x === 'later'; draw(); }
   else if (b.dataset.x) { if (sure > Date.now()) { M.list.splice(me, 1); me = sure = 0; keep(); tell(); } else { sure = Date.now() + 5000; setTimeout(draw, 5100); } draw(); } });
 if (demo) { const n = new Date(), s = demoStore(n); M.list = s.profiles.map((p, i) => ({ uid: p.id, slot: ['a', 'b'][i] || '', at: Date.now(), c: Brain.cockpit(p, s.data[p.id], n) })); }
-H.src = 'habitudes.html?' + (demo ? 'demo=1' : 'v=7'); view(got || demo ? 'corps' : 'hab');
+H.src = 'habitudes.html?' + (demo ? 'demo=1' : 'v=8'); view(got || demo ? 'corps' : 'hab');
 H.addEventListener('load', () => setTimeout(feed, 50));
 draw(); if (got && got.kid && KEYS[got.kid] && waiting()) { busy = true; unlock(got.blob, KEYS[got.kid]).then(absorb).catch(() => { msg = 'x'; got.wrap = ''; }).then(() => { busy = false; draw(); tell(); }); } setInterval(() => { if (!typed && !(waiting() && !later) && !asking()) draw(); }, 3e4);
 

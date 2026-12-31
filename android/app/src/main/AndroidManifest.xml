@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
+    <queries>
+        <!-- Nest Cortex prépare le cockpit quand on touche « Envoyer » -->
+        <package android:name="com.lineasy.cortex" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -25,7 +30,7 @@
             </intent-filter>
             <!-- Nest Cortex demande ici l'envoi de son cockpit chiffré -->
             <intent-filter>
-                <action android:name="com.lineasy.cooker.ENVOYER" />
+                <action android:name="com.lineasy.cooker.NEST" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

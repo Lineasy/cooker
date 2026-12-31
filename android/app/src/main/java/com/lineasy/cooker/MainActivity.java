@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
     private volatile boolean offline;
     private String page = HOME;
     /** Envoi demandé par Nest Cortex : son cockpit chiffré, illisible ici, voyage après le # de l'adresse. */
-    private static final String SEND = "com.lineasy.cooker.ENVOYER";
+    private static final String SEND = "com.lineasy.cooker.NEST";
     private String sealed;
 
     @Override
@@ -84,9 +84,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void fromCortex(Intent i) {
         if (i == null || !SEND.equals(i.getAction())) return;
-        String k = i.getStringExtra("k");
+        String q = i.getStringExtra("q");
         i.setAction(Intent.ACTION_MAIN);
-        sealed = k != null && k.matches("[A-Za-z0-9_-]{40,60000}") ? HOME.replace("?v=3", "?v=7") + "#k=" + k : null;
+        sealed = q != null && q.matches("[A-Za-z0-9_.-]{40,60000}") ? HOME.replace("?v=3", "?v=9") + "#q=" + q : null;
         nest.openWhenReady();
     }
 
@@ -150,7 +150,13 @@ public class MainActivity extends AppCompatActivity {
 
     /** Ce que la page peut demander à l'app : envoyer sur la Nest, et programmer les alarmes. */
     private class Bridge {
-        @JavascriptInterface public void cast() { runOnUiThread(() -> { sealed = null; nest.open(); }); }
+        @JavascriptInterface public void cast() {
+            runOnUiThread(() -> {
+                // Un seul envoi : si Nest Cortex est là, il prépare le cockpit puis revient ici par fromCortex.
+                try { startActivity(new Intent("com.lineasy.cortex.ENVOYER").setPackage("com.lineasy.cortex")); }
+                catch (ActivityNotFoundException e) { sealed = null; nest.open(); }
+            });
+        }
 
         @JavascriptInterface public void timers(String json) {
             runOnUiThread(() -> {

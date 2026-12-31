@@ -1,5 +1,7 @@
 package com.lineasy.cooker;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.appcompat.app.AlertDialog;
@@ -32,6 +34,8 @@ class NestSender implements SessionManagerListener<CastSession> {
     private AlertDialog dialog;
     private boolean sending;
     private boolean asked;
+    private boolean auto;
+    private final Runnable pick = this::sendToLast;
 
     private final MediaRouter.Callback found = new MediaRouter.Callback() {
         @Override public void onRouteAdded(MediaRouter r, MediaRouter.RouteInfo i) { refresh(); }
@@ -65,6 +69,8 @@ class NestSender implements SessionManagerListener<CastSession> {
     void open() {
         if (cast == null) { status.say("Google Cast n’est pas disponible sur ce téléphone."); return; }
         if (sending) return;
+        if (dialog != null) { dialog.dismiss(); stopSearch(); }
+        auto = false;
         router = MediaRouter.getInstance(activity);
         router.addCallback(selector, found, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY | MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN);
         shown = null;
@@ -87,15 +93,34 @@ class NestSender implements SessionManagerListener<CastSession> {
         if (names.equals(shown)) return;
         shown = names;
         AlertDialog old = dialog;
-        AlertDialog.Builder b = new AlertDialog.Builder(activity).setTitle("Envoyer sur la Nest")
+        // Le dernier écran choisi est repris tout seul, après un court instant pour en toucher un autre ou annuler.
+        MediaRouter.RouteInfo last = last(routes);
+        if (last != null && !auto) { auto = true; main.postDelayed(pick, 1500); }
+        AlertDialog.Builder b = new AlertDialog.Builder(activity).setTitle(last != null ? "Envoi vers " + last.getName() + "…" : "Envoyer sur la Nest")
                 .setNegativeButton("Annuler", (d, w) -> d.cancel()).setOnCancelListener(d -> stopSearch());
         if (names.isEmpty()) b.setMessage("Recherche des écrans…\n\nLe téléphone doit être sur le même Wi-Fi que la Nest Hub, sans VPN.");
-        else b.setItems(names.toArray(new String[0]), (d, i) -> send(routes.get(i)));
+        else b.setItems(names.toArray(new String[0]), (d, i) -> { prefs().edit().putString("nest", routes.get(i).getId()).apply(); send(routes.get(i)); });
         dialog = b.show();
         if (old != null) old.dismiss();
     }
 
+    private SharedPreferences prefs() { return activity.getSharedPreferences("envoi", Context.MODE_PRIVATE); }
+
+    private MediaRouter.RouteInfo last(List<MediaRouter.RouteInfo> routes) {
+        String id = prefs().getString("nest", null);
+        for (MediaRouter.RouteInfo r : routes) if (r.getId().equals(id)) return r;
+        return null;
+    }
+
+    private void sendToLast() {
+        if (router == null || sending || activity.isFinishing()) return;
+        MediaRouter.RouteInfo r = last(screens());
+        AlertDialog d = dialog;
+        if (r != null) { send(r); if (d != null) d.dismiss(); } else auto = false;
+    }
+
     private void stopSearch() {
+        main.removeCallbacks(pick);
         if (router != null) router.removeCallback(found);
         router = null;
         dialog = null;

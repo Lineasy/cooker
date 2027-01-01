@@ -142,7 +142,7 @@ function nudge(id, c, ph) {
 window.prenoms = () => IDS.map(id => [id, state.cfg[id].name]);
 const corps = id => { try { return parent !== self && parent.cockpitDe ? parent.cockpitDe(id) : null; } catch (e) { return null; } };
 window.redraw = () => { if (!T) draw(); };
-/* Pour l'accueil de DJATA. L'accueil affiche et demande, cette page reste la seule à lire et écrire l'historique.
+/* Pour l'accueil de Nest Mansa. L'accueil affiche et demande, cette page reste la seule à lire et écrire l'historique.
    o.at : heure simulée (ms). o.hours[id][objectif] : heure préférée. o.skip[id] : objectifs écartés aujourd'hui. */
 const SPORT = ['renfo', 'muay', 'course'], alive = (id, day) => state.cfg[id].name !== C.DEFAULTS[id].name || Object.keys(state.log[id]).some(k => k > C.key(C.addDays(day, -14)) && (state.log[id][k].night || Object.keys(state.log[id][k].g || {}).length));
 const lastDone = (id, gid, day) => { for (let i = 1; i <= 60; i++) { const y = state.log[id][C.key(C.addDays(day, -i))]; if (y && (y.g || {})[gid]) return i; } return 0; };
@@ -486,7 +486,7 @@ addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 6
    au bout de 10 min une page qui ne lit aucun média. La page se déclare donc comme récepteur Cast, retire
    cette couche et recharge une image cachée toutes les 9 min. Méthode documentée par ha-catt-fix (voir README). */
 let castState = '';
-if (!demo && self === top && /CrKey/.test(navigator.userAgent)) { /* dans DJATA, c'est la page parente qui s'en charge */
+if (!demo && self === top && /CrKey/.test(navigator.userAgent)) { /* dans Nest Mansa, c'est la page parente qui s'en charge */
   castState = 'cast en attente';
   const clear = () => {
     document.querySelectorAll('touch-controls').forEach(e => e.remove());

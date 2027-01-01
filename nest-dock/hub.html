@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>DJATA</title><link rel="icon" href="icon.svg">
+<html lang="fr"><head><meta charset="utf-8"><title>Nest Mansa</title><link rel="icon" href="icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <style>
 .pt{fill:#8f9aa6;stroke:none}nav .on .pt{fill:var(--c)}
@@ -29,7 +29,7 @@ label.sl{display:block;font-size:15px;color:var(--soft);padding:2px 12px 0}input
 #diag{position:absolute;right:16px;bottom:2px;font-size:12px;color:#7b8794}[hidden]{display:none!important}#toast{position:absolute;left:16px;right:16px;bottom:16px;border:1px solid var(--cx);border-radius:14px;background:#1c1433;color:#dccfff;padding:14px 16px;text-align:center;z-index:4}
 
 /* Maison, sur le téléphone : l'heure du repas, trois repères, un bouton. */
-#tel{display:none}.phone #tel{position:absolute;inset:0;overflow-y:auto;background:#000;padding:26px 24px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:22px;z-index:1}.phone.app #tel{display:none}#tel .tt{display:flex;justify-content:space-between;align-items:baseline}#tel h1{margin:0;font-size:34px;font-weight:500}#tel .lo{display:flex;align-items:center;gap:10px;letter-spacing:.14em;font-size:28px}.lo svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:11;stroke-linecap:round}.lo circle{fill:#39e08f;stroke:none}#tel .tt{align-items:center!important}#tel .tt span,#tel p{color:#b4bdc7;font-size:18px;margin:0}#tel .hr{font:200 min(92px,24vw)/1 var(--mono);letter-spacing:-.07em;margin:4px 0 12px}#tel h2{margin:0;font-size:28px;font-weight:500;line-height:1.15}#tel .pv{font-size:17px;line-height:1.35}#tel .pv small{display:block;font-size:14px;margin-top:3px}
+#tel{display:none}.phone #tel{position:absolute;inset:0;overflow-y:auto;background:#000;padding:26px 24px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:22px;z-index:1}.phone.app #tel{display:none}#tel .tt{display:flex;justify-content:space-between;align-items:baseline}#tel h1{margin:0;font-size:34px;font-weight:500}#tel .lo{display:flex;align-items:center;gap:10px;font-size:28px}.lo svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:11;stroke-linecap:round}.lo circle{fill:#39e08f;stroke:none}#tel .tt{align-items:center!important}#tel .tt span,#tel p{color:#b4bdc7;font-size:18px;margin:0}#tel .hr{font:200 min(92px,24vw)/1 var(--mono);letter-spacing:-.07em;margin:4px 0 12px}#tel h2{margin:0;font-size:28px;font-weight:500;line-height:1.15}#tel .pv{font-size:17px;line-height:1.35}#tel .pv small{display:block;font-size:14px;margin-top:3px}
 #tel .cu{min-height:64px;border-radius:32px;background:#1d232a;font-size:20px;font-weight:500}#tel .lg button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid #262c33;min-height:58px;font-size:20px;text-align:left}#tel .lg span+span{color:#b4bdc7;font-size:18px;text-align:right}#tel .en{min-height:80px;border-radius:40px;background:#39e08f;color:#00281a;font-size:24px;font-weight:500;flex:none}
 touch-controls{display:none!important;pointer-events:none!important}
 @media(max-width:760px){body{flex-direction:column-reverse}nav{width:auto;height:70px;grid-template-rows:none;grid-template-columns:repeat(3,1fr);border:0;border-top:1px solid #262c33}nav svg{width:34px;height:34px}nav button{gap:3px;font-size:15px}nav .on{background:none}
@@ -124,9 +124,9 @@ window.nestPlat = () => { repas(mins(NOW())); return dish && { id: dish.id, pour
 /* ---------- Maison, sur le téléphone ---------- */
 const lire = k => { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } };
 function telephone() {
-  const D = NOW(), T = mins(D), r = repas(T), m = dish.p + (dish.k || 0), fin = Math.ceil(T / 5) * 5 + m, n = Object.keys(lire('recettes-nest-v1').cart || {}).length, tm = minuteurs(), e = lire('djata-envoi').at, d = e && new Date(e), p = Proverbes.du(D), H = lire('coach-cuisine-v1').log, notes = H && Object.values(H).some(x => Object.values(x || {}).some(y => y && y.g && Object.keys(y.g).length));
+  const D = NOW(), T = mins(D), r = repas(T), m = dish.p + (dish.k || 0), fin = Math.ceil(T / 5) * 5 + m, n = Object.keys(lire('recettes-nest-v1').cart || {}).length, tm = minuteurs(), e = lire('mansa-envoi').at, d = e && new Date(e), p = Proverbes.du(D), H = lire('coach-cuisine-v1').log, notes = H && Object.values(H).some(x => Object.values(x || {}).some(y => y && y.g && Object.keys(y.g).length));
   const li = (x, a, b) => `<button data-x="${x}"><span>${a}</span><span>${b}</span></button>`;
-  put('tel', `<div class="tt"><h1 class="lo"><svg viewBox="0 0 108 108" aria-hidden="true"><path d="M20 46a34 34 0 0 0 68 0"/><circle cx="54" cy="36" r="12"/></svg>DJATA</h1><span>${D.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })}</span></div><div><p>${esc(r[0].split(',')[0])}, à table à</p><div class="hr">${hm(fin)}</div><h2>${esc(dish.t)}</h2></div><button class="cu" data-x="recette">${tm.length ? 'Revenir à la cuisine' : 'Cuisiner'}</button>
+  put('tel', `<div class="tt"><h1 class="lo"><svg viewBox="0 0 108 108" aria-hidden="true"><path d="M20 46a34 34 0 0 0 68 0"/><circle cx="54" cy="36" r="12"/></svg>Nest Mansa</h1><span>${D.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })}</span></div><div><p>${esc(r[0].split(',')[0])}, à table à</p><div class="hr">${hm(fin)}</div><h2>${esc(dish.t)}</h2></div><button class="cu" data-x="recette">${tm.length ? 'Revenir à la cuisine' : 'Cuisiner'}</button>
   <div class="lg">${li('courses', 'Courses', n ? n + (n > 1 ? ' recettes' : ' recette') : 'vide')}${li('recette', 'Minuteur', tm.length ? (tm[0] < 1 ? 'moins d’une minute' : Math.ceil(tm[0]) + ' min') : 'aucun')}${notes ? li('habtel', 'Habitudes', 'sur ce téléphone') : ''}${li('envoyer', 'Dernier envoi', d ? (dkey(d) === dkey(D) ? 'à ' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ', ') + hm(mins(d)) : 'jamais')}</div>
   <p class="pv">${esc(p.t)}<small>${esc(p.l)}</small></p><button class="en" data-x="envoyer">Envoyer sur la Nest</button>`);
 }
@@ -179,7 +179,7 @@ if (TEL) document.body.classList.add('phone');
 /* Cortex ramène ici sur le bon écran. */
 window.ouvreNest = a => show(['cooker', 'moi'].includes(a) ? a : '');
 let hide = 0;
-window.appSay = t => { if (/^Envoyé/.test(t)) { try { localStorage.setItem('djata-envoi', JSON.stringify({ at: Date.now() })); } catch (e) {} home(); } $('toast').textContent = t; $('toast').hidden = false; clearTimeout(hide); hide = setTimeout(() => { $('toast').hidden = true; }, 6000); };
+window.appSay = t => { if (/^Envoyé/.test(t)) { try { localStorage.setItem('mansa-envoi', JSON.stringify({ at: Date.now() })); } catch (e) {} home(); } $('toast').textContent = t; $('toast').hidden = false; clearTimeout(hide); hide = setTimeout(() => { $('toast').hidden = true; }, 6000); };
 window.appBack = () => {
   if ($('why').classList.contains('open')) { X.ferme(); return true; } if (!cur) return false;
   try {
@@ -208,7 +208,7 @@ if (/CrKey/.test(navigator.userAgent)) {
       const keep = () => { try {
         const r = new F.messages.LoadRequestData(), m = r.media = new F.messages.MediaInformation();
         m.contentId = new URL('icon.svg', location.href).href; m.contentType = 'image/svg+xml'; m.streamType = F.messages.StreamType.NONE;
-        m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'DJATA'; r.autoplay = true; r.requestId = 0;
+        m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'Nest Mansa'; r.autoplay = true; r.requestId = 0;
         Promise.resolve(X.getPlayerManager().load(r)).then(() => say('cast OK'), () => say('cast sans image'));
       } catch (e) { say('cast sans image'); } };
       X.addEventListener(F.system.EventType.READY, () => { say('cast prêt'); keep(); setInterval(keep, 54e4); }); X.start(o); clear();

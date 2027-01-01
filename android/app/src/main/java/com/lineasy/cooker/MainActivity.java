@@ -31,7 +31,7 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
 
 /**
- * Affiche DJATA : Maison et Cuisine. « Moi » est tenu par Cortex, le coffre, seul à lire la santé. En ligne : la dernière version du site.
+ * Affiche Nest Mansa : Maison et Cuisine. « Moi » est tenu par Cortex, le coffre, seul à lire la santé. En ligne : la dernière version du site.
  * Hors connexion : la copie embarquée, à la même adresse, donc avec la même mémoire.
  */
 public class MainActivity extends AppCompatActivity {

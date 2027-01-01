@@ -56,7 +56,7 @@ jobs:
       - name: Publication
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk Cooker.apk
-          gh release create "v1.$GITHUB_RUN_NUMBER" Cooker.apk --latest --title "DJATA 1.$GITHUB_RUN_NUMBER" --notes "Télécharge Cooker.apk sur ton téléphone Android, puis ouvre-le pour l'installer."
+          gh release create "v1.$GITHUB_RUN_NUMBER" Cooker.apk --latest --title "Nest Mansa 1.$GITHUB_RUN_NUMBER" --notes "Télécharge Cooker.apk sur ton téléphone Android, puis ouvre-le pour l'installer."
       - name: Signaler un échec
         if: failure()
         shell: bash

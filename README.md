@@ -9,7 +9,7 @@
 
 App Android Nest Dock : https://github.com/Lineasy/nest-cooker/releases/latest
 
-38 recettes, dont 12 de boulangerie et pâtisserie, pour multicuiseur Moulinex 12 en 1 et air fryer, même style que Nest Pulse. Aucun serveur, aucun compte.
+43 recettes, dont 12 de boulangerie et pâtisserie, pour multicuiseur Moulinex 12 en 1 et air fryer, même style que Nest Pulse. Aucun serveur, aucun compte.
 
 - `index.html` : page du téléphone (lancement sur la Nest Hub, liste de courses reçue par QR code).
 - `hub.html` : l'écran de cuisine. `recipes.js` : recettes. `nutri.js` : valeurs nutritionnelles pour 100 g.
@@ -107,9 +107,23 @@ Copie des données lue dans le paquet Python pyfooda 0.6.0, issue d'USDA FoodDat
 - lin : Seeds, flaxseed
 - tournesol : Seeds, sunflower seed kernels, dried
 - levseche : Leavening agents, yeast, baker's, active dry
+- tomfraiche : Tomatoes, red, ripe, raw, year round average
+- courgette : Squash, summer, zucchini, includes skin, raw
+- aubergine : Eggplant, raw
+- poivronv : Peppers, sweet, green, raw
+- pimentveg : Peppers, sweet, green, raw
+- echalote : Shallots, raw
+- citronv : Lime juice, raw
+- plantain : Plantains, yellow, raw
+- patate : Sweet potato, cooked, boiled, without skin
+- cajou : Nuts, cashew nuts, raw
+- creme : Cream, fluid, light whipping
+- ghee : Butter, Clarified butter (ghee)
 - eau, sel, levure chimique : comptés à 0. levain : moitié farine T65, moitié eau.
 
 ## Limites
+Kédjénou, kuku paka, vermicelles et boulettes, velouté plantain-cajou, sauce tomate-gingembre : adaptés aux deux appareils et réécrits, d'après un livre de Bamakool & The Gang (BMK). Patate douce : valeurs cuite à l'eau, la crue manque dans la copie. Piment végétarien : valeurs du poivron vert.
+
 Les recettes n'ont pas été testées en cuisine : temps et textures à ajuster, surtout pour l'air fryer dont le modèle n'est pas connu.
 
 ## Nest Dock

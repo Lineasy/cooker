@@ -3,16 +3,22 @@
 <title>Nest Cooker</title>
 <meta name="claude:search" content="Nest Cooker, application de recettes riches en protéines pour multicuiseur et air fryer, avec pains au levain et pâtisseries, pensée pour un écran de cuisine tactile. On choisit une catégorie, on ajuste les portions, on suit les étapes avec minuteurs et on prépare sa liste de courses. Fond noir, néon et cadran gradué façon chronomètre. Livre de recettes, meal prep, mode cuisine pas à pas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@200;400&display=swap">
+<link rel="icon" href="icon.svg">
 <style>
-:root{color-scheme:dark;--ink:#e6edf3;--soft:#9aa6b2;--line:#263038;--cy:#00e5ff;--mono:"JetBrains Mono","Roboto Mono",monospace}
+@font-face{font-family:"Space Grotesk";font-weight:400;font-display:swap;src:url(polices/space-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(polices/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:200;font-display:swap;src:url(polices/jetbrains-mono-latin-200-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url(polices/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Andika";font-weight:400;font-display:swap;src:url(polices/andika-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Andika";font-weight:700;font-display:swap;src:url(polices/andika-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#fff;--soft:#a3adb8;--line:#262c33;--cy:#22d3ff;--f:#171b20;--w:#fff;--m:#22d3ff;--a:#ff9d3d;--g:#39e08f;--mono:"JetBrains Mono","Roboto Mono",monospace}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:#000;color:var(--ink);font:18px/1.35 "Space Grotesk",Roboto,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
-button,a.b{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:14px;min-height:50px;padding:6px 16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a.b{font:inherit;color:inherit;background:var(--f);border:0;border-radius:30px;min-height:54px;padding:6px 22px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a.b{display:inline-flex;align-items:center;text-decoration:none}a{color:var(--cy)}
-button:active{background:#0b4d58}button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-.go{border-color:var(--cy);color:var(--cy)}.on{border-color:var(--cy);background:#00252b;color:#a6f5ff}
+button:active,a.b:active{opacity:.7}button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.go,a.b.go{background:#fff;color:#000;font-weight:500}.on{background:#0d3a45;color:#c8f5ff}
 .num{font-family:var(--mono);font-weight:200;letter-spacing:-1px}.soft{color:var(--soft)}
 h1{font-size:26px;font-weight:500;margin:0;line-height:1.1}h2{font-size:20px;font-weight:500;margin:0 0 6px}p{margin:0 0 8px}
 .bar{display:flex;gap:8px;align-items:center;flex:none;margin-bottom:10px}.bar h1{flex:1}.bar button,.bar a.b{font-size:17px;white-space:nowrap;justify-content:center}
@@ -20,71 +26,79 @@ h1{font-size:26px;font-weight:500;margin:0;line-height:1.1}h2{font-size:20px;fon
 .scr{overflow-y:auto;min-height:0;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
 .dial{position:relative;flex:none;width:var(--d);height:var(--d)}.dial svg{width:100%;height:100%;display:block}
 .dial div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.dial span{color:var(--soft);font-size:14px;margin-top:4px}
-/* Accueil */
-.home{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:178px minmax(0,1fr);gap:26px}
-.cats{display:flex;flex-direction:column}.cats button{border:0;border-top:1px solid #1e2126;border-radius:0;flex:1;max-height:66px;padding:0;text-align:left;display:flex;align-items:center;gap:12px;font-size:20px;color:var(--soft);background:none}
-.cats i{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);flex:none}.cats .cur{color:#fff}.cats .cur i{background:var(--c)}
-.cards{display:grid;grid-auto-rows:max-content;grid-template-columns:1fr 1fr;gap:0 26px;align-content:start}
-.card{border:0;border-top:1px solid #1e2126;border-radius:0;padding:12px 0;display:flex;gap:16px;align-items:center;text-align:left;min-height:104px}
-.card b{display:block;font-weight:500;font-size:19px;line-height:1.18;margin-bottom:4px}.card small{font-size:15px;color:var(--soft);display:block}.card .dial b{font:200 25px/1 var(--mono);margin:0;letter-spacing:-1px}.card .dial span{font-size:13px;margin-top:1px}
-.card>span{flex:1}.card .ck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--cy);display:flex;align-items:center;justify-content:center}.card .y{background:var(--cy)}.card .y:after{content:"";width:14px;height:7px;border:solid #000;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-2px)}
 .shop{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);gap:34px}.side{text-align:center;font-size:17px}.side .qr{width:100%;height:auto;margin-bottom:10px}
 .pick{display:flex;align-items:center;gap:8px;border-top:1px solid #1e2126;padding:6px 0;line-height:1.15}.pick span{flex:1}.pick button{width:50px;padding:0;font-size:22px}.pick .rm{width:auto;padding:0 12px;font-size:15px}.pick b{min-width:28px;text-align:center;font-size:20px}
-/* Fiche */
-.rec{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:36px}
-.top{display:flex;gap:20px;align-items:center;margin-bottom:12px}.top .dial b{font-size:46px}
-.mac{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.mac .num{font-size:25px;line-height:1.1}.mac small,.mi small{font-size:14px;color:var(--soft)}
-.mi{display:grid;grid-template-columns:118px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:16px;margin:5px 0}.mi u{height:6px;background:#1e2126;border-radius:3px;overflow:hidden}.mi u i{display:block;height:100%;background:#00afc4;border-radius:3px}.mi span:last-child{font:15px var(--mono);text-align:right}
-.por{display:flex;align-items:center;gap:8px;margin-bottom:4px}.por h2{flex:1;margin:0}.por button{width:56px;padding:0;font-size:24px}.por .num{font-size:24px;min-width:34px;text-align:center}
-.ing{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #1e2126;padding:7px 0;font-size:18px;line-height:1.2}.ing span+span{font:17px var(--mono);white-space:nowrap;color:#fff}
-.act{display:flex;gap:8px;padding:10px 0 4px;flex:none}.act button{flex:1 1 auto;padding:6px 10px}
-.colr,.rec>.scr{min-height:0}.colr{display:flex;flex-direction:column}
-/* Mode cuisine */
-.seq{display:flex;gap:4px;margin-bottom:14px;flex:none}.seq i{flex:1;height:6px;border-radius:3px;background:#1e2126}.seq .y{background:#00606b}.seq .t{background:var(--cy)}
-.cook{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 270px;gap:40px;align-items:center}.cook.solo{grid-template-columns:minmax(0,1fr)}
-.say{font-size:30px;line-height:1.28;margin:0 0 16px}.set{display:inline-block;border:1px solid var(--cy);border-radius:12px;color:#a6f5ff;background:#00252b;padding:7px 14px;font-size:20px;margin-bottom:14px}
-.q{color:var(--soft);font-size:18px}.q b{color:var(--ink);font-weight:400}
-.clock{display:flex;flex-direction:column;align-items:center;gap:12px}.clock .dial b{font-size:54px;letter-spacing:-3px}.clock .long b{font-size:40px}.clock div.r{display:flex;gap:8px}.clock .r button{white-space:nowrap;padding:6px 13px}
+.mi{display:grid;grid-template-columns:124px minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:17px;margin:9px 0}.mi u{height:6px;background:var(--f);border-radius:3px;overflow:hidden}.mi u i{display:block;height:100%;background:var(--m);border-radius:3px}.mi span:last-child{font:16px var(--mono);text-align:right}
+/* Version adulte */
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c,#262c33);flex:none}.sw{display:flex;background:var(--f);border-radius:30px;padding:4px;flex:none}.sw button{min-height:48px;padding:0 20px;font-size:18px;background:none}.sw .cur{background:#fff;color:#000;font-weight:500}
+.soir{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:34px;align-items:center}.cad{position:relative;width:min(100%,calc(100vh - 60px));aspect-ratio:1;justify-self:center}.cad svg{display:block;width:100%;height:100%}.cad>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:19px;color:var(--soft)}.cad b{font:200 min(74px,8.2vw)/1.08 var(--mono);letter-spacing:-5px;color:#fff}
+.cote{align-self:stretch;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px}.cote .sw{align-self:flex-end}.cote h1{font-size:clamp(28px,4.3vw,42px);line-height:1.08;margin-bottom:18px}.leg{display:flex;align-items:center;gap:13px;font-size:20px;margin-top:11px}.leg span:nth-child(2){flex:1}.leg .num{font-size:23px}
+.duo{display:flex;gap:10px;margin-top:10px}.duo>*{flex:1}.big{min-height:74px;border-radius:38px;font-size:24px;padding:6px 32px}.cote>div:last-child .big{width:100%}
+.phr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:25px;margin:6px 0 14px;flex:none}.phr button{font-weight:500;font-size:25px;min-height:56px;padding:4px 20px;border-radius:20px}.phr .on{background:#fff;color:#000}
+.lst{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;align-content:start}.lst button{background:none;border-radius:0;border-top:1px solid var(--line);padding:8px 0;min-height:74px;display:flex;align-items:center;gap:14px;text-align:left}.lst .num{font-size:28px;letter-spacing:-2px;width:72px;flex:none}.lst span.n{flex:1;font-size:19px;line-height:1.16}.lst small{display:block;font-size:15px;color:var(--soft);margin-top:3px}
+.ck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--cy);display:flex;align-items:center;justify-content:center}.y.ck{background:var(--cy)}.y.ck:after{content:"";width:14px;height:7px;border:solid #000;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-2px)}
+.choix{flex:1;display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start}.choix button{font-size:23px;min-height:72px;border-radius:36px;padding:6px 28px}.bas{display:flex;gap:10px;align-items:center;padding-top:10px;flex:none}.bas .sp{flex:1}
+.fic{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);grid-template-rows:minmax(0,1fr);gap:42px}.fic>.scr{min-height:0}.g4{display:flex;justify-content:space-between;gap:8px;margin:6px 0 20px}.g4 .num{font-size:40px;letter-spacing:-3px;line-height:1}.g4 small{display:block;white-space:nowrap;font-size:15px;color:var(--soft);margin-top:6px}
+.stp{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:12px}.stp>span:first-child{flex:1}.stp button{width:58px;height:58px;padding:0;font-size:28px}.stp .num{font-size:36px;letter-spacing:-2px;width:118px;text-align:center}
+.ings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.ing{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0;min-height:54px;font-size:18px;line-height:1.18}.ing span+span{flex:none;font:18px var(--mono);white-space:nowrap}
+.pil{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:minmax(0,1fr);gap:32px;align-items:center}.pil .scr{max-height:100%}.ap{display:flex;align-items:center;gap:12px;font-size:21px;color:var(--c);margin-bottom:12px}.say{font-size:42px;font-weight:500;line-height:1.14;margin:0 0 14px}.say.l{font-size:31px;line-height:1.2}.say.xl{font-size:26px;line-height:1.25}.q{color:var(--soft);font-size:18px}.q b{color:#fff;font-weight:400}
+.ou{flex:1;padding-left:8px;line-height:1.15}.cmd{display:flex;flex-direction:column;gap:10px}.cmd .big{min-height:96px;border-radius:48px;font-size:26px}.cmd .cpt{font:200 66px/1 var(--mono);letter-spacing:-4px;text-align:center}.cmd .long{font-size:48px}.cmd small{text-align:center;color:var(--soft);font-size:16px}.cmd .duo{margin:0}.cmd .duo button{padding:6px 4px}
+.pla{flex:none;position:relative;padding:20px 0 2px}.pla p{display:flex;align-items:center;margin:0 0 7px;font-size:17px;color:var(--c)}.pla p>span{width:118px;flex:none}.pla p>u{flex:1;position:relative;height:26px;border-radius:7px;background:var(--f);text-decoration:none}.pla i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--c);opacity:.34;min-width:5px}.pla i.t{opacity:1}.pla>s{position:absolute;left:118px;right:0;top:0;bottom:4px;text-decoration:none;pointer-events:none}.pla>s b{position:absolute;top:18px;bottom:0;width:3px;background:var(--g)}.pla>s em{position:absolute;top:0;font:14px/1 "Space Grotesk",sans-serif;color:var(--g);transform:translateX(-50%);white-space:nowrap}
+.prt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:44px;align-items:center}.prt>svg{width:100%;max-height:60vh}.prt h1{font-size:clamp(30px,4.6vw,46px);margin-bottom:18px}.prt p{font-size:21px;line-height:1.4;color:#d5dbe1;margin-bottom:20px}.vert{background:var(--g);color:#00281a;font-weight:500}
+/* Vue enfant */
+body.k{font-family:Andika,Roboto,sans-serif}body.k footer,body.k #tm{display:none}body.k #app{padding:22px 32px 24px}body.or{background:#ffb020;color:#1b1300}body.ve{background:var(--g);color:#00281a}
+.k h1{font-weight:700;font-size:clamp(30px,5vw,48px);line-height:1.1}.kt{display:flex;justify-content:space-between;align-items:center;gap:16px;flex:none}.kb{display:flex;justify-content:space-between;align-items:center;gap:16px;flex:none}.rd{width:74px;height:74px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#262b33;color:#fff;flex:none}.rd svg,.ok svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ok{background:var(--g);color:#00281a;font-weight:700;font-size:33px;min-height:100px;border-radius:50px;padding:0 34px 0 40px;display:flex;align-items:center;gap:16px;flex:none}.ok svg{width:48px;height:48px;stroke-width:3.2}.ok.n{background:#00281a;color:#fff}.gr{background:#262b33;color:#fff;font-size:22px;min-height:66px}.lnk{background:none;color:#c9d1da;font-size:20px;padding:0 14px 0 0}
+.as{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:center}.as button{background:none;padding:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:700;font-size:clamp(20px,3vw,29px);line-height:1.1;position:relative}.as svg{width:min(100%,calc(100vh - 320px));aspect-ratio:1}.as i{position:absolute;right:8%;top:2%;width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}.as i svg{width:28px;height:28px;fill:#e8174f}
+.pp{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}.pp>svg{width:100%;height:100%;max-height:calc(100vh - 160px)}.fa{display:flex;align-items:center;gap:18px;font-size:27px;margin-top:20px;line-height:1.2}.fa svg{width:70px;height:54px;flex:none}
+.tb{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px;padding:14px 0}.tb button{border-radius:26px;background:#20252c;color:#fff;padding:8px 10px 8px 14px;display:flex;align-items:center;gap:12px;text-align:left;position:relative}.tb button>svg{height:min(100%,118px);width:38%;flex:none}.tb b{display:block;font-size:clamp(18px,2.5vw,25px);line-height:1.12}.tb span{font-size:clamp(16px,2.1vw,21px);line-height:1.15}.tb .y{background:#0d4a31}.tb .y i{position:absolute;top:9px;right:9px;width:42px;height:42px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center}.tb i svg{width:28px;height:28px;stroke:#00281a;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nt{font-size:24px}.nt b{white-space:nowrap}.nt u{text-decoration:none}.pts{display:flex;gap:9px}.pts i{width:17px;height:17px;border-radius:9px;background:#39414c}.pts .y{background:var(--g)}.pts .t{width:34px}.ge{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:34px;align-items:center}.ge svg{width:100%;height:100%}.ge h1{font-size:clamp(32px,5.4vw,54px);line-height:1.14}.ge b{color:#ffc21a}
+.gd{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr);gap:36px;align-items:center}.gd>svg{width:100%;height:100%;max-height:46vh}.gd h1{font-size:clamp(36px,6vw,60px)}.gd p{font-size:26px;line-height:1.25;margin:10px 0 16px}.gd .nb{background:#1b1300;color:#fff;border-radius:22px;padding:15px 22px;font-size:20px;line-height:1.35}.gd .nb b{color:#ffb020}
+.hold{position:relative;overflow:hidden;touch-action:none;border:4px solid currentColor;background:none;color:#1b1300;font-weight:700;font-size:27px;min-height:92px;border-radius:50px;width:100%}.hold i{position:absolute;inset:0 auto 0 0;width:0;background:#fff;transition:width .15s linear}.hold span{position:relative}body.h .hold i{width:100%;transition:width 1.4s linear}.gr.hold{width:auto;min-height:66px;font-size:20px;border:0;color:#fff;background:#262b33;padding:0 26px}.gr.hold i{background:#5b6672}
+.at{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:center}.an{position:relative;width:min(100%,calc(100vh - 60px));aspect-ratio:1}.an>svg{position:absolute;inset:0;width:100%;height:100%}.an>svg+svg{inset:14%;width:72%;height:72%}.mn{font-size:30px;line-height:1.1}.mn b{font-size:min(150px,16vw);line-height:.95;margin-right:14px}.mn p{font-size:27px;line-height:1.25;margin-top:16px}
+.fc{display:flex;gap:16px;margin:16px 0 22px}.fc button{background:#fff;color:#00281a;border-radius:30px;width:160px;height:172px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:25px}.fc svg{width:94px}.fc .y{outline:6px solid #00281a}
 /* Courses et guide */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:0 34px;align-content:start}
-.chk{display:flex;gap:14px;align-items:center;width:100%;border:0;border-top:1px solid #1e2126;border-radius:0;padding:4px 0;text-align:left;min-height:48px}.chk i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--cy)}.chk span{flex:1;line-height:1.15}.chk em{font:16px var(--mono);white-space:nowrap}.chk.d{color:#7d8996}.chk.d i{background:var(--cy)}.chk.d span{text-decoration:line-through}
+.chk{display:flex;gap:14px;align-items:center;width:100%;border:0;border-top:1px solid #1e2126;border-radius:0;padding:4px 0;text-align:left;min-height:48px}.chk{background:none}.chk i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--cy)}.chk span{flex:1;line-height:1.15}.chk em{font:16px var(--mono);white-space:nowrap}.chk.d{color:#7d8996}.chk.d i{background:var(--cy)}.chk.d span{text-decoration:line-through}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.sec{margin-bottom:18px}.sec p{font-size:17px}
 .kv{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #1e2126;padding:7px 0;font-size:17px;line-height:1.25}.kv span:last-child{text-align:right;color:var(--soft)}
 .qrv{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center;font-size:20px}.qr{height:min(440px,calc(100vh - 130px));display:block;border-radius:8px}
-#tm{display:flex;gap:8px;flex:none;overflow-x:auto;padding:0 24px}#tm:not(:empty){padding-bottom:6px}#tm button{border-color:#00606b;font-size:16px;white-space:nowrap;min-height:46px}#tm .num{font-weight:400;color:#a6f5ff}
+#tm{display:flex;gap:8px;flex:none;overflow-x:auto;padding:0 24px}#tm:not(:empty){padding-bottom:6px}#tm button{background:#0d3a45;font-size:16px;white-space:nowrap;min-height:46px}#tm .num{font-weight:400;color:#a6f5ff}
 footer{min-height:24px;flex:none;padding:0 24px;font-size:13px;color:#8b96a3;display:flex;justify-content:space-between;gap:12px}
-#ring{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#00252b;padding:24px;gap:18px;z-index:3}#ring.open{display:flex}#ring p{font-size:40px;line-height:1.15;margin:0;max-width:800px}#ring button{font-size:24px;min-height:76px;padding:0 50px;background:#000}
+#ring{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#00252b;padding:24px;gap:18px;z-index:3}#ring.open{display:flex}#ring p{font-size:40px;line-height:1.15;margin:0;max-width:800px}#ring button{font-size:24px;min-height:76px;padding:0 50px}#ring.kid{background:#ffb020;color:#1b1300;font-family:Andika,sans-serif}#ring.kid p{font-weight:700;font-size:58px}#ring.kid .hold{width:min(560px,100%);padding:0 20px}#ring.kid svg{width:150px;height:160px}
 touch-controls{display:none!important;pointer-events:none!important}
 @media(max-width:1000px){.bar button,.bar a.b{padding:6px 11px;font-size:16px}}
 @media(max-width:760px){
-html,body{height:auto}body{min-height:100vh}#app{padding:14px 16px 90px}.scr{overflow:visible}.bar{flex-wrap:wrap}.bar h1{flex-basis:100%}.bar button,.bar a.b{flex:1 1 auto;font-size:16px;padding:6px 10px}
-.home,.rec,.two,.qrv,.shop{display:block}.side{margin:20px 0}.pick{flex-wrap:wrap}.pick span{flex-basis:100%}.pick b{flex:1}.cook{display:flex;flex-direction:column;align-items:stretch;gap:20px}.cards{grid-template-columns:1fr}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-bottom:12px}.cats button{min-height:46px;font-size:18px}
-.colr{margin-top:20px}.act{flex-wrap:wrap}.say{font-size:24px}.qr{width:100%;height:auto;margin-top:14px}
-.act.nav{position:sticky;bottom:52px;background:#000;padding:10px 0}
-#tm{position:fixed;left:0;right:0;bottom:0;background:#000;padding:0 16px}#tm:not(:empty){padding:6px 16px 8px}footer{padding:0 16px 60px;flex-wrap:wrap}#ring p{font-size:28px}}
+html,body{height:auto}body{min-height:100vh}#app{padding:14px 16px 90px}.scr{overflow:visible}.bar{flex-wrap:wrap}.bar h1{flex-basis:100%}.bar button,.bar a.b{flex:1 1 auto;font-size:16px;padding:6px 12px}.bar .sw,.bar .sw button{flex:none}
+.two,.qrv,.shop,.soir,.fic,.pil,.prt,.pp,.ge,.gd,.at{display:flex;flex-direction:column;align-items:stretch;gap:20px}.side{margin:20px 0}.pick{flex-wrap:wrap}.pick span{flex-basis:100%}.pick b{flex:1}
+.ou{order:9;flex-basis:100%;padding:0}.bar .ou+.sw{margin-left:auto}.nt u{display:none}.cad,.an{width:min(100%,380px);align-self:center}.cad b{font-size:54px}.cote>.sw{order:-1}.lst,.ings{grid-template-columns:1fr}.say{font-size:30px}.say.l{font-size:25px}.say.xl{font-size:22px}.qr{width:100%;height:auto;margin-top:14px}.bas{flex-wrap:wrap}.g4 .num{font-size:30px}.pla p>span{width:96px;font-size:15px}.pla>s{left:96px}
+#tm{position:fixed;left:0;right:0;bottom:0;background:#000;padding:0 16px}#tm:not(:empty){padding:6px 16px 8px}footer{padding:0 16px 60px;flex-wrap:wrap}#ring p{font-size:28px}#ring.kid p{font-size:40px}
+body.k #app{padding:16px 16px 24px;min-height:100vh;gap:14px}.as{grid-template-columns:1fr 1fr;align-items:start;flex:none}.as svg{width:100%}.pp>svg,.ge svg,.gd>svg{height:auto;max-height:42vh}.tb{grid-template-columns:1fr;grid-auto-rows:96px;flex:none}.tb button>svg{width:84px}.ok{font-size:26px;min-height:84px;padding:0 24px 0 28px}.fa{font-size:22px}.kb{margin-top:auto}.hold{font-size:22px}.mn b{font-size:110px}.prt>svg{width:60%;align-self:center}.prt .duo{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"></div><div id="tm"></div>
 <footer><span id="clock"></span><span id="diag"></span></footer>
 <div id="ring" role="alertdialog" aria-modal="true" aria-label="Minuteur terminé"></div>
-<script src="recipes.js?v=7"></script><script src="nutri.js?v=7"></script><script src="qr.js"></script>
+<script src="recipes.js?v=8"></script><script src="nutri.js?v=8"></script><script src="enfants.js?v=8"></script><script src="dessins.js?v=8"></script><script src="qr.js"></script>
 <script>
 {
 const { CATS, ING, REC } = Data, { COLS, N } = Nutri, $ = id => document.getElementById(id), K = 'recettes-nest-v1';
-const demo = !!window.DEMO, hub = /CrKey/.test(navigator.userAgent), COL = { matin: '#C98500', express: '#F0386B', mijote: '#8F6BFF', vege: '#1FA866', snack: '#4D8DFF', dessert: '#D55BB0', boulange: '#00AFC4', patisserie: '#E0785A' };
+const demo = !!window.DEMO, hub = /CrKey/.test(navigator.userAgent);
 const DEV = { m: 'Multicuiseur', a: 'Air fryer' }, by = Object.fromEntries(REC.map(r => [r.id, r]));
 /* Apports de référence : règlement UE 1169/2011, annexe XIII. */
 const REF = { fe: ['Fer', 14, 'mg'], zn: ['Zinc', 10, 'mg'], mg: ['Magnésium', 375, 'mg'], k: ['Potassium', 2000, 'mg'], ca: ['Calcium', 800, 'mg'], b12: ['Vitamine B12', 2.5, 'µg'], b9: ['Vitamine B9', 200, 'µg'], b6: ['Vitamine B6', 1.4, 'mg'], c: ['Vitamine C', 80, 'mg'], a: ['Vitamine A', 800, 'µg'], d: ['Vitamine D', 5, 'µg'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), fr = (n, d = 0) => n.toFixed(d).replace('.', ',');
 
 /* ---------- Mémoire de l'écran ---------- */
-let S = { fav: [], cart: {}, tick: {}, por: {}, tm: [] }, memOK = true;
+const { KIDS, DIT } = Enfants, KID = Object.keys(KIDS);
+let S = { fav: [], cart: {}, tick: {}, por: {}, tm: [], avis: {}, voix: 1 }, memOK = true;
 try {
   const o = JSON.parse(localStorage.getItem(K) || '{}'), ob = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, n = v => Math.min(12, Math.max(1, Math.round(+v) || 1));
   S.fav = (Array.isArray(o.fav) ? o.fav : []).filter(i => by[i]);
   for (const k of ['cart', 'por']) for (const i in ob(o[k])) if (by[i]) S[k][i] = n(o[k][i]);
   for (const i in ob(o.tick)) if (ING[i]) S.tick[i] = 1;
+  for (const i in ob(o.avis)) if (KIDS[i]) S.avis[i] = o.avis[i] ? 1 : 0;
+  S.voix = o.voix === 0 ? 0 : 1;
   S.tm = (Array.isArray(o.tm) ? o.tm : []).filter(t => t && by[t.id] && by[t.id].e[t.n] && (t.end > Date.now() - 36e5 || t.left > 0));
 } catch (e) { memOK = false; }
 /* Dans l'app Android, chaque minuteur devient une alarme du téléphone. */
@@ -94,7 +108,7 @@ const save = () => { alarms(); try { localStorage.setItem(K, JSON.stringify(S));
 /* ---------- Calculs ---------- */
 const nut = r => { if (r.n) return r.n; const t = { }; COLS.forEach((c, i) => { t[c] = r.i.reduce((s, [k, g]) => s + N[k][i] * g / 100, 0) / r.s; }); return r.n = t; };
 const devs = r => [...new Set(r.e.map(e => e.d).filter(Boolean))].sort().reverse();
-const total = r => r.p + r.k, dur = m => m < 60 ? m + '\u00a0min' : Math.floor(m / 60) + '\u00a0h' + (m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : '');
+dur = m => m < 60 ? m + '\u00a0min' : Math.floor(m / 60) + '\u00a0h' + (m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : '');
 const por = r => S.por[r.id] || r.s;
 function qty(k, g) {
   const a = ING[k], u = a[2];
@@ -109,40 +123,129 @@ function basket() {
   const o = {}; Object.keys(ING).forEach(k => { if (t[k] && ING[k][1]) (o[ING[k][1]] = o[ING[k][1]] || []).push([k, ...(ING[k][2] ? qty(k, Math.ceil(t[k] / ING[k][2] - .01) * ING[k][2]) : qty(k, t[k]))]); }); return o;
 }
 
+/* ---------- Qui travaille quand ----------
+   Chaque étape est placée sur une ligne de temps : « a » début, « b » fin, en minutes. Les préparations se partagent le temps qui reste, pour retomber sur la durée annoncée.
+   Les attentes de plus de 30 min sans appareil (repos, pousse, marinade) sont laissées de côté. C'est une estimation. */
+const AUTO = 35, PLAN = {
+  saumonmiso: [[0, 5, 40], [5, 10], [26, 31], [31, 40], [40, 45]], tofu: [[0, 4, 37], [4, 14], [14, 22], [22, 37], [30, 38], [39, 45]], rizcanton: [[0, 10, 35], [22, 34], [45, 50]],
+  cabillaud: [[0, 10], [10, 32], [12, 22], [22, 35], [32, 37]], kefta: [[0, 2], [2, 15], [15, 26], [16, 22], [26, 31]], dal: [[0, 10], [10, 41], [28, 38], [41, 43], [43, 52]], lentilles: [[0, 12], [12, 52], [38, 48], [52, 57], [57, 62]]
+};
+const PAR = /pendant ce temps|entre deux tours/i, FIN = /dernières minutes|avant la fin/i;
+function plan(r) {
+  if (r.pl) return r.pl; const W = PLAN[r.id], L = [];
+  if (W) r.e.forEach((e, n) => { const [a, b, c] = W[n]; L.push({ n, a, b: c ? a + c : b, d: e.d, h: e.d ? Math.min(c ? b - a : 2, b - a) : 0, w: !e.d }); });
+  else {
+    const skip = e => !e.d && e.m >= 30, par = e => !e.d && (PAR.test(e.t) || FIN.test(e.t)), fix = r.e.reduce((s, e) => s + (skip(e) || par(e) ? 0 : e.m || (e.d ? AUTO : 0)), 0), np = r.e.filter(e => !e.d && !e.m && !par(e)).length, sh = np ? Math.max(2, (r.p + r.k - fix) / np) : 0, pre = np ? 0 : Math.max(0, r.p + r.k - fix);
+    let t = pre, dv = null; if (pre) L.push({ n: 0, a: 0, b: pre, w: true });
+    r.e.forEach((e, n) => {
+      if (skip(e)) return; const m = e.m || (e.d ? AUTO : sh);
+      if (par(e) && dv) { const a = FIN.test(e.t) ? Math.max(dv.a, dv.b - m) : dv.a; L.push({ n, a, b: Math.min(a + m, Math.max(dv.b, a + 4)), w: true, d: '' }); return; }
+      const q = { n, a: t, b: t + m, d: e.d, h: e.d ? Math.min(e.s && /Crust/.test(e.s) ? m : 2, m) : 0, w: !e.d && !e.m }; L.push(q); t += m; if (e.d) dv = q;
+    });
+  }
+  const moi = []; for (const q of L) if (q.w) moi.push([q.a, q.b, q.n]); else if (q.h) moi.push([q.a, q.a + q.h, q.n]);
+  moi.sort((x, y) => x[0] - y[0]); const u = []; for (const [a, b] of moi) { const z = u[u.length - 1]; if (z && a <= z[1] + .01) z[1] = Math.max(z[1], b); else u.push([a, b]); }
+  const ln = d => L.filter(q => q.d === d).map(q => [q.a, q.b, q.n]), som = A => Math.round(A.reduce((s, [a, b]) => s + b - a, 0));
+  return r.pl = { fin: Math.max(1, Math.round(Math.max(...L.map(q => q.b)))), moi, m: ln('m'), a: ln('a'), tm: { moi: som(u), m: som(ln('m')), a: som(ln('a')) }, u, de: n => (L.find(q => q.n === n) || { a: 0 }).a };
+}
+const total = r => plan(r).fin, hm = d => d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'), cinq = (d = new Date()) => new Date(Math.ceil(d / 3e5) * 3e5), crt = m => m < 100 ? String(m) : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : '');
+
+/* ---------- Voix ----------
+   Phrases enregistrées à l'avance dans voix/, nommées d'après leur texte. Rien n'est synthétisé ici, rien n'est envoyé. */
+const son = new Audio(); let dit = 0;
+const tais = () => { clearTimeout(dit); try { son.pause(); } catch (e) {} };
+function parle(t, force) { tais(); if (!t || !(S.voix || force) || demo) return; son.src = 'voix/' + Enfants.cle(Enfants.phrase(t)) + '.mp3'; son.play().catch(() => {}); }
+
 /* ---------- Briques ---------- */
 const btn = (act, label, cls, x) => `<button data-do="${act}" class="${cls || ''}" ${x || ''}>${label}</button>`;
-const TICKS = Array.from({ length: 60 }, (_, i) => { const a = i * 6 * Math.PI / 180, r = i % 5 ? 59 : 55, x = Math.sin(a), y = -Math.cos(a); return `M${(66 + r * x).toFixed(1)} ${(66 + r * y).toFixed(1)}L${(66 + 65 * x).toFixed(1)} ${(66 + 65 * y).toFixed(1)}`; });
-const dial = (d, lit, c, big, sub, w = 2) => `<div class="dial" style="--d:${d}px"><svg viewBox="0 0 132 132" stroke-width="${w}" aria-hidden="true"><path stroke="#2b353e" d="${TICKS.slice(lit).join('') || 'M0 0'}"/><path stroke="${c}" d="${TICKS.slice(0, lit).join('') || 'M0 0'}"/></svg><div><b class="num">${big}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
+const hp = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke-width="2"/><path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11" stroke-width="2"/></svg>', ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, AV = ic('M5 12h14M13 6l6 6-6 6'), AR = ic('M19 12H5M11 6l-6 6 6 6'), VU = ic('M5 13l5 5 9-11'), CO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 13z"/></svg>';
+const dot = c => `<i class="dot" style="--c:${c}"></i>`, sw = () => `<div class="sw"><button class="cur" aria-current="true" data-do="rien">Adulte</button>${btn('prete', 'Enfant')}</div>`;
+const arc = (r, a, b, n) => { const p = m => { const t = m / n * 2 * Math.PI; return (250 + Math.sin(t) * r).toFixed(1) + ' ' + (250 - Math.cos(t) * r).toFixed(1); }; return `M${p(a)}A${r} ${r} 0 ${b - a > n / 2 ? 1 : 0} 1 ${p(Math.min(b, a + n * .999))}`; };
+const raies = (r1, r2, n, a, b) => { let d = ''; for (let i = a; i < b; i++) { const t = i / n * 2 * Math.PI, x = Math.sin(t), y = -Math.cos(t); d += `M${(250 + x * r1).toFixed(1)} ${(250 + y * r1).toFixed(1)}L${(250 + x * r2).toFixed(1)} ${(250 + y * r2).toFixed(1)}`; } return d; };
+/* Jusqu'à une heure, le cadran est une montre : les arcs tombent sur les vraies minutes. Au-delà, un tour complet = toute la recette. */
+function cadran(r, d0, mid) {
+  const P = plan(r), h = P.fin <= 60, n = h ? 60 : P.fin, o = h ? d0.getMinutes() : 0, L = [[206, '#fff', P.u], [178, '#22d3ff', P.m], [150, '#ff9d3d', P.a]], e = (h ? (o + P.fin) % 60 : 0);
+  return `<div class="cad"><svg viewBox="0 0 500 500" role="img" aria-label="Toi ${P.tm.moi} min, multicuiseur ${P.tm.m} min, air fryer ${P.tm.a} min" fill="none"><path stroke="#4a545f" stroke-width="2.500" d="${raies(236, 246, 60, 0, 60)}"/>${L.map(([q, c, A]) => `<circle cx="250" cy="250" r="${q}" stroke="#171b20" stroke-width="16"/>${A.map(([a, b]) => { const g = Math.min(n * .004, (b - a) / 5); return `<path stroke="${c}" stroke-width="16" d="${arc(q, o + a + g, o + b - g, n)}"/>`; }).join('')}`).join('')}<path stroke="#39e08f" stroke-width="5" d="${raies(132, 248, n, e, e + 1)}"/></svg><div>${mid}</div></div>`;
+}
 
 /* ---------- Écrans ---------- */
-let v = { t: 'home', cat: 'tout', f: {} }, home = v;
-function vHome() {
-  const f = v.f, L = REC.filter(r => (v.cat === 'tout' || r.c === v.cat) && (!f.m && !f.a || devs(r).some(d => f[d])) && (!f.q || total(r) <= 30 && !r.r) && (!f.fav || S.fav.includes(r.id)));
-  const n = Object.keys(S.cart).length;
-  return `<div class="bar"><h1>${v.sel ? 'Coche tes recettes' : 'Nest Cooker'}</h1>${btn('f:m', 'Multicuiseur', f.m ? 'on' : '', `aria-pressed="${!!f.m}"`)}${btn('f:a', 'Air fryer', f.a ? 'on' : '', `aria-pressed="${!!f.a}"`)}${btn('f:q', '30 min max', f.q ? 'on' : '', `aria-pressed="${!!f.q}"`)}${btn('f:fav', 'Favoris', f.fav ? 'on' : '', `aria-pressed="${!!f.fav}"`)}${v.sel ? btn('go:courses', 'Liste et QR code' + (n ? ' ' + n : ''), n ? 'on' : 'go') + btn('unpick', 'Fermer') : btn('go:courses', 'Courses' + (n ? ' ' + n : ''), 'go') + btn('go:guide', 'Guide')}${v.sel || hub || demo || self !== top ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}</div>
-<div class="home"><div class="cats">${[['tout', 'Tout']].concat(CATS).map(([c, l]) => `<button data-do="cat:${c}" class="${v.cat === c ? 'cur' : ''}" aria-pressed="${v.cat === c}" style="--c:${COL[c] || '#e6edf3'}"><i></i>${l}</button>`).join('')}</div>
-<div class="cards scr" id="list">${L.map(r => { const m = total(r); return `<button class="card" ${v.sel ? `data-do="pk:${r.id}" role="checkbox" aria-checked="${!!S.cart[r.id]}"` : `data-do="open:${r.id}"`}>${dial(82, Math.min(60, m), COL[r.c], r.nn ? r.nn : m < 60 ? m : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), r.nn ? 'jours' : m < 60 ? 'min' : '')}<span><b>${r.t}</b><small>${r.nn ? 'La base du pain au levain' : `${fr(nut(r).p)} g de protéines${r.u ? ' par ' + r.u : ''}`}</small><small>${devs(r).map(d => DEV[d]).join(' + ') || 'Sans cuisson'}${r.r ? ', + ' + r.r : ''}</small></span>${v.sel ? `<i class="ck ${S.cart[r.id] ? 'y' : ''}"></i>` : ''}</button>`; }).join('') || `<p class="soft">${f.fav && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Aucune recette avec ces filtres. Enlève un filtre ou choisis Tout.'}</p>`}</div></div>`;
-}
-function vRec() {
-  const r = by[v.id], n = nut(r), p = por(r), mi = Object.keys(REF).map(k => [k, n[k] / REF[k][1] * 100]).filter(x => x[1] >= 15).sort((a, b) => b[1] - a[1]).slice(0, 6), fav = S.fav.includes(r.id), inC = S.cart[r.id];
-  return `<div class="bar"><h1>${r.t}</h1>${btn('fav', fav ? 'Favori ajouté' : 'Favori', fav ? 'on' : '')}${r.c === 'boulange' && r.id !== 'levain' ? btn('open:levain', 'Mon levain') : ''}${btn('go:video', 'Vidéo')}${btn('back', 'Retour')}</div>
-<div class="rec"><div class="scr"><div class="top">${r.nn ? dial(128, 60, COL[r.c], r.nn, 'jours') : dial(128, Math.min(60, Math.round(n.p)), COL[r.c], Math.round(n.p), 'g protéines')}<div><p>${r.w}</p><p class="soft" style="margin:0">Préparation ${dur(r.p)}${r.k ? ', cuisson ' + dur(r.k) : ''}${r.r ? ', + ' + r.r : ''}</p></div></div>
-${r.nn ? '' : `<div class="mac">${[['kcal', n.kcal, ''], ['glucides', n.g, ' g'], ['lipides', n.l, ' g'], ['fibres', n.f, ' g']].map(([l, x, u]) => `<div><div class="num">${Math.round(x)}${u}</div><small>${l}</small></div>`).join('')}</div>
-${mi.map(([k, x]) => `<div class="mi"><span>${REF[k][0]}</span><u><i style="width:${Math.min(100, x)}%"></i></u><span>${x > 199 ? '×' + fr(x / 100, 1) : Math.round(x) + ' %'}</span></div>`).join('')}${n.o3 >= .25 ? `<div class="kv"><span>Oméga-3 EPA + DHA</span><span>${fr(n.o3, 1)} g</span></div>` : ''}<p class="soft" style="font-size:14px;margin-top:8px">Par ${r.u || 'portion'}${mi.length ? ', ' : '. '}${mi.length ? 'en part des apports de référence. ' : ''}Calcul sur ingrédients crus.</p>`}</div>
-<div class="colr"><div class="por"><h2>Pour ${unit(r, p)}</h2>${btn('por:-1', '−', '', 'aria-label="Une portion de moins"')}${btn('por:1', '+', '', 'aria-label="Une portion de plus"')}</div>
-<div class="scr" id="ings">${r.i.map(([k, g]) => { const q = qty(k, g * p / r.s); return `<div class="ing"><span>${q[0]}</span><span>${q[1]}</span></div>`; }).join('')}<div class="ing"><span class="soft">${p !== r.s ? `Pour ${unit(r, r.s)}, à adapter : ` : ''}${r.x.join(', ')}</span></div><p class="soft" style="margin-top:8px">${r.tip}</p><p class="soft">Conservation : ${r.keep[0].toLowerCase() + r.keep.slice(1)}</p></div>
-<div class="act">${btn('cart', inC ? 'Dans les courses' : 'Ajouter aux courses', inC ? 'on' : '')}${btn('cook', 'Cuisiner', 'go')}</div></div></div>`;
-}
+let v = { t: 'home' }, home = v;
 const tmr = (id, n) => S.tm.find(t => t.id === id && t.n === n), left = t => t.left > 0 ? t.left : Math.max(0, Math.ceil((t.end - Date.now()) / 1000));
 const mmss = s => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-function vCook() {
-  const r = by[v.id], n = v.n, e = r.e[n], p = por(r), t = tmr(r.id, n), sec = t ? left(t) : (e.m || 0) * 60, tot = t ? t.tot : sec;
-  const q = (e.i || []).map(k => { const x = r.i.find(y => y[0] === k), a = qty(k, x[1] * p / r.s); return `<b>${a[1]}</b> ${a[0]}`; }).join(', ');
-  const tm = e.m ? `<div class="clock" id="ck"><div class="${sec >= 3600 ? 'long' : ''}">${dial(250, tot ? Math.round(sec / tot * 60) : 0, '#00e5ff', mmss(sec), t ? (t.left > 0 ? 'en pause' : 'en cours') : 'minuteur', 1.4)}</div><div class="r">${t ? btn('tm:toggle', t.left > 0 ? 'Reprendre' : 'Pause', 'go') + btn('tm:plus', '+1 min') + btn('tm:stop', 'Arrêter') : btn('tm:start', 'Lancer ' + dur(e.m), 'go')}</div></div>` : '';
-  return `<div class="bar"><h1>${r.t}</h1><span class="soft">Étape ${n + 1} sur ${r.e.length}</span>${btn('back', 'Fermer')}</div><div class="seq" aria-hidden="true">${r.e.map((_, i) => `<i class="${i < n ? 'y' : i === n ? 't' : ''}"></i>`).join('')}</div>
-<div class="cook ${tm ? '' : 'solo'}"><div class="scr" style="max-height:100%">${e.d ? `<div class="set">${DEV[e.d]} : ${e.s}</div>` : ''}<p class="say">${e.t}</p>${q ? `<p class="q">Quantités totales : ${q}</p>` : ''}${n === 0 && r.x.length ? `<p class="q">À sortir aussi : ${r.x.join(', ')}</p>` : ''}</div>${tm}</div>
-<div class="act nav">${n ? btn('step:-1', 'Précédent') : ''}${n < r.e.length - 1 ? btn('step:1', 'Étape suivante', 'go') : btn('end', 'C’est prêt', 'go')}</div>`;
+const F = { t: 3, d: 0, c: '' }, FT = [[30, '30 minutes'], [45, '45 minutes'], [60, '1 heure'], [1e9, 'tout mon temps']], FD = ['les deux appareils', 'le multicuiseur seul', 'l’air fryer seul'], FC = [['', 'tout'], ['fav', 'mes favoris'], ['matin', 'un petit-déjeuner'], ['express', 'vite fait'], ['mijote', 'un plat mijoté'], ['vege', 'végétarien'], ['enfant', 'un plat d’enfant'], ['snack', 'un en-cas'], ['dessert', 'un dessert'], ['boulange', 'du pain'], ['patisserie', 'de la pâtisserie']];
+/* Même choix que l'accueil de la Nest, pour proposer le même plat. */
+function idee() { const D = new Date(), h = D.getHours(), c = h < 10 || h >= 22 ? ['matin'] : h >= 14 && h < 17 ? ['snack', 'patisserie'] : ['express', 'mijote', 'vege'], R = REC.filter(r => c.includes(r.c) && !r.r && !r.acc && (h < 18 || r.p + r.k <= 60)); return [R[(D.getDate() * 5 + D.getMonth()) % R.length], h < 10 || h >= 22 ? 'Petit-déjeuner' : h < 14 ? 'Ce midi' : h < 17 ? 'Une petite faim' : 'Ce soir']; }
+function vHome() {
+  const [r, q] = idee(), P = plan(r), d0 = cinq(), fin = new Date(+d0 + P.fin * 6e4), n = Object.keys(S.cart).length, sert = k => P[k].map(([, , i]) => r.e[i].s.split(',')[0]).filter((x, i, a) => a.indexOf(x) === i && !/°C/.test(x)).join(', ');
+  const leg = (c, l, m) => m ? `<div class="leg">${dot(c)}<span>${l}</span><span class="num">${dur(m)}</span></div>` : '';
+  return `<div class="soir">${cadran(r, d0, `<span>À table</span><b>${hm(fin)}</b><span>si tu pars à ${hm(d0)}</span>`)}<div class="cote">${sw()}<div><p class="soft" style="font-size:20px">${q}</p><h1>${r.t}</h1>${leg('#fff', 'Toi', P.tm.moi)}${leg('var(--m)', 'Multicuiseur', P.tm.m)}${leg('var(--a)', 'Air fryer', P.tm.a)}</div><div>${btn('open:' + r.id, 'Cuisiner', 'go big')}<div class="duo">${btn('go:plats', 'Autre plat')}${btn('go:courses', 'Courses' + (n ? ' ' + n : ''))}</div></div></div></div>`;
 }
+function vPlats() {
+  const L = REC.filter(r => total(r) <= FT[F.t][0] && (!F.d || devs(r).join() === (F.d === 1 ? 'm' : 'a')) && (!F.c || (F.c === 'fav' ? S.fav.includes(r.id) : r.c === F.c))), n = Object.keys(S.cart).length, pil = (k, l) => btn('ask:' + k, l, v.ask === k ? 'on' : '', `aria-expanded="${v.ask === k}"`);
+  const ch = v.ask && { t: FT.map(x => x[1]), d: FD, c: FC.map(x => x[1]) }[v.ask], cur = v.ask && (v.ask === 'c' ? FC.findIndex(x => x[0] === F.c) : F[v.ask]);
+  return `<div class="bar"><h1>${v.sel ? 'Coche tes recettes' : 'Qu’est-ce qui te va ?'}</h1>${v.sel ? '' : sw()}</div><div class="phr"><span>J’ai</span>${pil('t', FT[F.t][1])}<span>avec</span>${pil('d', FD[F.d])}<span>et envie de</span>${pil('c', FC.find(x => x[0] === F.c)[1])}</div>
+${ch ? `<div class="choix">${ch.map((l, i) => btn(`set:${v.ask}:${i}`, l, i === cur ? 'on' : '')).join('')}</div>` : `<div class="lst scr" id="list">${L.map(r => `<button ${v.sel ? `data-do="pk:${r.id}" role="checkbox" aria-checked="${!!S.cart[r.id]}"` : `data-do="open:${r.id}"`}><span class="num">${r.nn ? r.nn + ' j' : crt(total(r))}</span><span class="n">${r.t}<small>${r.nn ? 'La base du pain au levain' : `${Math.round(nut(r).p)} g de protéines${r.u ? ' par ' + r.u : ''}${r.r ? ', + ' + r.r : ''}`}</small></span>${v.sel ? `<i class="ck ${S.cart[r.id] ? 'y' : ''}"></i>` : dot(devs(r).includes('m') ? 'var(--m)' : '#262c33') + dot(devs(r).includes('a') ? 'var(--a)' : '#262c33')}</button>`).join('') || `<p class="soft">${F.c === 'fav' && !S.fav.length ? 'Aucun favori. Ouvre une recette et touche Favori.' : 'Rien avec ces choix. Touche un des trois mots blancs pour élargir.'}</p>`}</div>`}
+<div class="bas">${v.sel ? btn('unpick', 'Fermer') : btn('back', 'Retour')}<span class="sp"></span>${v.sel ? btn('go:courses', 'Liste et QR code' + (n ? ' ' + n : ''), 'go') : `<span class="leg" style="margin:0">${dot('var(--m)')}Multicuiseur&nbsp; ${dot('var(--a)')}Air fryer</span><span class="sp"></span>${hub || demo || self !== top ? '' : '<a class="b" href="./">Envoyer sur la Nest</a>'}${btn('go:guide', 'Guide')}`}</div>`;
+}
+function vRec() {
+  const r = by[v.id], n = nut(r), p = por(r), fav = S.fav.includes(r.id), inC = S.cart[r.id], lib = !r.r && !r.nn && total(r) < 300, deb = Math.max(+cinq(), v.fin ? v.fin - total(r) * 6e4 : 0), fin = new Date(deb + total(r) * 6e4);
+  const mi = Object.keys(REF).map(k => [k, n[k] / REF[k][1] * 100]).filter(x => x[1] >= 15).sort((a, b) => b[1] - a[1]).slice(0, 7), nb = (x, l) => `<div><div class="num">${Math.round(x)}</div><small>${l}</small></div>`;
+  return `<div class="bar"><h1>${r.t}</h1>${btn('fav', fav ? 'Favori ajouté' : 'Favori', fav ? 'on' : '')}${sw()}</div>
+<div class="fic"><div class="scr"><p style="font-size:19px">${r.w}</p>${r.nn ? '' : `<div class="g4">${nb(n.p, 'g protéines')}${nb(n.kcal, 'kcal')}${nb(n.g, 'g glucides')}${nb(n.l, 'g lipides')}</div>`}
+<div class="stp"><span>Pour</span>${btn('por:-1', '−', '', 'aria-label="Une portion de moins"')}<span class="num">${p}</span>${btn('por:1', '+', '', 'aria-label="Une portion de plus"')}</div>
+${lib ? `<div class="stp"><span>À table à</span>${btn('heure:-15', '−', '', 'aria-label="Quinze minutes plus tôt"')}<span class="num">${hm(fin)}</span>${btn('heure:15', '+', '', 'aria-label="Quinze minutes plus tard"')}</div><p class="soft">On commence à <span style="color:#fff">${hm(new Date(deb))}</span>, ${dur(total(r))} en tout.</p>` : `<p class="soft">Préparation ${dur(r.p)}${r.k ? ', cuisson ' + dur(r.k) : ''}${r.r ? ', + ' + r.r : ''}.</p>`}${r.nn ? '' : `<p class="soft" style="font-size:16px">Nutrition par ${r.u || 'portion'}.</p>`}</div>
+<div class="scr" id="ings">${v.det ? `${mi.map(([k, x]) => `<div class="mi"><span>${REF[k][0]}</span><u><i style="width:${Math.min(100, x)}%"></i></u><span>${x > 199 ? '×' + fr(x / 100, 1) : Math.round(x) + ' %'}</span></div>`).join('')}${r.nn ? '' : `<p class="soft" style="font-size:16px">${mi.length ? 'Part des apports de référence, par ' + (r.u || 'portion') + '. ' : ''}${Math.round(n.f)} g de fibres${n.o3 >= .25 ? `, ${fr(n.o3, 1)} g d’oméga-3 EPA + DHA` : ''}. Calcul sur ingrédients crus.</p>`}<p style="margin-top:14px">${r.tip}</p><p class="soft">Conservation : ${r.keep[0].toLowerCase() + r.keep.slice(1)}</p><div class="duo" style="max-width:420px">${btn('go:video', 'Vidéo')}${r.c === 'boulange' && r.id !== 'levain' ? btn('open:levain', 'Mon levain') : ''}</div>` : `<div class="ings">${r.i.map(([k, g]) => { const q = qty(k, g * p / r.s); return `<div class="ing"><span>${q[0]}</span><span>${q[1]}</span></div>`; }).join('')}</div><p class="soft" style="margin-top:12px">${p !== r.s ? `Pour ${unit(r, r.s)}, à adapter : ` : ''}${r.x.join(', ')}</p>`}</div></div>
+<div class="bas">${btn('back', 'Retour')}${btn('det', v.det ? 'Ingrédients' : 'Détails')}<span class="sp"></span>${btn('cart', inC ? 'Dans les courses' : 'Ajouter aux courses', inC ? 'on' : '')}${btn('cook', 'C’est parti', 'go big')}</div>`;
+}
+const pct = (x, P) => (x / P.fin * 100).toFixed(2) + '%';
+function lignes(r, n) {
+  const P = plan(r), at = P.de(n), L = (c, l, A) => A.length ? `<p style="--c:${c}"><span>${l}</span><u>${A.map(([a, b, i]) => `<i class="${i === n ? 't' : ''}" style="left:${pct(a, P)};width:${pct(b - a, P)}"></i>`).join('')}</u></p>` : '';
+  return `<div class="pla" aria-hidden="true">${L('#fff', 'Toi', P.moi)}${L('var(--m)', 'Multicuiseur', P.m)}${L('var(--a)', 'Air fryer', P.a)}<s><b style="left:${pct(at, P)}"></b><em style="left:clamp(44px,${pct(at, P)},calc(100% - 44px))">maintenant</em></s></div>`;
+}
+function vCook() {
+  const r = by[v.id], n = v.n, e = r.e[n], p = por(r), t = tmr(r.id, n), der = n === r.e.length - 1, nx = r.e[n + 1], q = (e.i || []).map(k => { const x = r.i.find(y => y[0] === k), a = qty(k, x[1] * p / r.s); return `<b>${a[1]}</b> ${a[0]}`; }).join(', '), sec = t ? left(t) : 0, suite = der ? btn('end', 'C’est prêt', e.m && !t ? '' : 'go big') : btn('step:1', 'Étape suivante', e.m && !t ? '' : 'go big');
+  return `<div class="bar">${btn('end', 'Arrêter')}<span class="soft ou">${r.t}<br>étape ${n + 1} sur ${r.e.length}</span>${sw()}</div>
+<div class="pil"><div class="scr">${e.d ? `<div class="ap" style="--c:var(--${e.d})">${dot(`var(--${e.d})`)}${DEV[e.d]} : ${e.s}</div>` : ''}<p class="say ${e.t.length > 150 ? 'xl' : e.t.length > 75 ? 'l' : ''}">${e.t}</p>${q ? `<p class="q">Quantités totales : ${q}</p>` : ''}${n === 0 && r.x.length ? `<p class="q">À sortir aussi : ${r.x.join(', ')}</p>` : ''}${nx ? `<p class="q">Ensuite : ${nx.d ? DEV[nx.d].toLowerCase() + ', ' + nx.s : nx.t.split(/[.:]/)[0].toLowerCase()}</p>` : ''}</div>
+<div class="cmd">${t ? `<div class="cpt ${sec >= 3600 ? 'long' : ''}" id="ck">${mmss(sec)}</div><small>${t.left > 0 ? 'en pause' : 'prêt à ' + hm(new Date(t.end))}</small><div class="duo">${btn('tm:toggle', t.left > 0 ? 'Reprendre' : 'Pause')}${btn('tm:plus', '+1 min')}${btn('tm:stop', 'Stop')}</div>` : e.m ? btn('tm:start', 'Lancer ' + dur(e.m), 'go big') : ''}${suite}${n ? btn('step:-1', 'Étape précédente') : ''}</div></div>
+${r.r || r.nn || total(r) > 300 ? '' : lignes(r, n)}`;
+}
+function vPrete() {
+  return `<div class="prt">${Dessins.plat(KIDS[v.id] ? v.id : 'paindore')}<div><h1>Un enfant prend la cuisine</h1><p>Seules les recettes faciles restent. Chaque étape est lue et dessinée. Dès que ça chauffe ou que ça coupe, l’écran t’appelle. Reste à portée de voix.</p><div class="duo" style="margin-bottom:22px">${btn('voix', S.voix ? 'Voix : oui' : 'Voix : non', S.voix ? 'on' : '', `aria-pressed="${!!S.voix}"`)}${btn('essai', 'Écouter un exemple')}</div><div class="duo">${btn('back', 'Rester en adulte', 'big')}${btn('enfant', 'C’est parti', 'vert big')}</div></div></div>`;
+}
+
+/* ---------- Vue enfant : une image, un geste, un bouton vert ---------- */
+const pas = id => [{ t: 'Lave-toi bien les <b>mains</b>', s: ['mains'], v: DIT.mains }, ...KIDS[id].e], rep = btn.bind(null, 'dire', hp, 'rd', 'aria-label="Écouter encore"'), ret = () => btn('back', AR, 'rd', 'aria-label="Revenir"'), kg = id => pas(id).filter(e => e.g).length;
+const hom = (x, c, k = 1) => `<g transform="translate(${x} ${60 - 60 * k}) scale(${k})" fill="${c}"><circle cx="16" cy="12" r="11"/><path d="M2 58V42a14 14 0 0 1 28 0v16z"/></g>`, tient = (act, l, c = '') => `<button class="hold ${c}" data-hold="${act}"><i></i><span>${l}</span></button>`;
+const DUO = '<svg viewBox="0 0 320 340" aria-hidden="true"><path d="M40 340V190a62 62 0 0 1 124 0v150z" fill="#1b1300"/><circle cx="102" cy="74" r="50" fill="#1b1300"/><path d="M206 340V256a44 44 0 0 1 88 0v84z" fill="#fff"/><circle cx="250" cy="170" r="38" fill="#fff"/><path d="M150 226c20 34 40 46 66 40" stroke="#1b1300" stroke-width="26" stroke-linecap="round" fill="none"/><path d="M84 78c8 12 28 12 36 0M236 174c6 10 22 10 28 0" stroke="#ffb020" stroke-width="7" stroke-linecap="round" fill="none"/><g fill="#ffb020"><circle cx="86" cy="62" r="5"/><circle cx="118" cy="62" r="5"/><circle cx="238" cy="160" r="4.500"/><circle cx="262" cy="160" r="4.500"/></g></svg>';
+const NP = Math.ceil(KID.length / 3), tel = () => innerWidth <= 760;
+function kHome() {
+  const L = tel() ? KID : KID.slice((v.pg || 0) * 3, (v.pg || 0) * 3 + 3);
+  return `<div class="kt"><h1>On cuisine quoi ?</h1>${rep()}</div><div class="as">${L.map(id => btn('kplat:' + id, Dessins.plat(id) + `<span>${KIDS[id].n}</span>${S.avis[id] ? `<i>${CO}</i>` : ''}`)).join('')}</div><div class="kb">${btn('adulte', 'Mode adulte', 'lnk')}${tel() ? '' : `<div class="pts" aria-hidden="true">${Array.from({ length: NP }, (_, i) => `<i class="${i === (v.pg || 0) ? 'y t' : ''}"></i>`).join('')}</div>${btn('page', 'D’autres plats ' + AV, 'rd" style="width:auto;padding:0 26px;gap:12px;font-size:24px;font-weight:700;border-radius:37px')}`}</div>`;
+}
+function kPlat() {
+  const k = KIDS[v.id], m = Math.ceil(total(by[v.id]) / 5) * 5, g = kg(v.id), a = Math.min(.999, m / 60) * 2 * Math.PI;
+  return `<div class="pp">${Dessins.plat(v.id)}<div><h1>${by[v.id].t.split(',')[0]}</h1><div class="fa"><svg viewBox="0 0 76 60" aria-hidden="true">${hom(4, '#ffc21a')}${hom(42, '#ffc21a')}</svg>Pour ${k.f}</div><div class="fa"><svg viewBox="0 0 76 60" aria-hidden="true"><circle cx="38" cy="30" r="27" fill="#39414c"/>${m >= 60 ? '<circle cx="38" cy="30" r="27" fill="#39e08f"/>' : `<path d="M38 30V3a27 27 0 ${m > 30 ? 1 : 0} 1 ${(Math.sin(a) * 27).toFixed(1)} ${(27 - Math.cos(a) * 27).toFixed(1)}z" fill="#39e08f"/>`}</svg>${dur(m)}</div><div class="fa"><svg viewBox="0 0 76 60" aria-hidden="true">${hom(2, '#ffb020')}${hom(42, '#fff', .72)}</svg>Un grand vient ${g} fois</div>${k.al ? '<div class="fa" style="color:#ffc21a">Il y a de la cacahuète</div>' : ''}</div></div><div class="kb">${ret()}${btn('ktable', 'On y va ' + AV, 'ok')}</div>`;
+}
+function kTable() {
+  const k = KIDS[v.id], n = k.it.filter((_, i) => v.got[i]).length;
+  return `<div class="kt"><h1 style="font-size:clamp(26px,4.4vw,42px)">Pose tout ça sur la table</h1>${rep()}</div><div class="tb">${k.it.map(([d, l, q], i) => `<button data-do="a:${i}" class="${v.got[i] ? 'y' : ''}" aria-pressed="${!!v.got[i]}">${Dessins.ico(d)}<span><b>${l}</b>${q}</span>${v.got[i] ? `<i>${VU}</i>` : ''}</button>`).join('')}</div><div class="kb">${ret()}<span class="nt">${n === k.it.length ? 'Tout est là !' : `<u>Touche ce que tu as : </u><b>${n} sur ${k.it.length}</b>`}</span>${btn('kgo', 'Suite ' + AV, 'ok')}</div>`;
+}
+function kPas() {
+  const L = pas(v.id), e = L[v.n], pt = `<div class="pts" role="img" aria-label="Étape ${v.n + 1} sur ${L.length}">${L.map((_, i) => `<i class="${i <= v.n ? 'y' : ''} ${i === v.n ? 't' : ''}"></i>`).join('')}</div>`;
+  if (e.g) return `<div class="kt">${ret()}${rep()}</div><div class="gd">${DUO}<div><h1>Appelle un grand</h1><p>${e.g}</p><div class="nb"><b>Pour le grand.</b> ${e.r}</div><div style="margin-top:18px">${tient('kok', e.n === undefined ? 'C’est fait : un grand reste appuyé ici' : 'Ça cuit : un grand reste appuyé ici')}</div></div></div>`;
+  return `<div class="kt">${pt}${rep()}</div><div class="ge">${Dessins.scene(e.s)}<h1>${e.t}</h1></div><div class="kb">${ret()}${btn('kok', 'Suite ' + AV, 'ok')}</div>`;
+}
+function kWait() {
+  const e = pas(v.id)[v.n], t = tmr(v.id, e.n); if (!t) return `<div class="kt"><h1>C’est prêt</h1></div><div class="kb">${ret()}${btn('knext', 'Suite ' + AV, 'ok')}</div>`;
+  const s = left(t), lit = Math.max(1, Math.ceil(s / t.tot * 54)), m = Math.ceil(s / 60);
+  return `<div class="at"><div class="an"><svg viewBox="0 0 500 500" role="img" aria-label="Il reste ${m} minutes" fill="none" stroke-width="13" stroke-linecap="round"><path stroke="#39414c" d="${raies(216, 238, 54, lit, 54) || 'M0 0'}"/><path stroke="#39e08f" d="${raies(216, 238, 54, 0, lit)}"/></svg>${Dessins.plat(v.id)}</div><div style="display:flex;flex-direction:column;justify-content:space-between;height:100%;gap:16px"><div class="kt" style="justify-content:flex-end">${rep()}</div><div class="mn">${t.left > 0 ? 'En pause' : 'Encore'}<br><b>${m}</b>minute${m > 1 ? 's' : ''}<p>Va jouer, je sonne quand c’est prêt.</p></div><div class="kb">${btn('khome', AR, 'rd', 'aria-label="Revenir aux plats"')}${tient('kstop', 'Un grand : c’est déjà prêt', 'gr')}</div></div></div>`;
+}
+function kBravo() {
+  const f = (k, m, l) => btn('avis:' + k, `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ffc21a"/><circle cx="35" cy="42" r="6" fill="#00281a"/><circle cx="65" cy="42" r="6" fill="#00281a"/><path d="${m}" stroke="#00281a" stroke-width="6" stroke-linecap="round" fill="none"/></svg>${l}`, S.avis[v.id] === k ? 'y' : '', `aria-pressed="${S.avis[v.id] === k}"`);
+  return `<div class="pp">${Dessins.plat(v.id)}<div><h1 style="font-size:clamp(50px,8.5vw,84px)">Bravo !</h1><p style="font-size:30px;margin-top:10px">C’était bon ?</p><div class="fc">${f(1, 'M30 62c8 16 32 16 40 0', 'Miam')}${f(0, 'M32 68h36', 'Bof')}</div></div></div><div class="kb"><span></span>${btn('khome', 'Fini ' + VU, 'ok n')}</div>`;
+}
+/* Ce que dit la voix en arrivant sur un écran. */
+const texte = () => { const e = v.t === 'kpas' && pas(v.id)[v.n]; return v.t === 'khome' ? DIT.accueil : v.t === 'kplat' ? Enfants.plat(KIDS[v.id]) : v.t === 'ktable' ? DIT.table : e ? e.v || Enfants.dire(e) : v.t === 'kwait' ? DIT.attente : v.t === 'kbravo' ? DIT.bravo : ''; };
 function vCart() {
   const ids = Object.keys(S.cart), B = basket();
   if (!ids.length) return `<div class="bar"><h1>Courses</h1>${btn('pick', 'Choisir mes recettes', 'go')}${btn('back', 'Retour')}</div><p>Coche plusieurs recettes : les quantités s’additionnent et le QR code apparaît ici.</p>`;
@@ -180,7 +283,7 @@ function vGuide() {
 <div class="sec"><h2>Valeurs et sources</h2><p>Nutrition calculée à partir des ingrédients crus, avec les tables de l’USDA. Compte 10 à 20 % d’écart selon les marques. Les vitamines C et B9 baissent à la cuisson.</p>
 ${src('https://dam.groupeseb.com/m/36a1cb4402577c31/original/NC00126448-Recipe.pdf', 'Livret Moulinex 12 en 1 : programmes et temps')}${src('https://fdc.nal.usda.gov/', 'USDA FoodData Central : composition des aliments')}${src('https://eur-lex.europa.eu/eli/reg/2011/1169/2025-04-01/fra', 'Règlement UE 1169/2011 : apports de référence')}${src('https://www.canada.ca/fr/sante-canada/services/conseils-generaux-salubrite/temperatures-securitaires-cuisson-interne.html', 'Santé Canada : températures de cuisson')}${src('https://www.canada.ca/fr/sante-canada/services/conseils-generaux-salubrite/manipuler-farine-toute-securite.html', 'Santé Canada : farine crue')}${src('https://ourgabledhome.com/easy-air-fryer-sourdough-bread/', 'Our Gabled Home : cuisson du pain au levain à l’air fryer')}${src('https://www.anses.fr/fr/content/eviter-les-toxi-infections-alimentaires-en-confinement-les-bonnes-pratiques', 'Anses : cuisson et hygiène')}${src('https://www.anses.fr/fr/content/lanses-actualise-les-reperes-de-consommations-alimentaires-pour-la-population-francaise', 'Anses : repères de consommation')}${src('https://pubmed.ncbi.nlm.nih.gov/28698222/', 'Morton et al., 2018 : protéines et muscle')}</div></div></div>`;
 }
-const V = { home: vHome, rec: vRec, cook: vCook, courses: vCart, list: vList, video: vVideo, guide: vGuide };
+const V = { plats: vPlats, prete: vPrete, khome: kHome, kplat: kPlat, ktable: kTable, kpas: kPas, kwait: kWait, kbravo: kBravo, home: vHome, rec: vRec, cook: vCook, courses: vCart, list: vList, video: vVideo, guide: vGuide };
 
 /* ---------- Affichage : ne touche que ce qui change ---------- */
 const tpl = document.createElement('template'), last = {};
@@ -193,26 +296,31 @@ function morph(o, n) {
 }
 function kids(o, n) { const A = [...o.childNodes], B = [...n.childNodes]; B.forEach((x, i) => A[i] ? morph(A[i], x) : o.append(x)); A.slice(B.length).forEach(x => x.remove()); }
 function put(id, html) { if (last[id] === html) return; last[id] = html; tpl.innerHTML = html; kids($(id), tpl.content); }
-let where = '';
+let where = '', alarm = [];
 function draw() {
-  const w = [v.t, v.id, v.n, v.cat].join(), nw = w !== where;
-  put('app', V[v.t]());
+  const w = [v.t, v.id, v.n, v.pg, v.ask].join(), nw = w !== where, e = v.t === 'kpas' && pas(v.id)[v.n], kid = v.t[0] === 'k';
+  document.body.classList.toggle('k', kid); document.body.classList.toggle('or', !!(e && e.g)); document.body.classList.toggle('ve', v.t === 'kbravo');
+  put('app', V[v.t]()); if (nw && where) { if (kid && !alarm.length) parle(texte()); else if (!kid) tais(); }
   if (nw) { where = w; $('app').querySelectorAll('.scr').forEach(x => { x.scrollTop = 0; }); if (v.y && !$('list')?.scrollHeight) v.y = 0; const y = v.y; if (y) { const l = $('list'); if (l) l.scrollTop = y[0]; scrollTo(0, y[1]); } else scrollTo(0, 0); }
   put('tm', S.tm.filter(t => !(v.t === 'cook' && v.id === t.id && v.n === t.n)).map(t => btn(`jump:${t.id}.${t.n}`, `<span class="num">${mmss(left(t))}</span> ${by[t.id].t}${t.left > 0 ? ', en pause' : ''}`)).join(''));
 }
-const open = x => { if (v.t === 'home') v.y = [$('list').scrollTop, scrollY]; v = Object.assign({ back: v }, x); };
+const open = x => { const l = $('list'); if (v.t === 'plats' && l) v.y = [l.scrollTop, scrollY]; v = Object.assign({ back: v }, x); };
 
 /* ---------- Minuteurs ---------- */
 let ac = null, beepT = 0, wake = null;
 const sound = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} };
 function beep() { if (!ac) return; try { for (const d of [0, .22, .44]) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + d; o.frequency.value = 880; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .18); } } catch (e) {} }
-const hush = () => { clearInterval(beepT); beepT = 0; $('ring').classList.remove('open'); };
-let alarm = [];
+const hush = () => { clearInterval(beepT); beepT = 0; $('ring').classList.remove('open'); tais(); };
 function showRing() {
   const t = alarm[0]; if (!t) return hush();
-  const e = by[t.id].e[t.n], nx = t.n < by[t.id].e.length - 1;
+  if (t.kid !== undefined) return ringKid(t);
+  $('ring').classList.remove('kid'); const e = by[t.id].e[t.n], nx = t.n < by[t.id].e.length - 1;
   put('ring', `<p>C’est l’heure : ${by[t.id].t}</p><span class="soft" style="font-size:22px">${e.d ? DEV[e.d] + ', ' + e.s : 'Étape ' + (t.n + 1) + ' terminée'}</span>${btn('ok', nx ? 'Étape suivante' : 'OK', 'go')}`);
   if (!$('ring').classList.contains('open')) { $('ring').classList.add('open'); if (self !== top) parent.postMessage({ cooker: 'ring' }, location.origin); beep(); let i = 0; beepT = setInterval(() => ++i < 40 ? beep() : clearInterval(beepT), 1500); }
+}
+function ringKid(t) {
+  put('ring', Dessins.appareil(by[t.id].e[t.n].d || 'a') + `<p>C’est prêt !</p><span style="font-size:28px">Appelle un grand. ${KIDS[t.id].n}.</span>${tient('ok', 'Un grand reste appuyé ici')}`); $('ring').classList.add('kid');
+  if (!$('ring').classList.contains('open')) { $('ring').classList.add('open'); if (self !== top) parent.postMessage({ cooker: 'ring' }, location.origin); const un = () => { beep(); dit = setTimeout(() => parle(DIT.pret), 900); }; tais(); un(); let i = 0; beepT = setInterval(() => ++i < 15 ? un() : clearInterval(beepT), 6000); }
 }
 function beat() {
   const end = S.tm.filter(t => !(t.left > 0) && t.end <= Date.now());
@@ -223,27 +331,62 @@ function beat() {
 const keepOn = async on => { try { if (on && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) wake.release(); } catch (e) { wake = null; } };
 
 /* ---------- Actions ---------- */
+/* Boutons à tenir appuyés (réservés à l'adulte). Un clic sans appui détecté (clavier, écran sans pointeur) compte aussi. */
+let tenu = 0, appui = 0;
+const lache = () => { clearTimeout(tenu); tenu = 0; document.body.classList.remove('h'); };
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-hold]'); if (!b) return; appui = Date.now(); lache(); document.body.classList.add('h'); tenu = setTimeout(() => { lache(); agir(b.dataset.hold); }, 1400); });
+for (const x of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) addEventListener(x, lache);
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold],.k')) e.preventDefault(); });
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-do]'); if (!b) return;
-  const act = b.dataset.do, [f, x] = act.split(':'), r = v.id && by[v.id];
+  const h = e.target.closest('[data-hold]'); if (h) { if (!e.detail || Date.now() - appui > 5000) agir(h.dataset.hold); return; }
+  const b = e.target.closest('[data-do]'); if (b) agir(b.dataset.do);
+});
+const kid = (t, x) => { v = Object.assign({ t, back: v }, x); };
+function suite(id, n) { const L = pas(id); return n + 1 < L.length ? { t: 'kpas', id, n: n + 1 } : { t: 'kbravo', id }; }
+function agir(act) {
+  const [f, x] = act.split(':'), r = v.id && by[v.id];
   if (act !== 'empty') v.sure = false;
-  if (f === 'cat') { v.cat = x; v.y = 0; }
-  else if (f === 'f') { v.f[x] = !v.f[x]; if (x === 'm' && v.f.m) v.f.a = false; if (x === 'a' && v.f.a) v.f.m = false; const l = $('list'); if (l) l.scrollTop = 0; }
+  if (act === 'rien') return;
+  if (f === 'ask') v.ask = v.ask === x ? null : x;
+  else if (f === 'set') { const i = +act.split(':')[2]; F[x] = x === 'c' ? FC[i][0] : i; v.ask = null; v.y = 0; }
+  else if (act === 'det') v.det = !v.det;
+  else if (f === 'heure') v.fin = Math.max(+cinq() + total(r) * 6e4, (v.fin && v.fin > +cinq() + total(r) * 6e4 ? v.fin : +cinq() + total(r) * 6e4) + +x * 6e4);
   else if (f === 'open') open({ t: 'rec', id: x });
-  else if (act === 'pick' || (act === 'go:courses' && v === home && !v.sel && !Object.keys(S.cart).length)) { v = home; v.sel = true; v.y = 0; where = ''; }
-  else if (act === 'unpick') v.sel = false;
+  else if (act === 'pick' || (act === 'go:courses' && v === home && !Object.keys(S.cart).length)) { v = { t: 'plats', sel: true, back: home }; where = ''; }
+  else if (act === 'unpick') v = home;
   else if (f === 'pk') { if (S.cart[x]) delete S.cart[x]; else S.cart[x] = por(by[x]); if (!Object.keys(S.cart).length) S.tick = {}; }
   else if (f === 'cp') { const n = Math.min(12, Math.max(1, S.cart[x] + +act.split(':')[2])); S.cart[x] = S.por[x] = n; }
   else if (f === 'cx') { delete S.cart[x]; if (!Object.keys(S.cart).length) S.tick = {}; }
   else if (f === 'go') open({ t: x, id: v.id });
-  else if (act === 'back') { v = v.back || home; if (v.t !== 'home') v.y = 0; where = ''; }
+  else if (act === 'back') recule();
   else if (act === 'fav') S.fav = S.fav.includes(v.id) ? S.fav.filter(i => i !== v.id) : S.fav.concat(v.id);
   else if (f === 'por') { S.por[v.id] = Math.min(12, Math.max(1, por(r) + +x)); if (S.cart[v.id]) S.cart[v.id] = S.por[v.id]; }
   else if (act === 'cart') { if (S.cart[v.id]) delete S.cart[v.id]; else S.cart[v.id] = por(r); if (!Object.keys(S.cart).length) S.tick = {}; }
   else if (act === 'cook') { sound(); open({ t: 'cook', id: v.id, n: 0 }); }
   else if (f === 'step') v.n = Math.min(r.e.length - 1, Math.max(0, v.n + +x));
-  else if (act === 'end') { v = home; v.sel = false; where = ''; }
-  else if (f === 'jump') { const [i, n] = x.split('.'); if (v.t === 'cook') Object.assign(v, { id: i, n: +n }); else open({ t: 'cook', id: i, n: +n }); }
+  else if (act === 'end') v = home;
+  /* Passage en mode enfant, et tout son parcours */
+  else if (act === 'prete') { sound(); open({ t: 'prete', id: v.id }); }
+  else if (act === 'voix') { S.voix = S.voix ? 0 : 1; if (S.voix) parle(DIT.accueil); else tais(); }
+  else if (act === 'essai') parle(Enfants.plat(KIDS.paindore), true);
+  else if (act === 'enfant') { sound(); if (KIDS[v.id]) v = { t: 'kplat', id: v.id, back: { t: 'khome', back: home, pg: Math.floor(KID.indexOf(v.id) / 3) } }; else v = { t: 'khome', back: home, pg: 0 }; }
+  else if (act === 'adulte') v = home;
+  else if (act === 'dire') parle(texte(), true);
+  else if (act === 'page') v.pg = ((v.pg || 0) + 1) % NP;
+  else if (f === 'kplat') kid('kplat', { id: x });
+  else if (act === 'ktable') kid('ktable', { id: v.id, got: {} });
+  else if (f === 'a') { v.got[x] = !v.got[x]; if (v.got[x]) parle(Enfants.LISTE(KIDS[v.id])[x]); }
+  else if (act === 'kgo') kid('kpas', { id: v.id, n: 0 });
+  else if (act === 'kok') {
+    const e = pas(v.id)[v.n]; sound();
+    if (e.g && e.n !== undefined) { const s = by[v.id].e[e.n].m * 60; if (!tmr(v.id, e.n)) S.tm.push({ id: v.id, n: e.n, end: Date.now() + s * 1000, left: 0, tot: s, kid: v.n }); v = Object.assign({}, v, { t: 'kwait' }); }
+    else v = Object.assign({ back: v.back }, suite(v.id, v.n));
+  }
+  else if (act === 'kstop') { const e = pas(v.id)[v.n], t = tmr(v.id, e.n); S.tm = S.tm.filter(y => y !== t); v = Object.assign({ back: v.back }, suite(v.id, v.n)); }
+  else if (act === 'knext') v = Object.assign({ back: v.back }, suite(v.id, v.n));
+  else if (act === 'khome') v = { t: 'khome', back: home, pg: Math.max(0, Math.floor(KID.indexOf(v.id) / 3)) };
+  else if (f === 'avis') { S.avis[v.id] = +x; parle(+x ? DIT.miam : DIT.bof); }
+  else if (f === 'jump') { const [i, n] = x.split('.'), j = S.tm.find(t => t.id === i && t.n === +n); if (j && j.kid !== undefined) v = { t: 'kwait', id: i, n: j.kid, back: { t: 'khome', back: home, pg: 0 } }; else if (v.t === 'cook') Object.assign(v, { id: i, n: +n }); else open({ t: 'cook', id: i, n: +n }); }
   else if (f === 'tm') {
     sound(); const t = tmr(v.id, v.n), s = r.e[v.n].m * 60;
     if (x === 'start') S.tm.push({ id: v.id, n: v.n, end: Date.now() + s * 1000, left: 0, tot: s });
@@ -252,16 +395,19 @@ document.addEventListener('click', e => {
     else if (x === 'plus') { if (t.left > 0) t.left += 60; else t.end += 6e4; t.tot += 60; }
     else S.tm = S.tm.filter(y => y !== t);
   }
-  else if (act === 'ok') { const t = alarm.shift(), n = Math.min(by[t.id].e.length - 1, t.n + 1); if (v.t === 'cook') Object.assign(v, { id: t.id, n }); else open({ t: 'cook', id: t.id, n }); hush(); showRing(); }
+  else if (act === 'ok' && alarm[0] && alarm[0].kid !== undefined) { const t = alarm.shift(); hush(); v = Object.assign({ back: { t: 'khome', back: home, pg: 0 } }, suite(t.id, t.kid)); where = where || ' '; showRing(); }
+  else if (act === 'ok') { if (!alarm.length) return; const t = alarm.shift(), n = Math.min(by[t.id].e.length - 1, t.n + 1); if (v.t === 'cook') Object.assign(v, { id: t.id, n }); else open({ t: 'cook', id: t.id, n }); hush(); showRing(); }
   else if (f === 'tick') { if (S.tick[x]) delete S.tick[x]; else S.tick[x] = 1; }
   else if (act === 'empty') { if (v.sure) { S.cart = {}; S.tick = {}; v.sure = false; } else v.sure = true; }
   else if (act === 'copy') { const w = v; navigator.clipboard.writeText(listText()).then(() => { w.ok = 'Copié'; draw(); }, () => { w.ok = 'Copie refusée'; draw(); }); }
-  keepOn(v.t === 'cook'); save(); draw();
-});
+  keepOn(v.t === 'cook' || v.t[0] === 'k'); save(); draw();
+}
+/* Un écran en arrière. Dans les étapes de l'enfant, on remonte étape par étape. */
+function recule() { if (v.t === 'kwait') v = Object.assign({}, v, { t: 'kpas' }); else if (v.t === 'kpas' && v.n) v.n--; else v = v.back || home; }
 /* Bouton retour du téléphone : vrai si l'app a reculé d'un écran. */
-window.goBack = () => { if (v === home && !v.sel) return false; if (v === home) v.sel = false; else { v = v.back || home; where = ''; } keepOn(v.t === 'cook'); draw(); return true; };
+window.goBack = () => { if (v === home) return false; recule(); keepOn(v.t === 'cook' || v.t[0] === 'k'); draw(); return true; };
 let lost = '', castState = '';
-const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v7, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
+const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v8, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
 addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
 /* Nest Hub : même méthode que Nest Pulse (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
 if (!demo && hub && self === top) {
@@ -286,6 +432,6 @@ if (!demo && hub && self === top) {
   };
   document.head.append(s);
 }
-draw(); diag(); beat(); setInterval(beat, 1000);
+draw(); diag(); beat(); setInterval(beat, 1000); setInterval(() => { if (v === home) draw(); }, 3e4);
 }
 </script></body></html>

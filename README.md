@@ -9,13 +9,18 @@
 
 App Android Nest Dock : https://github.com/Lineasy/nest-cooker/releases/latest
 
-43 recettes, dont 12 de boulangerie et pâtisserie, pour multicuiseur Moulinex 12 en 1 et air fryer, même style que Nest Pulse. Aucun serveur, aucun compte.
+53 recettes, dont 12 de boulangerie et pâtisserie et 12 à suivre par un enfant, pour multicuiseur Moulinex 12 en 1 et air fryer. Aucun serveur, aucun compte.
 
 - `index.html` : page du téléphone (lancement sur la Nest Hub, liste de courses reçue par QR code).
 - `hub.html` : l'écran de cuisine. `recipes.js` : recettes. `nutri.js` : valeurs nutritionnelles pour 100 g.
+- `enfants.js` : dix recettes pour enfants, et le parcours illustré et parlé de douze plats. `dessins.js` : tous les dessins (ingrédients, assiettes, gestes).
+- `voix/` : phrases de la vue enfant, enregistrées à l'avance. Chaque fichier porte l'empreinte de son texte ; après une modification de `enfants.js`, relancer `outils/voix.py`. Voix de synthèse Kokoro 82M, « ff_siwis », licence Apache 2.0.
+- `polices/` : Space Grotesk, JetBrains Mono et Andika (SIL Open Font License 1.1).
+- Vue adulte par défaut, vue enfant par le bouton « Enfant ». Les écrans orange demandent un appui long d'un adulte : c'est un rappel, pas un verrou.
+- Le cadran et les lignes « Toi, Multicuiseur, Air fryer » sont calculés à partir des étapes (fonction `plan` de `hub.html`) : ce sont des estimations.
 - `qr.js` : qrcode-generator 1.4.4, Kazuhiko Arase, licence MIT.
 - Lancement : ouvrir la page GitHub Pages dans Chrome, sur le même Wi-Fi, puis « Envoyer sur la Nest Hub ». L'envoi passe par DashCast, un récepteur Cast public maintenu par un tiers, qui reçoit seulement l'adresse de la page.
-- L'écran charge une image cachée hébergée par Home Assistant pour rester affiché ; polices Google Fonts. Méthode reprise de [ha-catt-fix](https://github.com/swiergot/ha-catt-fix) (MIT).
+- L'écran charge une image cachée hébergée par Home Assistant pour rester affiché. Polices servies d'ici (`polices/`), rien chez Google Fonts. Méthode reprise de [ha-catt-fix](https://github.com/swiergot/ha-catt-fix) (MIT).
 - Favoris, courses et minuteurs restent dans la mémoire de l'écran.
 
 ## Valeurs nutritionnelles
@@ -119,6 +124,16 @@ Copie des données lue dans le paquet Python pyfooda 0.6.0, issue d'USDA FoodDat
 - cajou : Nuts, cashew nuts, raw
 - creme : Cream, fluid, light whipping
 - ghee : Butter, Clarified butter (ghee)
+- pita : Bread, pita, white, enriched
+- mozzarella : Cheese, mozzarella, whole milk
+- jambon : Ham, sliced, regular (approximately 11% fat)
+- cornflakes : Cereal, corn flakes, plain (vitamines et fer ajoutés aux États-Unis mis à 0)
+- fraise : Strawberries, raw
+- kiwi : Kiwifruit, green, raw
+- petitspois : Peas, green, raw
+- tortilla : Tortillas, ready-to-bake or -fry, corn
+- mais : Corn, canned, cooked, no added fat
+- huiletourn : Oil, sunflower, high oleic (70% and over)
 - eau, sel, levure chimique : comptés à 0. levain : moitié farine T65, moitié eau.
 
 ## Limites

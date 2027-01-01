@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Nest Dock</title>
+<html lang="fr"><head><meta charset="utf-8"><title>DJATA</title><link rel="icon" href="icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <style>
+.pt{fill:#8f9aa6;stroke:none}nav .on .pt{fill:var(--c)}
+@font-face{font-family:"Space Grotesk";font-weight:400;font-display:swap;src:url(../polices/space-grotesk-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(../polices/space-grotesk-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-weight:200;font-display:swap;src:url(../polices/jetbrains-mono-latin-200-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url(../polices/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
 /* Nest Hub 2 : 1024 × 600. Accueil : un cadran de 24 heures, une consigne, un bouton. */
 :root{color-scheme:dark;--ink:#e6edf3;--soft:#9aa6b2;--line:#263038;--cx:#b79cff;--a:#00e5ff;--b:#ff7ad9;--mono:"JetBrains Mono","Roboto Mono",monospace}
 *{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
 body{background:#000;color:var(--ink);font:18px/1.3 "Space Grotesk",Roboto,system-ui,sans-serif;display:flex;overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{background:#2a2045}button:focus-visible,input:focus-visible{outline:2px solid var(--cx);outline-offset:-2px}
-nav{flex:none;width:84px;border-right:1px solid #1e2126;display:grid;grid-template-rows:repeat(4,1fr)}nav button{display:grid;place-content:center;justify-items:center;gap:7px;font-size:14px;color:var(--soft)}nav .on{color:var(--c);background:#0d1014}nav svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav{flex:none;width:84px;border-right:1px solid #1e2126;display:grid;grid-template-rows:repeat(3,1fr)}nav button{display:grid;place-content:center;justify-items:center;gap:7px;font-size:14px;color:var(--soft)}nav .on{color:#fff;background:#14181d}nav svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
 #stage{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;visibility:hidden}iframe.on{visibility:visible}
 #home{position:absolute;inset:0;padding:16px 30px 16px 16px;display:grid;grid-template-columns:488px minmax(0,1fr);gap:24px}.app #home{visibility:hidden}
 .ring{position:relative;width:488px;height:488px;max-width:100%}.ring svg{width:100%;height:100%;display:block}.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;pointer-events:none}
@@ -26,22 +28,26 @@ label.sl{display:block;font-size:15px;color:var(--soft);padding:2px 12px 0}input
 .nuit nav,.nuit #main,.nuit #rv,.nuit svg,.nuit .sl,.nuit .leg,.nuit .ring small,.nuit #diag{visibility:hidden}.nuit .ring{position:absolute;inset:0;width:auto;height:auto;opacity:.4}.nuit .t{font-size:150px;letter-spacing:-9px}
 #diag{position:absolute;right:16px;bottom:2px;font-size:12px;color:#7b8794}[hidden]{display:none!important}#toast{position:absolute;left:16px;right:16px;bottom:16px;border:1px solid var(--cx);border-radius:14px;background:#1c1433;color:#dccfff;padding:14px 16px;text-align:center;z-index:4}
 
-.phone nav{grid-template-rows:repeat(5,1fr)}touch-controls{display:none!important;pointer-events:none!important}
-@media(max-width:760px){body{flex-direction:column-reverse}nav{width:auto;height:70px;grid-template-rows:none;grid-template-columns:repeat(4,1fr);border:0;border-top:1px solid #1e2126}nav svg{width:26px;height:26px}nav button{gap:3px;font-size:13px}.phone nav{grid-template-rows:none;grid-template-columns:repeat(5,1fr)}
+/* Maison, sur le téléphone : l'heure du repas, trois repères, un bouton. */
+#tel{display:none}.phone #tel{position:absolute;inset:0;overflow-y:auto;background:#000;padding:26px 24px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:22px;z-index:1}.phone.app #tel{display:none}#tel .tt{display:flex;justify-content:space-between;align-items:baseline}#tel h1{margin:0;font-size:34px;font-weight:500}#tel .lo{display:flex;align-items:center;gap:10px;letter-spacing:.14em;font-size:28px}.lo svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:11;stroke-linecap:round}.lo circle{fill:#39e08f;stroke:none}#tel .tt{align-items:center!important}#tel .tt span,#tel p{color:#b4bdc7;font-size:18px;margin:0}#tel .hr{font:200 min(92px,24vw)/1 var(--mono);letter-spacing:-.07em;margin:4px 0 12px}#tel h2{margin:0;font-size:28px;font-weight:500;line-height:1.15}#tel .pv{font-size:17px;line-height:1.35}#tel .pv small{display:block;font-size:14px;margin-top:3px}
+#tel .cu{min-height:64px;border-radius:32px;background:#1d232a;font-size:20px;font-weight:500}#tel .lg button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid #262c33;min-height:58px;font-size:20px;text-align:left}#tel .lg span+span{color:#b4bdc7;font-size:18px;text-align:right}#tel .en{min-height:80px;border-radius:40px;background:#39e08f;color:#00281a;font-size:24px;font-weight:500;flex:none}
+touch-controls{display:none!important;pointer-events:none!important}
+@media(max-width:760px){body{flex-direction:column-reverse}nav{width:auto;height:70px;grid-template-rows:none;grid-template-columns:repeat(3,1fr);border:0;border-top:1px solid #262c33}nav svg{width:34px;height:34px}nav button{gap:3px;font-size:15px}nav .on{background:none}
 #home{display:block;overflow-y:auto;padding:12px 16px 30px}.ring{width:min(100%,330px);height:auto;aspect-ratio:1;margin:auto}.t{font-size:56px;letter-spacing:-3px}#main{margin-top:14px}.head h1{font-size:32px}#rv,#why{overflow-y:auto;padding:20px 16px;justify-content:flex-start}.rt h1{font-size:38px}.faces button{min-height:124px;font-size:19px}.facts{grid-template-columns:1fr 1fr}.duo{flex-wrap:wrap}.duo .o{flex:1 1 40%}.nuit .t{font-size:90px}}
 </style></head><body>
-<nav aria-label="Pièces de l'app"><button data-a="" style="--c:#39ff9e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>Maison</button><button data-a="cooker" style="--c:#ff6f95"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 3c-1 1.500 1 2.500 0 4M14 3c-1 1.500 1 2.500 0 4"/></svg>Cuisine</button><button data-a="hab" style="--c:#b79cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg>Habitudes</button><button data-a="corps" style="--c:#b79cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 3-8 1 2h4"/></svg>Corps</button><button data-send hidden style="color:var(--a)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5h18v14h-7M3 13a6 6 0 0 1 6 6M3 17a2 2 0 0 1 2 2"/></svg>Envoyer</button></nav>
+<nav aria-label="Pièces de l'app"><button data-a="" style="--c:#39e08f"><svg viewBox="0 0 108 108" aria-hidden="true"><path d="M20 50a34 34 0 0 0 68 0"/><circle cx="54" cy="40" r="11" class="pt"/></svg>Maison</button><button data-a="cooker" style="--c:#ff9d3d"><svg viewBox="0 0 108 108" aria-hidden="true"><path d="M16 48h76M24 48a30 32 0 0 0 60 0"/><circle cx="54" cy="24" r="9" class="pt"/></svg>Cuisine</button><button data-a="moi" style="--c:#22d3ff"><svg viewBox="0 0 108 108" aria-hidden="true"><path d="M22 88a32 32 0 0 1 64 0"/><circle cx="54" cy="32" r="15" class="pt"/></svg>Moi</button></nav>
 <div id="stage"><main id="home"><div><div class="ring" id="ring"></div><label class="sl"><span id="slt"></span><input type="range" id="sl" min="0" max="1439" step="15"></label></div><div id="main"></div></main>
+<section id="tel" aria-label="Maison"></section>
 <section id="rv" aria-label="Réveil"></section><section id="why" role="dialog" aria-label="Pourquoi"></section>
 <div id="toast" role="status" hidden></div><div id="diag"></div></div>
-<script src="../recipes.js?v=8"></script><script src="../nest-cortex/proverbes.js"></script>
+<script src="../recipes.js?v=8"></script><script src="../nutri.js?v=8"></script><script src="../nest-cortex/proverbes.js"></script>
 <script>
 {
 /* Cooker et Cortex vivent dans des cadres de la même adresse : ils gardent leur mémoire et restent ouverts quand on change d'écran,
    donc un minuteur continue de tourner. L'accueil lit et demande : chaque app reste seule à écrire chez elle. */
-window.nestDock = 6;
+window.nestDock = 7;
 const $ = id => document.getElementById(id), DEMO = !!window.DEMO, F = {};
-const APPS = { cooker: ['../hub.html?v=8', 'Nest Cooker'], cortex: ['../nest-cortex/hub.html?v=9', 'Nest Cortex'] }, WHERE = { cooker: 'cooker', hab: 'cortex', corps: 'cortex' };
+const APPS = { cooker: ['../hub.html?v=9', 'Cuisine'], cortex: ['../nest-cortex/hub.html?v=10', 'Moi'] }, WHERE = { cooker: 'cooker', moi: 'cortex', hab: 'cortex', corps: 'cortex' }, TEL = !!window.CookerApp;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 let cur = '', castState = '', peek = 0;
 /* Cockpit chiffré venu du téléphone : transmis tel quel à Nest Cortex, qui demande le code. */
@@ -53,10 +59,12 @@ function load(k) {
   f.onload = () => { if (k === 'cortex' && WHERE[cur] === k) try { f.contentWindow.ouvre(cur); } catch (e) {} setTimeout(home, 300); }; $('stage').append(f); return f;
 }
 function show(a) {
+  /* Sur le téléphone, « Moi » est tenu par Cortex : l'app l'ouvre, rien ne passe par cette page. */
+  if (a === 'moi' && TEL && CookerApp.moi) return CookerApp.moi();
   const k = WHERE[a]; if (a && !k) return; cur = a; document.body.classList.toggle('app', !!a); awake = Date.now(); peek = 0; $('why').classList.remove('open');
   if (k) { load(k); if (k === 'cortex') try { F[k].contentWindow.ouvre(a); } catch (e) {} }
   for (const i in F) F[i].classList.toggle('on', i === k);
-  document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.a === a); if (b.dataset.a === a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('nav [data-a]').forEach(b => { const on = b.dataset.a === (WHERE[a] === 'cortex' ? 'moi' : a); b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   home(); tick();
 }
 /* Presse un bouton d'une autre app, sans la modifier. */
@@ -88,7 +96,7 @@ const minuteurs = () => { try { return (JSON.parse(localStorage.getItem('recette
 let people = [], dishAt = 0, dish = null, awake = Date.now(), flash = {}, chosen = '', chosenAt = 0, later = {}, U = {};
 const LAMP = p => `<i class="${esc(p.lamp)}"></i>`;
 function home() {
-  if (cur) return; const D = NOW(), today = dkey(D), w = hab(); if (M.day !== today) { M.day = today; M.skip = {}; M.marks = []; }
+  if (cur) return; if (TEL) return telephone(); const D = NOW(), today = dkey(D), w = hab(); if (M.day !== today) { M.day = today; M.skip = {}; M.marks = []; }
   const real = mins(D), T = peek || real, o = { hours: M.hours, skip: M.skip }; if (peek) o.at = new Date(D.getFullYear(), D.getMonth(), D.getDate(), 0, peek).getTime();
   try { people = w ? w.maison(o) : []; } catch (e) { people = []; }
   const timers = minuteurs(), dodo = !peek && people.length && people.every(p => p.sleeping) && !timers.length; document.body.classList.toggle('nuit', !!dodo && Date.now() - awake > 6e4);
@@ -99,12 +107,28 @@ function home() {
   $('slt').textContent = peek ? 'Aperçu. Retour à maintenant dans quelques secondes.' : 'Glisse pour voir la suite de la journée'; if (document.activeElement !== $('sl') || !peek) $('sl').value = T;
   /* Réveil : plein écran, une touche. */
   const rv = me && me.kind === 'reveil' && !peek && !(later[me.id] > Date.now()); $('rv').classList.toggle('open', !!rv); if (rv) put('rv', reveil(me, other, T));
-  put('main', me ? consigne(me, other, T, timers) : `<div class="head"><h1>${w ? 'Bienvenue' : 'Un instant…'}</h1><p>${w ? 'Ouvre Habitudes et touche « Profil 1 » pour mettre ton prénom. Je m’occupe de la suite.' : 'Je prépare la journée.'}</p></div>${w ? '<button class="big" data-a="hab">Ouvrir Habitudes</button>' : ''}`);
+  put('main', me ? consigne(me, other, T, timers) : `<div class="head"><h1>${w ? 'Bienvenue' : 'Un instant…'}</h1><p>${w ? 'Ouvre les habitudes et touche « Profil 1 » pour mettre ton prénom. Je m’occupe de la suite.' : 'Je prépare la journée.'}</p></div>${w ? '<button class="big" data-a="hab">Ouvrir les habitudes</button>' : ''}`);
 }
+/* Le corps guide la cuisine, sans rien dire d'autre : après 45 min de sport, un plat riche en féculents et en protéines ; une journée à ménager, un plat rapide.
+   Règle maison, inspirée de l'ISSN (glucides et protéines après l'effort) : https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0189-4 */
+const besoin = () => { try { return F.cortex.contentWindow.besoin(); } catch (e) { return null; } }, part = (r, j) => r.i.reduce((s, [k, g]) => s + ((Nutri.N[k] || [])[j] || 0) * g / 100, 0) / r.s;
+let pourquoi = '';
 function repas(T) {
-  const h = Math.floor(T / 60), c = h < 10 || h >= 22 ? ['matin'] : h >= 14 && h < 17 ? ['snack', 'patisserie'] : ['express', 'mijote', 'vege'], d = NOW(), R = Data.REC.filter(r => c.includes(r.c) && !r.r && !r.acc && (h < 18 || r.p + (r.k || 0) <= 60));
-  dish = R[(d.getDate() * 5 + d.getMonth() + dishAt) % R.length]; const m = dish.p + (dish.k || 0);
-  return [(h < 10 && h >= 4 ? 'Ce matin' : h >= 22 || h < 4 ? 'Demain matin' : h < 14 ? 'Ce midi' : h < 17 ? 'Une petite faim' : 'Ce soir') + ', ' + (m > 59 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'), dish.t];
+  const h = Math.floor(T / 60), c = h < 10 || h >= 22 ? ['matin'] : h >= 14 && h < 17 ? ['snack', 'patisserie'] : ['express', 'mijote', 'vege'], d = NOW(), R = Data.REC.filter(r => c.includes(r.c) && !r.r && !r.acc && (h < 18 || r.p + (r.k || 0) <= 60)), b = c.includes('mijote') ? besoin() : null, Q = !b ? [] : R.filter(r => b.k === 'effort' ? part(r, 3) >= 55 && part(r, 1) >= 25 : r.p + (r.k || 0) <= 40), L = Q.length ? Q : R;
+  pourquoi = Q.length ? b.k === 'effort' ? 'après la séance ' + (/^[aeiouyhàâéèêëîïôöùûü]/i.test(b.nom) ? 'd’' : 'de ') + b.nom : 'rapide, pour ménager ' + b.nom : '';
+  dish = L[(d.getDate() * 5 + d.getMonth() + dishAt) % L.length]; const m = dish.p + (dish.k || 0);
+  return [(h < 10 && h >= 4 ? 'Ce matin' : h >= 22 || h < 4 ? 'Demain matin' : h < 14 ? 'Ce midi' : h < 17 ? 'Une petite faim' : 'Ce soir') + ', ' + (m > 59 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min') + (pourquoi ? ', ' + pourquoi : ''), dish.t];
+}
+/* La cuisine propose le même plat que l'accueil. */
+window.nestPlat = () => { repas(mins(NOW())); return dish && { id: dish.id, pourquoi }; };
+/* ---------- Maison, sur le téléphone ---------- */
+const lire = k => { try { return JSON.parse(localStorage.getItem(k) || 'null') || {}; } catch (e) { return {}; } };
+function telephone() {
+  const D = NOW(), T = mins(D), r = repas(T), m = dish.p + (dish.k || 0), fin = Math.ceil(T / 5) * 5 + m, n = Object.keys(lire('recettes-nest-v1').cart || {}).length, tm = minuteurs(), e = lire('djata-envoi').at, d = e && new Date(e), p = Proverbes.du(D), H = lire('coach-cuisine-v1').log, notes = H && Object.values(H).some(x => Object.values(x || {}).some(y => y && y.g && Object.keys(y.g).length));
+  const li = (x, a, b) => `<button data-x="${x}"><span>${a}</span><span>${b}</span></button>`;
+  put('tel', `<div class="tt"><h1 class="lo"><svg viewBox="0 0 108 108" aria-hidden="true"><path d="M20 46a34 34 0 0 0 68 0"/><circle cx="54" cy="36" r="12"/></svg>DJATA</h1><span>${D.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })}</span></div><div><p>${esc(r[0].split(',')[0])}, à table à</p><div class="hr">${hm(fin)}</div><h2>${esc(dish.t)}</h2></div><button class="cu" data-x="recette">${tm.length ? 'Revenir à la cuisine' : 'Cuisiner'}</button>
+  <div class="lg">${li('courses', 'Courses', n ? n + (n > 1 ? ' recettes' : ' recette') : 'vide')}${li('recette', 'Minuteur', tm.length ? (tm[0] < 1 ? 'moins d’une minute' : Math.ceil(tm[0]) + ' min') : 'aucun')}${notes ? li('habtel', 'Habitudes', 'sur ce téléphone') : ''}${li('envoyer', 'Dernier envoi', d ? (dkey(d) === dkey(D) ? 'à ' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ', ') + hm(mins(d)) : 'jamais')}</div>
+  <p class="pv">${esc(p.t)}<small>${esc(p.l)}</small></p><button class="en" data-x="envoyer">Envoyer sur la Nest</button>`);
 }
 const prov = () => { const p = Proverbes.du(NOW()); return `<p class="prov">${esc(p.t)}<small>${esc(p.l)}</small></p>`; };
 function consigne(p, other, T, timers) {
@@ -145,14 +169,17 @@ const X = {
   },
   heure(b) { const p = shown(), H = M.hours[p.id] = M.hours[p.id] || {}; if (b.dataset.i === '') delete H[b.dataset.g]; else H[b.dataset.g] = +b.dataset.i; keepM(); chosen = p.id; chosenAt = Date.now(); home(); if (shown().goal === b.dataset.g) X.pourquoi(); else X.ferme(); },
   ferme() { $('why').classList.remove('open'); },
+  envoyer() { CookerApp.cast(); }, courses() { show('cooker'); press('cooker', 'go:courses'); }, habtel() { show('hab'); },
   recette() { const run = minuteurs().length; show('cooker'); if (!run && dish) press('cooker', 'open:' + dish.id); }
 };
 document.addEventListener('click', e => { const n = document.body.classList.contains('nuit'); awake = Date.now(); if (n) { home(); return; } const b = e.target.closest('[data-a],[data-x]'); if (!b) return; if (b.dataset.x) X[b.dataset.x](b); else show(b.dataset.a); });
 let pt = 0; $('sl').addEventListener('input', e => { awake = Date.now(); const t = mins(NOW()); peek = Math.max(t, +e.target.value); if (peek - t < 15) peek = 0; clearTimeout(pt); pt = setTimeout(() => { peek = 0; $('sl').blur(); home(); }, 9000); home(); });
 /* App Android : bouton d'envoi, messages et bouton retour. */
-if (window.CookerApp) { document.body.classList.add('phone'); document.querySelectorAll('[data-send]').forEach(b => { b.hidden = false; b.onclick = () => CookerApp.cast(); }); }
+if (TEL) document.body.classList.add('phone');
+/* Cortex ramène ici sur le bon écran. */
+window.ouvreNest = a => show(['cooker', 'moi'].includes(a) ? a : '');
 let hide = 0;
-window.appSay = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(hide); hide = setTimeout(() => { $('toast').hidden = true; }, 6000); };
+window.appSay = t => { if (/^Envoyé/.test(t)) { try { localStorage.setItem('djata-envoi', JSON.stringify({ at: Date.now() })); } catch (e) {} home(); } $('toast').textContent = t; $('toast').hidden = false; clearTimeout(hide); hide = setTimeout(() => { $('toast').hidden = true; }, 6000); };
 window.appBack = () => {
   if ($('why').classList.contains('open')) { X.ferme(); return true; } if (!cur) return false;
   try {
@@ -165,7 +192,7 @@ window.appBack = () => {
 addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.cooker === 'ring') show('cooker'); });
 let last = -1, tl = 0;
 function tick() { if (cur) return; const m = mins(NOW()), n = minuteurs().length; if (n) load('cooker'); /* après un rechargement, Cooker doit tourner pour pouvoir sonner */ if (m !== last || n !== tl) { last = m; tl = n; home(); } }
-const diag = () => { $('diag').textContent = 'v7' + (castState ? ', ' + castState : ''); };
+const diag = () => { $('diag').textContent = 'v8' + (castState ? ', ' + castState : ''); };
 addEventListener('error', e => { castState += ' ' + String(e.message || '').slice(0, 60); diag(); });
 if (/CrKey/.test(navigator.userAgent)) {
   castState = 'cast en attente';
@@ -181,7 +208,7 @@ if (/CrKey/.test(navigator.userAgent)) {
       const keep = () => { try {
         const r = new F.messages.LoadRequestData(), m = r.media = new F.messages.MediaInformation();
         m.contentId = new URL('icon.svg', location.href).href; m.contentType = 'image/svg+xml'; m.streamType = F.messages.StreamType.NONE;
-        m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'Nest Dock'; r.autoplay = true; r.requestId = 0;
+        m.metadata = new F.messages.GenericMediaMetadata(); m.metadata.title = 'DJATA'; r.autoplay = true; r.requestId = 0;
         Promise.resolve(X.getPlayerManager().load(r)).then(() => say('cast OK'), () => say('cast sans image'));
       } catch (e) { say('cast sans image'); } };
       X.addEventListener(F.system.EventType.READY, () => { say('cast prêt'); keep(); setInterval(keep, 54e4); }); X.start(o); clear();
@@ -189,6 +216,6 @@ if (/CrKey/.test(navigator.userAgent)) {
   };
   document.head.append(s);
 }
-load('cortex'); window.nestMaj = v => { if (v && cur !== v) show(v); else home(); }; show(sealed && !known ? 'corps' : ''); diag(); setInterval(tick, 1000); setInterval(home, 2e4);
+if (!TEL) load('cortex'); window.nestMaj = v => { if (v && cur !== v) show(v); else home(); }; show(sealed && !known ? 'corps' : ''); diag(); setInterval(tick, 1000); setInterval(home, 2e4);
 }
 </script></body></html>

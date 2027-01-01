@@ -174,7 +174,7 @@ const tmr = (id, n) => S.tm.find(t => t.id === id && t.n === n), left = t => t.l
 const mmss = s => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const F = { t: 3, d: 0, c: '' }, FT = [[30, '30 minutes'], [45, '45 minutes'], [60, '1 heure'], [1e9, 'tout mon temps']], FD = ['les deux appareils', 'le multicuiseur seul', 'l’air fryer seul'], FC = [['', 'tout'], ['fav', 'mes favoris'], ['matin', 'un petit-déjeuner'], ['express', 'vite fait'], ['mijote', 'un plat mijoté'], ['vege', 'végétarien'], ['enfant', 'un plat d’enfant'], ['snack', 'un en-cas'], ['dessert', 'un dessert'], ['boulange', 'du pain'], ['patisserie', 'de la pâtisserie']];
 /* Même choix que l'accueil de la Nest, pour proposer le même plat. */
-function idee() { const D = new Date(), h = D.getHours(), c = h < 10 || h >= 22 ? ['matin'] : h >= 14 && h < 17 ? ['snack', 'patisserie'] : ['express', 'mijote', 'vege'], R = REC.filter(r => c.includes(r.c) && !r.r && !r.acc && (h < 18 || r.p + r.k <= 60)); return [R[(D.getDate() * 5 + D.getMonth()) % R.length], h < 10 || h >= 22 ? 'Petit-déjeuner' : h < 14 ? 'Ce midi' : h < 17 ? 'Une petite faim' : 'Ce soir']; }
+function idee() { try { const q = parent !== self && parent.nestPlat && parent.nestPlat(); if (q && by[q.id]) { const h = new Date().getHours(); return [by[q.id], (h < 10 || h >= 22 ? 'Petit-déjeuner' : h < 14 ? 'Ce midi' : h < 17 ? 'Une petite faim' : 'Ce soir') + (q.pourquoi ? ', ' + q.pourquoi : '')]; } } catch (e) {} const D = new Date(), h = D.getHours(), c = h < 10 || h >= 22 ? ['matin'] : h >= 14 && h < 17 ? ['snack', 'patisserie'] : ['express', 'mijote', 'vege'], R = REC.filter(r => c.includes(r.c) && !r.r && !r.acc && (h < 18 || r.p + r.k <= 60)); return [R[(D.getDate() * 5 + D.getMonth()) % R.length], h < 10 || h >= 22 ? 'Petit-déjeuner' : h < 14 ? 'Ce midi' : h < 17 ? 'Une petite faim' : 'Ce soir']; }
 function vHome() {
   const [r, q] = idee(), P = plan(r), d0 = cinq(), fin = new Date(+d0 + P.fin * 6e4), n = Object.keys(S.cart).length, sert = k => P[k].map(([, , i]) => r.e[i].s.split(',')[0]).filter((x, i, a) => a.indexOf(x) === i && !/°C/.test(x)).join(', ');
   const leg = (c, l, m) => m ? `<div class="leg">${dot(c)}<span>${l}</span><span class="num">${dur(m)}</span></div>` : '';
@@ -407,7 +407,7 @@ function recule() { if (v.t === 'kwait') v = Object.assign({}, v, { t: 'kpas' })
 /* Bouton retour du téléphone : vrai si l'app a reculé d'un écran. */
 window.goBack = () => { if (v === home) return false; recule(); keepOn(v.t === 'cook' || v.t[0] === 'k'); draw(); return true; };
 let lost = '', castState = '';
-const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v8, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
+const diag = () => { $('diag').textContent = demo ? 'Favoris et courses gardés sur cet appareil' : `v9, mémoire ${memOK ? 'OK' : 'non'}${castState ? ', ' + castState : ''}${lost ? ', ' + lost : ''}`; };
 addEventListener('error', e => { lost = String(e.message || 'erreur').slice(0, 60); diag(); });
 /* Nest Hub : même méthode que Nest Pulse (récepteur Cast, couche tactile retirée, image cachée toutes les 9 min). */
 if (!demo && hub && self === top) {

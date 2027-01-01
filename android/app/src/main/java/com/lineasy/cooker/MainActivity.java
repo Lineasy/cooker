@@ -31,13 +31,13 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
 
 /**
- * Affiche Nest Dock (Nest Cooker + Nest Pulse). En ligne : la dernière version du site.
+ * Affiche DJATA : Maison et Cuisine. « Moi » est tenu par Cortex, le coffre, seul à lire la santé. En ligne : la dernière version du site.
  * Hors connexion : la copie embarquée, à la même adresse, donc avec la même mémoire.
  */
 public class MainActivity extends AppCompatActivity {
     static volatile boolean visible;
     private static final String HOST = "lineasy.github.io";
-    private static final String HOME = "https://" + HOST + "/nest-cooker/nest-dock/hub.html?v=3";
+    private static final String HOME = "https://" + HOST + "/nest-cooker/nest-dock/hub.html?v=4";
     /** Adresse d'avant le renommage du dépôt, essayée si la nouvelle n'existe pas. */
     private static final String OLD = HOME.replace("/nest-cooker/", "/cooker/");
 
@@ -73,20 +73,35 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         start();
-        if (state == null) fromCortex(getIntent());
+        if (state == null) { fromCortex(getIntent()); screen(getIntent()); }
     }
 
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         fromCortex(i);
+        screen(i);
+    }
+
+    /** Cortex ramène ici sur « Maison » ou « Cuisine ». Seul un mot connu passe, jamais une adresse. */
+    private String wanted;
+    private void screen(Intent i) {
+        String s = i == null ? null : i.getStringExtra("ecran");
+        if (!"maison".equals(s) && !"cooker".equals(s)) return;
+        i.removeExtra("ecran");
+        wanted = s;
+        open();
+    }
+    private void open() {
+        if (wanted == null || web == null) return;
+        web.evaluateJavascript("!!(window.ouvreNest && (window.ouvreNest(" + JSONObject.quote(wanted) + "), 1))", done -> { if ("true".equals(done)) wanted = null; });
     }
 
     private void fromCortex(Intent i) {
         if (i == null || !SEND.equals(i.getAction())) return;
         String q = i.getStringExtra("q");
         i.setAction(Intent.ACTION_MAIN);
-        sealed = q != null && q.matches("[A-Za-z0-9_.-]{40,60000}") ? HOME.replace("?v=3", "?v=9") + "#q=" + q : null;
+        sealed = q != null && q.matches("[A-Za-z0-9_.-]{40,60000}") ? HOME.replace("?v=4", "?v=10") + "#q=" + q : null;
         nest.openWhenReady();
     }
 
@@ -121,6 +136,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private class Client extends WebViewClient {
+        @Override public void onPageFinished(WebView v, String url) { open(); }
+
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             return offline ? local.shouldInterceptRequest(r.getUrl()) : null;
         }
@@ -152,9 +169,17 @@ public class MainActivity extends AppCompatActivity {
     private class Bridge {
         @JavascriptInterface public void cast() {
             runOnUiThread(() -> {
-                // Un seul envoi : si Nest Cortex est là, il prépare le cockpit puis revient ici par fromCortex.
+                // Un seul envoi : si Cortex est là, il prépare le cockpit puis revient ici par fromCortex.
                 try { startActivity(new Intent("com.lineasy.cortex.ENVOYER").setPackage("com.lineasy.cortex")); }
                 catch (ActivityNotFoundException e) { sealed = null; nest.open(); }
+            });
+        }
+
+        /** « Moi » s'affiche dans Cortex : les données de santé ne passent jamais par cette app. */
+        @JavascriptInterface public void moi() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent("com.lineasy.cortex.MOI").setPackage("com.lineasy.cortex").addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)); }
+                catch (ActivityNotFoundException e) { say("Installe ou mets à jour Cortex, le coffre-fort de ta santé."); }
             });
         }
 

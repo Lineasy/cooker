@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Même dessin que nest-dock/icon.svg, réduit à la zone visible des icônes Android. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="192" android:viewportHeight="192">
-    <group android:pivotX="96" android:pivotY="96" android:scaleX="0.68" android:scaleY="0.68">
-        <path android:strokeColor="#39FF9E" android:strokeWidth="5" android:pathData="M96.0 30.0L96.0 16.0M103.5 24.4L104.4 16.4M111.0 25.6L112.6 17.7M118.2 27.5L120.7 19.9M125.3 30.2L128.5 22.9M129.0 38.8L136.0 26.7M138.3 37.8L143.0 31.3M144.2 42.5L149.5 36.5M149.5 47.8L155.5 42.5M154.2 53.7L160.7 49.0M153.2 63.0L165.3 56.0M161.8 66.7L169.1 63.5M164.5 73.8L172.1 71.3M166.4 81.0L174.3 79.4M167.6 88.5L175.6 87.6M162.0 96.0L176.0 96.0M167.6 103.5L175.6 104.4M166.4 111.0L174.3 112.6M164.5 118.2L172.1 120.7M161.8 125.3L169.1 128.5M153.2 129.0L165.3 136.0M154.2 138.3L160.7 143.0M149.5 144.2L155.5 149.5M144.2 149.5L149.5 155.5M138.3 154.2L143.0 160.7M129.0 153.2L136.0 165.3M125.3 161.8L128.5 169.1M118.2 164.5L120.7 172.1M111.0 166.4L112.6 174.3M103.5 167.6L104.4 175.6M96.0 162.0L96.0 176.0M88.5 167.6L87.6 175.6M81.0 166.4L79.4 174.3M73.8 164.5L71.3 172.1M66.7 161.8L63.5 169.1M63.0 153.2L56.0 165.3M53.7 154.2L49.0 160.7M47.8 149.5L42.5 155.5M42.5 144.2L36.5 149.5M37.8 138.3L31.3 143.0M38.8 129.0L26.7 136.0M30.2 125.3L22.9 128.5M27.5 118.2L19.9 120.7M25.6 111.0L17.7 112.6M24.4 103.5L16.4 104.4M30.0 96.0L16.0 96.0M24.4 88.5L16.4 87.6M25.6 81.0L17.7 79.4M27.5 73.8L19.9 71.3M30.2 66.7L22.9 63.5M38.8 63.0L26.7 56.0M37.8 53.7L31.3 49.0M42.5 47.8L36.5 42.5M47.8 42.5L42.5 36.5M53.7 37.8L49.0 31.3M63.0 38.8L56.0 26.7M66.7 30.2L63.5 22.9M73.8 27.5L71.3 19.9M81.0 25.6L79.4 17.7M88.5 24.4L87.6 16.4" />
-        <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M64,96l32,-30 32,30M74,90v36h44V90" />
+<!-- DJATA : un arc, un point. Même dessin que nest-dock/icon.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.5" android:scaleY="0.5">
+        <path android:pathData="M20,46a34,34 0 0,0 68,0" android:strokeColor="#FFFFFF" android:strokeWidth="11" android:strokeLineCap="round" />
+        <path android:pathData="M42,36a12,12 0 1,0 24,0a12,12 0 1,0 -24,0" android:fillColor="#39E08F" />
     </group>
 </vector>

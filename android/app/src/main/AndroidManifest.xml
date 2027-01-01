@@ -7,12 +7,15 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
     <queries>
-        <!-- Nest Cortex prépare le cockpit quand on touche « Envoyer » -->
+        <!-- Cortex prépare le cockpit quand on touche « Envoyer » -->
         <package android:name="com.lineasy.cortex" />
     </queries>
 
+    <!-- allowBackup=false : rien ne part dans la sauvegarde Google. -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/no_backup"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -28,7 +31,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Nest Cortex demande ici l'envoi de son cockpit chiffré -->
+            <!-- Cortex demande ici l'envoi de son cockpit chiffré -->
             <intent-filter>
                 <action android:name="com.lineasy.cooker.NEST" />
                 <category android:name="android.intent.category.DEFAULT" />

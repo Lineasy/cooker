@@ -5,9 +5,9 @@
 | **Nest Cooker** | recettes, minuteurs, courses | https://lineasy.github.io/nest-cooker/ |
 | **Nest Cortex** | corps et habitudes du foyer, dossier `nest-cortex/` ; app Android dans un dépôt privé | https://lineasy.github.io/nest-cooker/nest-cortex/ |
 | **Nest Pulse** | ancien écran des habitudes, gardé pour la sauvegarde, dépôt [nest-pulse](https://github.com/Lineasy/nest-pulse) | https://lineasy.github.io/nest-pulse/ |
-| **Nest Dock** | accueil qui réunit Nest Cooker et Nest Cortex, dossier `nest-dock/` | https://lineasy.github.io/nest-cooker/nest-dock/ |
+| **DJATA** (ex-Nest Dock) | accueil : Maison, Cuisine, Moi, dossier `nest-dock/` | https://lineasy.github.io/nest-cooker/nest-dock/ |
 
-App Android Nest Dock : https://github.com/Lineasy/nest-cooker/releases/latest
+App Android DJATA : https://github.com/Lineasy/nest-cooker/releases/latest
 
 53 recettes, dont 12 de boulangerie et pâtisserie et 12 à suivre par un enfant, pour multicuiseur Moulinex 12 en 1 et air fryer. Aucun serveur, aucun compte.
 
@@ -141,10 +141,14 @@ Kédjénou, kuku paka, vermicelles et boulettes, velouté plantain-cajou, sauce 
 
 Les recettes n'ont pas été testées en cuisine : temps et textures à ajuster, surtout pour l'air fryer dont le modèle n'est pas connu.
 
-## Nest Dock
+## DJATA
+De Soundiata Keïta, fondateur de l'empire du Mali ; *djata* veut dire « lion » en mandingue ([source](https://www.wikiwand.com/en/Sundiata_Keita)). Trois onglets : Maison, Cuisine, Moi. Après 45 min de sport, `repas()` choisit un plat riche en féculents et en protéines ; un jour orange ou rouge, un plat rapide. Règle maison, inspirée de l'[ISSN 2017](https://jissn.biomedcentral.com/articles/10.1186/s12970-017-0189-4).
+
 `nest-dock/` : l'accueil de la maison : un cadran de 24 heures (midi en haut), une consigne à la fois, le réveil en une touche et le soir en compte à rebours. L'accueil lit et demande ; `nest-cortex/habitudes.html` reste seule à écrire l'historique. Aucune police, météo ni image chargée ailleurs ; seule la bibliothèque Google Cast vient de gstatic.com. `nest-dock/index.html` s'ouvre sur le téléphone et l'envoie sur la Nest Hub. Les deux apps restent ouvertes dans des cadres : les minuteurs continuent, et une sonnerie ramène Nest Cooker au premier plan.
 
 ## App Android
-`android/` : app Nest Dock (WebView) qui affiche `nest-dock/hub.html`, avec un bouton d'envoi natif et de vraies alarmes pour les minuteurs. En ligne, elle suit le site sans réinstallation ; hors connexion, elle utilise la copie embarquée à la compilation.
-`.github/workflows/apk.yml` compile et publie `NestDock.apk` dans Releases. La clé de signature est créée au premier build et gardée dans une release en brouillon, invisible du public : ne pas la supprimer ni la publier.
+« Moi » est affiché par l'app Cortex (`com.lineasy.cortex.MOI`) : les données de santé ne passent pas par DJATA. `allowBackup=false` : rien ne part dans la sauvegarde Google.
+
+`android/` : app DJATA (WebView) qui affiche `nest-dock/hub.html`, avec un bouton d'envoi natif et de vraies alarmes pour les minuteurs. En ligne, elle suit le site sans réinstallation ; hors connexion, elle utilise la copie embarquée à la compilation.
+`.github/workflows/apk.yml` compile et publie `Cooker.apk` dans Releases. La clé de signature est créée au premier build et gardée dans une release en brouillon, invisible du public : ne pas la supprimer ni la publier.
 La mémoire de l'app est séparée de celle de Chrome et de la Nest Hub.
